@@ -6,7 +6,7 @@
 
 A portfolio for Chakib Belgaid, retaining the procedural garden, the navy night page, Newsreader typography, and verified project content.
 
-[Personal website](https://chakib-belgaid.github.io/) · [Source repository](https://github.com/chakib-belgaid/living-notebook-portfolio)
+[Personal website](https://chakibbelgaid.com/) · [Source repository](https://github.com/chakib-belgaid/living-notebook-portfolio)
 
 The homepage is one guided reading in eight chapters (the sketch, the work, BP Log, Whisperbook, pyRAPL, pyJoules & Wattch, MCQ Scan, the path so far, contact). A left text card sits over a full-viewport navy night scene: the same house is drawn as a Sketch, laid out as a Blueprint, built for each project, and in Bloom at Contact. The text is the content; the scene follows it and keeps its ambient animation running while you read, at no more than 30 frames a second.
 
@@ -124,7 +124,7 @@ The two Newsreader files in `public/fonts` are trimmed copies of the upstream on
 The homepage has a descriptive title, description, social metadata, the captured garden preview as its share image, and the navy `#0e2b48` theme color. Each case page points `og:image` and `twitter:image` at its own share card. To generate canonical and absolute social URLs, supply the actual deployment origin when building:
 
 ```sh
-SITE_ORIGIN=https://chakib-belgaid.github.io npm run build
+SITE_ORIGIN=https://chakibbelgaid.com npm run build
 ```
 
 Without a configured origin, canonical and absolute social URLs are omitted.
@@ -138,7 +138,7 @@ The source repository's `PAGES_DEPLOY_KEY` Actions secret holds a dedicated SSH 
 For a manual deployment, build and inspect the production preview, copy `dist/` into a clean, up-to-date checkout of the Pages repository, review the diff, then commit and push there:
 
 ```sh
-SITE_ORIGIN=https://chakib-belgaid.github.io npm run build
+SITE_ORIGIN=https://chakibbelgaid.com npm run build
 rsync -av dist/ /path/to/chakib-belgaid.github.io/
 ```
 
@@ -159,7 +159,7 @@ The concept boards guide the pencil / blueprint / garden direction; their small 
 Tests run against a production preview:
 
 ```sh
-SITE_ORIGIN=https://chakib-belgaid.github.io npm run build
+SITE_ORIGIN=https://chakibbelgaid.com npm run build
 npm run preview -- --port 5199 --strictPort
 TEST_URL=http://127.0.0.1:5199 npm test
 ```
