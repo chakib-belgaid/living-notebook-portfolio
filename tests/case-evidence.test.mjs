@@ -341,7 +341,7 @@ test('MCQ Scan pages carry their own social card and no case images', async () =
   for (const [path, lang] of [['/work/mcq-scan/', 'en'], ['/fr/work/mcq-scan/', 'fr']]) {
     const p = await open(path);
     try {
-      assert.equal(await p.locator('meta[property="og:image"]').getAttribute('content'), `https://chakib-belgaid.github.io/assets/social/mcq-scan-${lang}.png`);
+      assert.equal(await p.locator('meta[property="og:image"]').getAttribute('content'), `https://chakibbelgaid.com/assets/social/mcq-scan-${lang}.png`);
       assert.equal(await p.locator('img').count(), 0);
       assert.deepEqual(offOrigin(p), []);
     } finally { await close(p); }
@@ -353,7 +353,7 @@ test('case pages point og/twitter images at their self-hosted 1200×630 cards', 
     const p = await open(path, { javaScriptEnabled: false });
     try {
       const slug = path.split('/').at(-2);
-      const card = `https://chakib-belgaid.github.io/assets/social/${slug}-${lang}.png`;
+      const card = `https://chakibbelgaid.com/assets/social/${slug}-${lang}.png`;
       const meta = sel => p.locator(sel).getAttribute('content');
       assert.equal(await meta('meta[property="og:image"]'), card);
       assert.equal(await meta('meta[name="twitter:image"]'), card);

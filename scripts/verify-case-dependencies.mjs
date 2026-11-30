@@ -16,7 +16,7 @@ import { existsSync, readFileSync, rmSync } from "node:fs";
 const PORT = Number(process.env.PORT ?? 4319);
 const DIST = process.env.DIST ?? "dist";
 const BASE = `http://127.0.0.1:${PORT}`;
-const SITE = "https://chakib-belgaid.github.io";
+const SITE = "https://chakibbelgaid.com";
 const results = [];
 const check = (name, ok, detail = "") => { results.push({ name, ok, detail }); console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` — ${detail}` : ""}`); };
 

@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      SITE_ORIGIN: https://chakib-belgaid.github.io
+      SITE_ORIGIN: https://chakibbelgaid.com
     steps:
       - name: Check out source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -58,7 +58,7 @@ jobs:
           cat > .pages-deploy/README.md <<EOF
           # Chakib Belgaid — personal website
 
-          Published at https://chakib-belgaid.github.io/ using GitHub Pages.
+          Published at https://chakibbelgaid.com/ using GitHub Pages.
 
           Automatically built from [Living Notebook](https://github.com/chakib-belgaid/living-notebook-portfolio) on pushes to main.
 
@@ -75,7 +75,7 @@ jobs:
           fi
           git -C .pages-deploy commit -m "update [website]: deploy living notebook ${SOURCE_SHA:0:7}"
           git -C .pages-deploy push origin HEAD:main
-          echo 'Published build to https://chakib-belgaid.github.io/. GitHub Pages is deploying the update.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Published build to https://chakibbelgaid.com/. GitHub Pages is deploying the update.' >> "$GITHUB_STEP_SUMMARY"
 
   # The push above only queues a GitHub Pages build; wait until the live site
   # serves this commit.
@@ -86,7 +86,7 @@ jobs:
     steps:
       - name: Wait for the live site to serve this build
         env:
-          SITE_ORIGIN: https://chakib-belgaid.github.io
+          SITE_ORIGIN: https://chakibbelgaid.com
           SOURCE_SHA: ${{ github.sha }}
         shell: bash
         run: |

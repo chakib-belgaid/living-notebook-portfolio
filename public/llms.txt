@@ -14,22 +14,22 @@ The portfolio does not provide reproducible Whisperbook device latency, narratio
 
 ## Portfolio
 
-- [Homepage](https://chakib-belgaid.github.io/): The guided reading, from the opening sketch to contact.
-- [Reading view](https://chakib-belgaid.github.io/?view=read): The same content with still images and no live renderer, for bots, accessibility, and low-end computers.
-- [Selected work](https://chakib-belgaid.github.io/?view=read#work): BP Log, Whisperbook, pyRAPL, pyJoules & Wattch, and, separately labelled as professional work, MCQ Scan.
-- [BP Log](https://chakib-belgaid.github.io/?view=read#bplog): Offline blood-pressure display reading from a photo, in the browser; shown in the garden as a heart with a pulse trace.
-- [Whisperbook](https://chakib-belgaid.github.io/?view=read#whisperbook): On-device audiobooks on Android; shown as the reading pavilion.
-- [pyRAPL, pyJoules & Wattch](https://chakib-belgaid.github.io/?view=read#energy-tools): Energy measurement a developer can inspect; shown as the observatory. The legacy `#wattch` fragment lands here.
-- [MCQ Scan](https://chakib-belgaid.github.io/?view=read#mcq-scan): Professional work as Lead AI Engineer, 2024–present; shown as the workshop.
-- [About](https://chakib-belgaid.github.io/?view=read#about): Career and software energy research, with the CV.
-- [From the notebook](https://chakib-belgaid.github.io/?view=read#workshop): Smaller public experiments, inside About.
-- [Contact](https://chakib-belgaid.github.io/?view=read#contact): Public email and social links.
+- [Homepage](https://chakibbelgaid.com/): The guided reading, from the opening sketch to contact.
+- [Reading view](https://chakibbelgaid.com/?view=read): The same content with still images and no live renderer, for bots, accessibility, and low-end computers.
+- [Selected work](https://chakibbelgaid.com/?view=read#work): BP Log, Whisperbook, pyRAPL, pyJoules & Wattch, and, separately labelled as professional work, MCQ Scan.
+- [BP Log](https://chakibbelgaid.com/?view=read#bplog): Offline blood-pressure display reading from a photo, in the browser; shown in the garden as a heart with a pulse trace.
+- [Whisperbook](https://chakibbelgaid.com/?view=read#whisperbook): On-device audiobooks on Android; shown as the reading pavilion.
+- [pyRAPL, pyJoules & Wattch](https://chakibbelgaid.com/?view=read#energy-tools): Energy measurement a developer can inspect; shown as the observatory. The legacy `#wattch` fragment lands here.
+- [MCQ Scan](https://chakibbelgaid.com/?view=read#mcq-scan): Professional work as Lead AI Engineer, 2024–present; shown as the workshop.
+- [About](https://chakibbelgaid.com/?view=read#about): Career and software energy research, with the CV.
+- [From the notebook](https://chakibbelgaid.com/?view=read#workshop): Smaller public experiments, inside About.
+- [Contact](https://chakibbelgaid.com/?view=read#contact): Public email and social links.
 
 ## Case studies
 
-- [Whisperbook Android](https://chakib-belgaid.github.io/work/whispbook/) ([French](https://chakib-belgaid.github.io/fr/work/whispbook/)): Architecture, decisions, reliability and status of the Android app, with screenshots and the optional browser illustrations. The slug predates the separate web studio; this page is about the Android app.
-- [Wattch Core](https://chakib-belgaid.github.io/work/wattch/) ([French](https://chakib-belgaid.github.io/fr/work/wattch/)): The measurement spine and its workflows, with the two labelled screenshots.
-- [MCQ Scan](https://chakib-belgaid.github.io/work/mcq-scan/) ([French](https://chakib-belgaid.github.io/fr/work/mcq-scan/)): Professional work, text only; client source, screenshots and datasets are not public.
+- [Whisperbook Android](https://chakibbelgaid.com/work/whispbook/) ([French](https://chakibbelgaid.com/fr/work/whispbook/)): Architecture, decisions, reliability and status of the Android app, with screenshots and the optional browser illustrations. The slug predates the separate web studio; this page is about the Android app.
+- [Wattch Core](https://chakibbelgaid.com/work/wattch/) ([French](https://chakibbelgaid.com/fr/work/wattch/)): The measurement spine and its workflows, with the two labelled screenshots.
+- [MCQ Scan](https://chakibbelgaid.com/work/mcq-scan/) ([French](https://chakibbelgaid.com/fr/work/mcq-scan/)): Professional work, text only; client source, screenshots and datasets are not public.
 
 ## Projects and evidence
 
@@ -56,13 +56,13 @@ At MCQ Scan the client wanted hosting in its own Google Cloud environment, and t
 
 Professional work · demonstrator and funded proposal. I conceived an agent-governance project at MCQ Scan: signed Biscuit tokens, attenuated delegations, and local Datalog checks for tool permissions. I built a Python/FastAPI demonstrator and prepared the technical proposal, market analysis, budget, and project plan. AgentDiet received a 2026 Hyper Open X grant funded by France 2030. The demonstrator validates simulated authorizations; MCP/A2A integration is the project target.
 
-Source: https://chakib-belgaid.github.io/work/mcq-scan/#agentdiet
+Source: https://chakibbelgaid.com/work/mcq-scan/#agentdiet
 
 ### Store Chat
 
 Professional work · structured-output evaluation. A clothing-shopping assistant with Llama 3.1 8B LoRA, local vLLM inference, and Pydantic business validation. I evaluated constrained-decoding tools and integrated LM Format Enforcer to enforce enum values. Internal evaluation separates 97% structurally valid, enum-compliant requests from 95% semantic accuracy per attribute. These are internal evaluation results, not a public benchmark. My contribution was evaluating and integrating existing constrained-decoding tools.
 
-Source: https://chakib-belgaid.github.io/work/mcq-scan/#store-chat
+Source: https://chakibbelgaid.com/work/mcq-scan/#store-chat
 
 ## From the notebook
 
