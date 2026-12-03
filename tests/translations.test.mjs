@@ -18,6 +18,7 @@ const untranslated = new Set([
   'MCQ Scan',
   'LinkedIn',
   'GitHub',
+  'Hugging Face',
   // Employers in the career timeline.
   'Funecs',
   'Inria / Davidson Consulting',

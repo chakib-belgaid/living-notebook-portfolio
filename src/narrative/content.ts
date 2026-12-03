@@ -9,14 +9,15 @@ export const email = "chakib.belgaid@gmail.com";
 
 export const links = {
   bpLogSource: "https://github.com/chakib-belgaid/bp-tracker",
-  whisperbookSource: "https://github.com/chakib-belgaid/whisper-book",
-  whisperbookReleases: "https://github.com/chakib-belgaid/whisper-book/releases",
+  whisperbookSource: "https://github.com/whisperbook-app",
+  whisperbookModel: "https://huggingface.co/chakibmed/literary-speaker-attribution-ettin-150m",
   pyRAPL: "https://github.com/powerapi-ng/pyRAPL",
   pyJoules: "https://github.com/powerapi-ng/pyJoules",
-  whispbookStudio: "https://github.com/chakib-belgaid/whispbook",
+  whispbookStudio: "https://github.com/whisperbook-app/whispbook",
   pocketTts: "https://github.com/chakib-belgaid/pocket-tts-android-benchmark",
   speculativeDecoding: "https://github.com/chakib-belgaid/speculative-decoding-mlx",
   linkedIn: "https://www.linkedin.com/in/chakib-belgaid/",
+  huggingFace: "https://huggingface.co/chakibmed",
   email: `mailto:${email}`,
 } as const;
 
@@ -35,6 +36,7 @@ export const cases = {
 
 const cvAction = (label: string): Action => ({ label, type: "download", href: cv.en, hrefFr: cv.fr });
 const linkedIn: Action = { label: "LinkedIn", type: "contact", href: links.linkedIn };
+const huggingFace: Action = { label: "Hugging Face", type: "contact", href: links.huggingFace };
 
 export const identity = {
   name: owner,
@@ -105,17 +107,19 @@ export const chapters: Chapter[] = [
     title: "Whisperbook",
     subtitle: "Can a phone narrate a book without uploading it?",
     motivation: ["I wanted to enjoy books while walking or before sleep. The options I tried felt expensive or sounded robotic. A book can stay yours, even when it speaks."],
-    decision: { heading: "Enforce the promise in the app", text: "Whisperbook narrates EPUBs and PDFs on the phone, with character voices and synchronized text. Its manifest removes the network permission, so the promise does not rest on my word. Audio is prepared progressively: the opening chapter can play while the rest is still being narrated." },
-    // The app's AndroidManifest.xml and the README, checked 10 November 2026.
+    decision: { heading: "Keep processing local, let the model abstain", text: "A Kotlin/Compose reader backed by four Rust processors over JNI and JSON contracts. With SHA-256 voice packs (Supertonic 3 EN, Piper FR), books run offline—or on an optional self-hosted Companion. A fine-tuned Ettin 150M ranker scores unresolved English dialogue and abstains when uncertain." },
+    // whisperbook-app/whisperbook-speaker-model (phase-1.md, phase-3.md) and
+    // huggingface.co/chakibmed/literary-speaker-attribution-ettin-150m, checked 3 December 2026.
     measured: [
-      { figure: "0", of: "network permissions at runtime: the manifest removes them" },
-      { figure: "not yet", of: "on-device latency, narration speed and peak RAM: no reproducible benchmark is linked" },
+      { figure: "98.6%", of: "precision on Pride and Prejudice (31.7% vs 14.6% rules)" },
+      { figure: "5.8–6.3×", of: "faster on Hexagon NPU vs CPU (80 s vs 498 s, Nothing Phone (3))" },
+      { figure: "424 → 3 s", of: "correction on a 39,561-block book after indexing Conductor" },
     ],
     turn: "Running software locally also raises a question: what does it cost?",
-    evidence: { text: "No subscription or cloud service. Public source and an Android test release.", kinds: ["public-code"] },
+    evidence: { text: "MIT source under whisperbook-app; Ettin 150M weights and 2,628 PDNC scenes on Hugging Face. Held-out Dickens: 90.9% strict, 98.5% under a post-inspection surname judge. Built with Claude Code & Codex; source-only.", kinds: ["public-code", "public-evaluation"] },
     actions: [
       { label: "Source", type: "source", href: links.whisperbookSource },
-      { label: "Test releases", type: "source", href: links.whisperbookReleases },
+      { label: "Speaker ranker", type: "source", href: links.whisperbookModel },
       { label: "Read Android case study", type: "case", ...cases.whispbook },
     ],
     index: { title: "Whisperbook", summary: "A book that speaks without leaving the phone." },
@@ -177,7 +181,7 @@ export const chapters: Chapter[] = [
       "First, a serious-games startup. Then software-engineering research. Now applied AI. Across those settings, I have kept returning to the same work: building something people can use, understanding the system underneath, and checking whether it delivers.",
       "Python is my strongest language. My work spans APIs, interfaces, model integration, and deployment. I use AI coding assistants and review and validate their output.",
     ],
-    actions: [cvAction("Download CV"), linkedIn],
+    actions: [cvAction("Download CV"), linkedIn, huggingFace],
     turn: "The next part starts with a conversation.",
     scene: { phase: "build", focus: "about", progress: 0.93, framing: { desktop: "wide", portrait: "wide" }, poster: "build" },
   },
@@ -188,7 +192,7 @@ export const chapters: Chapter[] = [
     place: "The greenhouse",
     annotation: "The house is built.",
     motivation: ["If you’re hiring an applied AI or product engineer, I’d be glad to hear about the problem, the people it serves, and the constraints you’re working with."],
-    actions: [{ label: "Email me", type: "contact", href: links.email, primary: true }, linkedIn, cvAction("Download CV")],
+    actions: [{ label: "Email me", type: "contact", href: links.email, primary: true }, linkedIn, huggingFace, cvAction("Download CV")],
     scene: { phase: "bloom", focus: null, progress: 1, framing: { desktop: "world", portrait: "world" }, poster: "bloom" },
   },
 ];
