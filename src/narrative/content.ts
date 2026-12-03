@@ -112,8 +112,8 @@ export const chapters: Chapter[] = [
     // huggingface.co/chakibmed/literary-speaker-attribution-ettin-150m, checked 3 December 2026.
     measured: [
       { figure: "98.6%", of: "precision on Pride and Prejudice (31.7% vs 14.6% rules)" },
-      { figure: "80 s vs 498 s", of: "whole novel on Hexagon NPU vs CPU, Nothing Phone (3)" },
-      { figure: "424 s → 3.0 s", of: "correction on a 39,561-block book after indexing Conductor" },
+      { figure: "5.8–6.3×", of: "faster on Hexagon NPU vs CPU (80 s vs 498 s, Nothing Phone (3))" },
+      { figure: "424 → 3 s", of: "correction on a 39,561-block book after indexing Conductor" },
     ],
     turn: "Running software locally also raises a question: what does it cost?",
     evidence: { text: "MIT source under whisperbook-app; Ettin 150M weights and 2,628 PDNC scenes on Hugging Face. Held-out Dickens: 90.9% strict, 98.5% under a post-inspection surname judge. Built with Claude Code & Codex; source-only.", kinds: ["public-code", "public-evaluation"] },
