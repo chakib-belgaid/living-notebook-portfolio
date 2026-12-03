@@ -6,11 +6,11 @@ The homepage is one guided reading in eight chapters: a left text card over a fu
 
 Optional demos run only when the visitor asks for them. The page looks up the current weather from Open-Meteo once per visit for the city its time zone names, and shows the temperature there beside the garden panel's button; pressing it brings that hour, weather and season to the garden. Nothing else is sent anywhere. In the garden panel the visitor can set the hour, a weather preset or live weather from Open-Meteo, and the season, plant up to 24 trees and turn the garden; "Explore the garden" turns and zooms it, with labelled places that link to the chapters. "Show rendering detail", in the carbon tally's panel, charts this page's estimated rendering cost from browser CPU/GPU time and assumed power; it is not a Wattch hardware measurement. On the Whisperbook case page, "Inside Whisperbook" steps through book, chapters, voices and audio, and "Listen" reads two lines with a voice already on the visitor's device; it is a browser illustration and is not the Android narration engine. Sound in the garden is off until its own control turns it on, or until the visitor presses the invitation under Contact's actions, which turns sound on and starts exploring.
 
-Whisperbook is an Android app for narrating EPUBs and PDFs on the device. The portfolio links to the v0.1 test APK and its release requirements. Current source features may differ from that downloadable build. Its case page shows four app screenshots (Now Playing, Read Along, Voice Cast, Library).
+Whisperbook is an experimental open-source (MIT) modular Android audiobook reader under the `whisperbook-app` GitHub organization, built with help from Claude Code and Codex. A Kotlin/Compose Android app calls four Rust native processors (`whisperbook-document`, `whisperbook-cast`, `whisperbook-conductor`, `whisperbook-voice`) through JNI and C ABIs, exchanging content-addressed artifacts defined in `whisperbook-contracts`. With SHA-256-verified voice packs installed (Supertonic 3 for English, Piper Siwis and Tom for French), preparation and playback run offline by default; network access is used only when downloading packs, importing an HTTPS link, or routing selected stages to an optional paired self-hosted Companion server (`whisperbook-companion`). For unresolved English dialogue, Cast runs a fine-tuned Ettin 150M speaker ranker (`chakibmed/literary-speaker-attribution-ettin-150m`, trained on 2,628 PDNC scenes from 20 public-domain novels) that abstains as unknown below threshold: 98.6% named-line precision on Pride and Prejudice (31.7% coverage vs 14.6% rules alone), 90.9% strict / 98.5% exploratory revised-surname precision on held-out Dickens (Hard Times + Oliver Twist, 30.6% coverage vs 16.3% rules alone), and 50 right / 0 wrong / 47 unknown on 97 clean cast-eval spans. On a Nothing Phone (3) (SM8735, The Age of Innocence), whole-novel ranking took 80 s on Snapdragon Hexagon NPU (W8A16, 5.8–6.3× faster than CPU at under half peak memory), 127 s on Adreno GPU (fp16 via QNN, 99.96% agreement with CPU, 1.4 GB peak), and 498 s on CPU (fp32 ONNX); on an older OnePlus 6T (Adreno 630), QNN GPU ran ~5.8× slower than CPU. After simpleperf profiling on a 39,561-block book, indexing Conductor's `place` reduced phone "leave out" corrections from 381–424 s to 3.0 s. The modular Android app is currently source-only; the earlier single-module `whisper-book` prototype remains available with its v0.1 debug-signed test APK, and its case page keeps four Compose prototype screenshots (Now Playing, Read Along, Voice Cast, Library).
 
 Wattch Core provides Linux energy traces for command-line, Python, and VS Code workflows. The portfolio links to its source and documentation. Its case page shows two screenshots: dry-run output from a deterministic test scenario, and the Energy Tests surface rendered from a deterministic demo run with synthetic values; both illustrate the workflow, not physical hardware energy. The portfolio's rendering estimate is not a hardware energy measurement either.
 
-The portfolio does not provide reproducible Whisperbook device latency, narration speed, or peak RAM benchmarks, or a reproducible Wattch daemon overhead comparison against a native C RAPL reader. Use the linked project documentation for version-specific capabilities and evidence. Links to PowerAPI organization repositories (pyRAPL, pyJoules) do not attribute all organization work to one contributor.
+The portfolio does not make general cross-device battery, thermal, or TTS voice-quality claims for Whisperbook (hardware timings are tied to the measured devices and packs), nor does it provide a reproducible Wattch daemon overhead comparison against a native C RAPL reader. Use the linked project documentation for version-specific capabilities and evidence. Links to PowerAPI organization repositories (pyRAPL, pyJoules) do not attribute all organization work to one contributor.
 
 ## Portfolio
 
@@ -34,13 +34,16 @@ The portfolio does not provide reproducible Whisperbook device latency, narratio
 ## Projects and evidence
 
 - [BP Log / bp-tracker source](https://github.com/chakib-belgaid/bp-tracker): Code and published evaluation.
-- [Whisperbook source](https://github.com/chakib-belgaid/whisper-book): Android book import, local narration, playback, and MP3 export.
-- [Whisperbook v0.1 release](https://github.com/chakib-belgaid/whisper-book/releases/tag/v0.1): Debug-signed test APK for Android 8+ on arm64; see release notes for the downloadable build.
+- [Whisperbook organization](https://github.com/whisperbook-app): Modular Android reader (`whisperbook-android`), Rust processors (`document`, `cast`, `conductor`, `voice`, `companion`), `contracts`, `speaker-model`, and `rune-whisperbook` integration workspace.
+- [Whisperbook Ettin 150M speaker ranker](https://huggingface.co/chakibmed/literary-speaker-attribution-ettin-150m): English literary speaker ranker weights (CPU ONNX, Adreno GPU DLC, Hexagon NPU companion files) and hardware measurements.
+- [Whisperbook PDNC scenes dataset](https://huggingface.co/datasets/chakibmed/literary-speaker-attribution-pdnc): 2,628 scenes from 20 public-domain novels aligned to Whisperbook dialogue spans.
+- [Earlier Whisperbook prototype](https://github.com/whisperbook-app/whisper-book): Original single-module Android prototype with zero runtime network permissions and v0.1 debug-signed test APK.
 - [pyRAPL](https://github.com/powerapi-ng/pyRAPL): Python energy measurement; the first of the two libraries Chakib designed.
 - [pyJoules](https://github.com/powerapi-ng/pyJoules): Python energy measurement extended to GPU and other sources.
 - [Wattch Core source](https://github.com/chakib-belgaid/wattch-core): Linux energy measurement tooling and source build documentation.
 - [Wattch VS Code setup](https://github.com/chakib-belgaid/wattch-core/tree/main/editors/vscode-energy-tests#development): Local extension development instructions.
 - [Portfolio source](https://github.com/chakib-belgaid/living-notebook-portfolio): Website implementation and content.
+- [Hugging Face profile](https://huggingface.co/chakibmed): Published fine-tuned models and datasets (Whisperbook Ettin 150M speaker ranker and PDNC scenes dataset, Whispbook Qwen3-4B LoRA, BP Log 7-segment OCR dataset).
 
 ## BP Log / bp-tracker
 
@@ -70,7 +73,7 @@ Source: https://chakibbelgaid.com/work/mcq-scan/#store-chat
 
 Public source · self-hosted audiobook studio. A React/FastAPI studio for importing and editing documents, assigning character voices, and generating chapter audio with Kokoro or Chatterbox. It exports M4B audiobooks, subtitles, and Python scripts that preserve the edited text and synthesis settings. Separate from the Android app. The current web app does not integrate the separate model-based speaker-attribution experiment.
 
-Source: https://github.com/chakib-belgaid/whispbook
+Source: https://github.com/whisperbook-app/whispbook
 
 ### Pocket TTS Android Benchmark
 
