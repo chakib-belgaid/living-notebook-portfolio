@@ -38,8 +38,8 @@ await new Promise((resolve) => server.once('listening', resolve));
 const { port } = server.address();
 
 const footerLabel = {
-  en: 'Chakib Belgaid | October 2026',
-  fr: 'Chakib Belgaid | Octobre 2026',
+  en: 'Chakib Belgaid | December 2026',
+  fr: 'Chakib Belgaid | Décembre 2026',
 };
 
 const browser = await chromium.launch();

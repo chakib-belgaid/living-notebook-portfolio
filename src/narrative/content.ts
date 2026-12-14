@@ -9,14 +9,15 @@ export const email = "chakib.belgaid@gmail.com";
 
 export const links = {
   bpLogSource: "https://github.com/chakib-belgaid/bp-tracker",
-  whisperbookSource: "https://github.com/chakib-belgaid/whisper-book",
-  whisperbookReleases: "https://github.com/chakib-belgaid/whisper-book/releases",
+  whisperbookSource: "https://github.com/whisperbook-app/whisperbook-android",
+  whisperbookModel: "https://huggingface.co/chakibmed/literary-speaker-attribution-ettin-150m",
   pyRAPL: "https://github.com/powerapi-ng/pyRAPL",
   pyJoules: "https://github.com/powerapi-ng/pyJoules",
-  whispbookStudio: "https://github.com/chakib-belgaid/whispbook",
+  whispbookStudio: "https://github.com/whisperbook-app/whispbook",
   pocketTts: "https://github.com/chakib-belgaid/pocket-tts-android-benchmark",
   speculativeDecoding: "https://github.com/chakib-belgaid/speculative-decoding-mlx",
   linkedIn: "https://www.linkedin.com/in/chakib-belgaid/",
+  huggingFace: "https://huggingface.co/chakibmed",
   email: `mailto:${email}`,
 } as const;
 
@@ -34,6 +35,7 @@ export const cases = {
 
 const cvAction = (label: string): Action => ({ label, type: "download", href: cv.en, hrefFr: cv.fr });
 const linkedIn: Action = { label: "LinkedIn", type: "contact", href: links.linkedIn };
+const huggingFace: Action = { label: "Hugging Face", type: "contact", href: links.huggingFace };
 
 export const identity = {
   name: owner,
@@ -64,8 +66,8 @@ export const evidenceImages: Record<string, EvidenceImage> = {
     title: "Whisperbook Android",
     image: "/assets/projects/whisperbook/now-playing.webp",
     alt: "Whisperbook Android now-playing screen showing active speaker, chapter controls, and offline playback state.",
-    caption: "Now Playing on the Android Compose surface, keeping active speaker, chapter controls, and offline state visible.",
-    url: links.whisperbookSource,
+    caption: "The original Android prototype shows the current speaker, chapter and offline playback status.",
+    url: "https://github.com/whisperbook-app/whisper-book",
     width: 941,
     height: 1672,
   },
@@ -150,28 +152,29 @@ export const chapters: Chapter[] = [
   {
     id: "whisperbook",
     short: "Whisperbook",
-    meta: "Realisation · Personal offline Android app",
+    meta: "Android · Personal project",
     title: "Whisperbook",
-    summary: "Private multi-voice audiobooks synthesized on your phone.",
+    summary: "Who’s speaking on this page?",
     body: [
-      "I wanted natural audiobooks for walks without subscriptions or uploading books to the cloud. Whisperbook narrates EPUBs and PDFs locally on Android with character voices, synchronized reading, and progressive playback so chapter one begins while the rest renders.",
+      "I wanted to listen to novels on walks and hear a different voice for each character. I built an Android reader with four Rust components. When the dialogue leaves the speaker unclear, a model I fine-tuned can suggest a name or leave the line unassigned.",
     ],
     metrics: [
-      { value: "0", label: "runtime network permissions" },
-      { value: "Offline", label: "import, narration, and MP3 export" },
+      { value: "98.6%", label: "precision at 31.7% coverage on Pride and Prejudice" },
+      { value: "80 s", label: "to rank speakers on the phone’s NPU, vs 498 s on CPU" },
     ],
     preview: {
       kind: "image",
       evidenceKey: "whisperbook",
-      caption: "Android Compose surface with offline state and speaker controls.",
+      caption: "Playback and voice controls in the original Android prototype.",
     },
     evidence: {
-      text: "AndroidManifest.xml removes runtime network permissions. Public source and a debug-signed v0.1 Android test APK are available on GitHub; current source features may differ from that build, and reproducible device latency or RAM benchmarks are not linked.",
-      kinds: ["public-code", "product-capture"],
+      text: "I timed speaker ranking for The Age of Innocence on a Nothing Phone (3). The current app runs offline with installed voices. Downloads, HTTPS imports and optional processing on a paired computer use the network. The modular app is available as source code.",
+      kinds: ["public-code", "public-evaluation", "product-capture"],
     },
     actions: [
       { label: "Read Android case study", type: "case", ...cases.whispbook, primary: true },
       { label: "Source", type: "source", href: links.whisperbookSource },
+      { label: "Speaker ranker", type: "source", href: links.whisperbookModel },
     ],
     scene: { phase: "build", focus: "whisperbook", progress: 0.78, framing: { desktop: "focus", portrait: "focus" }, poster: "whisperbook" },
   },
@@ -215,6 +218,7 @@ export const chapters: Chapter[] = [
     actions: [
       { ...cvAction("Download CV"), primary: true },
       linkedIn,
+      huggingFace,
     ],
     scene: { phase: "build", focus: "about", progress: 0.94, framing: { desktop: "wide", portrait: "wide" }, poster: "about" },
   },
@@ -229,6 +233,7 @@ export const chapters: Chapter[] = [
     actions: [
       { label: "Email me", type: "contact", href: links.email, primary: true },
       linkedIn,
+      huggingFace,
       cvAction("Download CV"),
     ],
     scene: { phase: "bloom", focus: "contact", progress: 1, framing: { desktop: "wide", portrait: "wide" }, poster: "bloom" },

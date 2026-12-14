@@ -52,9 +52,11 @@ jobs:
         run: |
           # The verify job waits for the live site to serve this file.
           printf '%s\n' "$SOURCE_SHA" > dist/version.txt
-          # Preserve existing case studies, evidence assets, and resume URLs.
-          # Compare contents: checkout and build can share a timestamp and size.
-          rsync -a --checksum dist/ .pages-deploy/
+          # Sync dist/ cleanly to the Pages repo (public/ holds CNAME, retained
+          # case studies, evidence assets, and CVs). Deleting stale files removes
+          # retired routes from earlier site versions so search crawlers do not
+          # hit legacy github.io canonicals or redirect chains.
+          rsync -a --delete --checksum --exclude=.git --exclude=.gitattributes --exclude=README.md dist/ .pages-deploy/
           cat > .pages-deploy/README.md <<EOF
           # Chakib Belgaid — personal website
 

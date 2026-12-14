@@ -85,7 +85,7 @@ const CASES = [
   },
 ];
 const LANGS = ['en', 'fr'];
-const AUTHOR = 'Chakib Belgaid · chakib-belgaid.github.io';
+const AUTHOR = 'Chakib Belgaid · chakibbelgaid.com';
 
 const cards = CASES.flatMap((c) => LANGS.map((lang) => ({ ...c, lang })));
 const cardPath = (c) => join(out, `${c.slug}-${c.lang}.png`);

@@ -1,5 +1,19 @@
 # Project presentation evidence
 
+## December 2026 Whisperbook refresh
+
+Checked on 3 December 2026 against the public [`whisperbook-app`](https://github.com/whisperbook-app) organization repositories (`whisperbook-android`, `whisperbook-document`, `whisperbook-cast`, `whisperbook-conductor`, `whisperbook-voice`, `whisperbook-companion`, `whisperbook-contracts`, `whisperbook-speaker-model`, `rune-whisperbook`, and the earlier `whisper-book` and `whispbook` repos) and Hugging Face model/dataset cards (`chakibmed/literary-speaker-attribution-ettin-150m`, `chakibmed/literary-speaker-attribution-pdnc`).
+
+- **Architecture & distribution**: Modular MIT-licensed Kotlin/Compose Android reader calling four Rust native processors (Document, Cast, Conductor, Voice) through JNI/C ABI and versioned JSON contracts, with optional paired HTTPS Companion offload. Built with assistance from Claude Code and Codex. Source-only for local builds (the earlier single-module `whisper-book` prototype still carries the v0.1 debug-signed test APK). Local processing is the default once SHA-256-verified voice packs (English Supertonic 3, French Piper Siwis/Tom) are installed; network access is used explicitly for pack downloads, HTTPS link imports, or an opted-in Companion.
+- **Speaker ranker evaluation** (`whisperbook-speaker-model/docs/phase-1.md` and HF model card): Ettin 150M trained on 2,628 scenes from 20 public-domain PDNC novels (16 train, 1 validation *The Age of Innocence* for threshold selection, 3 test). Rules first, model above threshold, unknown otherwise:
+  - *Pride and Prejudice*: 0.986 named-line precision, 0.317 coverage (vs 0.146 rules alone).
+  - Dickens (*Hard Times* + *Oliver Twist*): 0.909 precision under strict name matching; 0.985 under the revised bare-surname judge adopted after inspecting *Hard Times* errors (0.306 coverage vs 0.163 rules alone). Keep the strict score and exploratory caveat beside the revised number.
+  - Integration `cast-eval` (97 clean spans): 50 correct, 0 wrong, 47 unknown (vs 30 rules alone).
+- **Phone measurements** (`whisperbook-speaker-model/docs/phase-3.md`, `docs/cross-vendor-gpu.md`, HF model card):
+  - Whole novel (*The Age of Innocence*) on Nothing Phone (3) (SM8735): 80 s on Snapdragon Hexagon NPU (W8A16, 5.8–6.3× faster than CPU at under half CPU peak memory), 127 s on Adreno GPU (fp16 via QNN, 99.96% agreement with CPU, 1.4 GB peak), 498 s on CPU (fp32 ONNX). On OnePlus 6T (SDM845 / Adreno 630), QNN GPU ran ~5.8× slower than CPU.
+  - Cross-vendor LiteRT OpenCL spike (fp16 storage, fp32 accumulation) placed all 1,742 encoder nodes on the Nothing Phone (3) Adreno GPU with 99.89% agreement against CPU; Mali, Xclipse, and PowerVR GPUs are untested.
+  - `simpleperf` profiling on a 39,561-block book attributed 74.9% of thread samples to quadratic `source_map` scanning in Conductor's `place`; indexing reduced a phone "leave out" correction from 381–424 s (Conductor 1.4.2) to 3.0 s (Conductor 1.4.3, and 1.8 s to restore).
+
 ## October 2026 content refresh
 
 Updated against the owner's 30 October 2026 dossier de compétences, accompanying technology clarifications, and the current public project READMEs. These are evidence checks, not fresh device benchmarks.
