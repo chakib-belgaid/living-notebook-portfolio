@@ -249,6 +249,8 @@ export function createSceneMount(controller: NarrativeController) {
     if (spotLayer) return spotLayer;
     spotLayer = document.createElement("div");
     spotLayer.className = "scene-hotspots";
+    spotLayer.setAttribute("role", "group");
+    spotLayer.setAttribute("aria-label", "Island landmarks");
     for (const { spot, chapter: id } of exploreSpots) {
       const button = document.createElement("button");
       button.type = "button";
@@ -256,11 +258,117 @@ export function createSceneMount(controller: NarrativeController) {
       button.dataset.spot = spot;
       button.dataset.chapter = id;
       button.hidden = true;
-      button.textContent = chapterContent(id).title.replace(/\.$/, "");
+      button.textContent = chapterContent(id).short;
+      const onHover = () => { if (state.live) garden?.hover(spot); };
+      const onLeave = () => requestAnimationFrame(() => {
+        if (!state.live || hotspots.some(h => h.matches(":hover, :focus"))) return;
+        garden?.hover(exploring ? null : chapterContent(state.chapter).scene.focus);
+      });
+      button.addEventListener("pointerenter", onHover);
+      button.addEventListener("focus", onHover);
+      button.addEventListener("pointerleave", onLeave);
+      button.addEventListener("blur", onLeave);
+      button.addEventListener("click", () => {
+        if (exploring) leaveExplore("hotspot");
+        controller.visit(id, { push: true, focus: true, cause: "navigation" });
+      });
       hotspots.push(button);
       spotLayer.append(button);
     }
     return spotLayer;
+  }
+
+  /** Keep always-visible project building pins synced with active chapter and layout.
+   * Desktop shows all 6 clickable pins around the island; portrait reading shows only
+   * the active chapter's landmark pin so the compact inline preview stays clean. */
+  function syncHotspots() {
+    if (!stage || !state.live) {
+      for (const h of hotspots) h.hidden = true;
+      stage?.setAttribute("aria-hidden", "true");
+      rail.setAttribute("aria-hidden", "true");
+      return;
+    }
+    stage.removeAttribute("aria-hidden");
+    if (hostKind() === "wide" && stage.parentElement === rail) rail.removeAttribute("aria-hidden");
+    else rail.setAttribute("aria-hidden", "true");
+    const showAll = exploring || hostKind() === "wide";
+    const activeSpot = chapterContent(state.chapter).scene.focus;
+    for (const h of hotspots) {
+      const visible = showAll || h.dataset.spot === activeSpot;
+      h.hidden = !visible;
+      h.tabIndex = 0;
+      const isActive = h.dataset.chapter === state.chapter;
+      h.toggleAttribute("data-active", isActive);
+      if (isActive) h.setAttribute("aria-current", "location");
+      else h.removeAttribute("aria-current");
+    }
+  }
+
+  /** Fence reading-mode building pins cleanly away from header, text card, and bottom dock. */
+  function syncReadingFence() {
+    if (exploring || !garden || !stage || !state.live) return;
+    const s = stage.getBoundingClientRect();
+    if (!s.width || !s.height) return;
+    if (hostKind() === "wide") {
+      const headerRect = masthead?.getBoundingClientRect();
+      const cardRect = document.querySelector(".chapter-card")?.getBoundingClientRect();
+      const dockRect = document.querySelector(".ruler-dock")?.getBoundingClientRect();
+      garden.fenceLabels({
+        top: Math.max(0, (headerRect?.bottom ?? s.top) - s.top) + 6,
+        right: 12,
+        bottom: dockRect?.height ? Math.max(0, s.bottom - dockRect.top) + 10 : 12,
+        left: cardRect?.width ? Math.max(0, cardRect.right - s.left) + 12 : 12,
+      });
+    } else {
+      garden.fenceLabels({ top: 8, right: 8, bottom: 8, left: 8 });
+    }
+  }
+
+  /* ---------- Interactive Career Tower steps & Contact Postbox hooks ---------- */
+  const timelineList = document.querySelector<HTMLElement>("#about .timeline");
+  const timelineSteps = [...document.querySelectorAll<HTMLElement>(".timeline-step[data-path-step]")];
+  const setTimelineHighlight = (step: number | null) => {
+    timelineSteps.forEach(el => el.toggleAttribute("data-active", step !== null && Number(el.dataset.pathStep) === step));
+    garden?.highlightPath(step);
+  };
+  const timelineCleanups: (() => void)[] = [];
+  for (const el of timelineSteps) {
+    const step = Number(el.dataset.pathStep);
+    const enter = () => setTimelineHighlight(step);
+    el.addEventListener("pointerenter", enter);
+    el.addEventListener("focus", enter);
+    el.addEventListener("click", enter);
+    timelineCleanups.push(() => {
+      el.removeEventListener("pointerenter", enter);
+      el.removeEventListener("focus", enter);
+      el.removeEventListener("click", enter);
+    });
+  }
+  const onTimelineLeave = () => {
+    if (timelineSteps.some(el => el.matches(":focus"))) return;
+    setTimelineHighlight(null);
+  };
+  timelineList?.addEventListener("pointerleave", onTimelineLeave);
+  timelineList?.addEventListener("focusout", () => requestAnimationFrame(onTimelineLeave));
+
+  const contactMailLinks = [...document.querySelectorAll<HTMLAnchorElement>('#contact a[href^="mailto:"]')];
+  const postboxCleanups: (() => void)[] = [];
+  for (const link of contactMailLinks) {
+    const onWriting = () => garden?.setPostbox("writing");
+    const onIdle = () => garden?.setPostbox("idle");
+    const onSent = () => garden?.setPostbox("sent");
+    link.addEventListener("pointerenter", onWriting);
+    link.addEventListener("focus", onWriting);
+    link.addEventListener("pointerleave", onIdle);
+    link.addEventListener("blur", onIdle);
+    link.addEventListener("click", onSent);
+    postboxCleanups.push(() => {
+      link.removeEventListener("pointerenter", onWriting);
+      link.removeEventListener("focus", onWriting);
+      link.removeEventListener("pointerleave", onIdle);
+      link.removeEventListener("blur", onIdle);
+      link.removeEventListener("click", onSent);
+    });
   }
 
   /* ---------- Geometry: read in one batch, cached until layout changes ---------- */
@@ -412,9 +520,10 @@ export function createSceneMount(controller: NarrativeController) {
   function pose(id: ChapterId, how: "ease" | "snap") {
     const changed = id !== state.chapter;
     state.chapter = id;
+    if (id !== "about") setTimelineHighlight(null);
     showRailPoster(id);
     preloadNext(id);
-    if (!adapter || !garden) { publish(); return; }
+    if (!adapter || !garden) { syncHotspots(); publish(); return; }
     const snap = how === "snap" || state.motion !== "normal";
     if (!snap && changed) {
       state.transition = 0;
@@ -422,6 +531,8 @@ export function createSceneMount(controller: NarrativeController) {
     syncSky();
     sky?.setGrowth(chapterContent(id).scene.progress, snap);
     if (changed || snap) adapter.go(id, { immediate: snap });
+    syncHotspots();
+    syncReadingFence();
     publish();
   }
 
@@ -531,14 +642,14 @@ export function createSceneMount(controller: NarrativeController) {
   const inputs = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
   inputs.forEach(type => addEventListener(type, arm, { passive: true, capture: true }));
 
-  const onResize = () => { invalidate(); requestAnimationFrame(() => update("layout")); };
+  const onResize = () => { invalidate(); requestAnimationFrame(() => { update("layout"); syncReadingFence(); }); };
   addEventListener("resize", onResize);
   const main = document.getElementById("portfolio");
   const layoutObserver = main && typeof ResizeObserver === "function" ? new ResizeObserver(invalidate) : null;
   if (layoutObserver && main) layoutObserver.observe(main);
   if (layoutObserver && masthead) layoutObserver.observe(masthead);
   document.fonts?.addEventListener?.("loadingdone", invalidate);
-  const offLocale = onLocaleChange(() => { state.locale = getLocale(); invalidate(); publish(); });
+  const offLocale = onLocaleChange(() => { state.locale = getLocale(); invalidate(); syncReadingFence(); publish(); });
 
   const onLayout = () => {
     // Wide ⇄ stacked: exploring ends, so the stage is never left in a host
@@ -550,6 +661,8 @@ export function createSceneMount(controller: NarrativeController) {
       adapter.setHost(hostKind());
     }
     update("layout");
+    syncHotspots();
+    syncReadingFence();
   };
   wideQuery.addEventListener("change", onLayout);
 
@@ -629,6 +742,7 @@ export function createSceneMount(controller: NarrativeController) {
       back.setAttribute("aria-hidden", "true");
       const box = document.createElement("div");
       box.className = "scene-garden";
+      box.setAttribute("aria-hidden", "true");
       const front = document.createElement("canvas");
       front.className = "scene-sky scene-sky-front";
       front.setAttribute("aria-hidden", "true");
@@ -705,6 +819,8 @@ export function createSceneMount(controller: NarrativeController) {
     stage.toggleAttribute("data-instant", state.motion !== "normal");
     stage.toggleAttribute("data-live", true);
     state.live = true;
+    syncHotspots();
+    syncReadingFence();
     publish();
   }
 
@@ -723,6 +839,7 @@ export function createSceneMount(controller: NarrativeController) {
       stage.toggleAttribute("data-instant", true);
       stage.removeAttribute("data-live");
     }
+    syncHotspots();
     syncSound();
     publish();
   }
@@ -782,6 +899,7 @@ export function createSceneMount(controller: NarrativeController) {
     gardenBox = null;
     state.host = null;
     state.live = false;
+    syncHotspots();
     stageOnScreen = true;
     skyStill = null;
     if (state.renderer !== "failed") state.renderer = "not-requested";
@@ -895,9 +1013,8 @@ export function createSceneMount(controller: NarrativeController) {
     syncFrameCap();
     exploreFrom = { y: scrollY, chapter: state.chapter };
     root.dataset.explore = "true";
-    stage.removeAttribute("aria-hidden");
-    if (stage.parentElement === rail) rail.removeAttribute("aria-hidden");
     if (host) moveStage(host);
+    syncHotspots();
     poseExplore(adapter, false);
     publish();
     exploreListeners.forEach(listener => listener(true));
@@ -911,8 +1028,6 @@ export function createSceneMount(controller: NarrativeController) {
     exploring = false;
     syncFrameCap();
     delete root.dataset.explore;
-    stage?.setAttribute("aria-hidden", "true");
-    rail.setAttribute("aria-hidden", "true");
     const from = exploreFrom ?? { y: scrollY, chapter: state.chapter };
     exploreFrom = null;
     const navigating = reason === "hotspot" || reason === "navigation";
@@ -931,6 +1046,8 @@ export function createSceneMount(controller: NarrativeController) {
       sky?.setGrowth(chapterContent(from.chapter).scene.progress, true);
       state.transition = 1;
     }
+    syncHotspots();
+    syncReadingFence();
     syncSky();
     publish();
     exploreListeners.forEach(listener => listener(false));
@@ -1190,6 +1307,9 @@ export function createSceneMount(controller: NarrativeController) {
       offVisit();
       offLocale();
       controls?.destroy();
+      timelineCleanups.forEach(fn => fn());
+      timelineList?.removeEventListener("pointerleave", onTimelineLeave);
+      postboxCleanups.forEach(fn => fn());
       inputs.forEach(type => removeEventListener(type, arm, { capture: true }));
       removeEventListener("resize", onResize);
       layoutObserver?.disconnect();

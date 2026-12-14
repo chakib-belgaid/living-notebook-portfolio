@@ -54,9 +54,8 @@ const nearWater: Record<Spot | "garden", number> = {
   whisperbook: 0.45,
   wattch: 0.9,
   contact: 0.95,
-  // The tiles beside Mansourah, across the garden from the canal.
-  workshop: 0.35,
-  bplog: 0.4,
+  "mcq-scan": 0.35,
+  agentdiet: 0.45,
 };
 
 /** Follows the garden as it is drawn: water arrives with the stone at Build
@@ -94,7 +93,7 @@ export function soundMix(s: SoundState): SoundMix {
 
 /* Loudness of each layer at full presence. These are the only numbers to
    tune by ear. */
-const LOUD = { water: 0.28, babble: 0.07, wind: 0.3, rain: 0.26, birds: 0.16, crickets: 0.025, thunder: 0.55, piano: 0.13, room: 0.05 };
+const LOUD = { water: 0.26, babble: 0.055, wind: 0.24, rain: 0.24, birds: 0.15, crickets: 0.022, thunder: 0.48, piano: 0.145, room: 0.085 };
 /* The piano's two pieces, as MIDI notes. Each bar is a bass note and its
    chord broken beneath a melody: either a tune, as [beat, note], or a walk
    a step at a time through `wander`, so no two passes are quite alike. */
@@ -250,21 +249,21 @@ export function createSoundscape(context: AudioContext, read: () => SoundState, 
       lfo.start();
     };
 
-    // Water: the fall's low rush, and a brighter babble whose pitch wanders.
+    // Water: the fall's warm rush, and a soft babble whose pitch wanders.
     const water = bus();
-    bed(brown, filter("bandpass", 520, 0.6)).connect(water);
-    const babble = filter("bandpass", 1400, 2.2);
+    bed(brown, filter("bandpass", 440, 0.55)).connect(water);
+    const babble = filter("bandpass", 1180, 1.8);
     const babbleLevel = ctx.createGain();
     babbleLevel.gain.value = LOUD.babble / LOUD.water;
     bed(white, babble, babbleLevel).connect(water);
 
-    // Wind: a low hiss that opens and closes, in gusts.
+    // Wind: a silky, slow breath that rises and settles calmly.
     const wind = bus();
-    const windFilter = filter("lowpass", 420, 0.9);
-    sway(windFilter.frequency, 0.05, 220);
+    const windFilter = filter("lowpass", 340, 0.8);
+    sway(windFilter.frequency, 0.035, 160);
     const gust = ctx.createGain();
-    gust.gain.value = 0.7;
-    sway(gust.gain, 0.11, 0.3);
+    gust.gain.value = 0.65;
+    sway(gust.gain, 0.075, 0.25);
     bed(brown, windFilter, gust).connect(wind);
 
     // Rain: bright noise, with the lowest and highest hiss taken off.
@@ -381,7 +380,7 @@ export function createSoundscape(context: AudioContext, read: () => SoundState, 
       return buffer;
     }
     const room = ctx.createConvolver();
-    room.buffer = roomImpulse(2.2);
+    room.buffer = roomImpulse(3.2);
     const roomLevel = ctx.createGain();
     roomLevel.gain.value = LOUD.room;
     piano.connect(room).connect(roomLevel).connect(master);
@@ -438,27 +437,50 @@ export function createSoundscape(context: AudioContext, read: () => SoundState, 
           }
     }
 
+    // A distant pentatonic wind-chime note through the sanctuary room reverb,
+    // ringing softly when the garden is in bloom and no piano piece is playing.
+    const CHIME_NOTES = [74, 76, 78, 81, 83, 86];
+    function chime(at: number) {
+      const midi = CHIME_NOTES[Math.floor(Math.random() * CHIME_NOTES.length)];
+      const freq = 440 * 2 ** ((midi - 69) / 12);
+      const out = panned(piano, random(-0.65, 0.65));
+      const tone = ctx.createOscillator();
+      tone.type = "sine";
+      tone.frequency.value = freq;
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, at);
+      env.gain.linearRampToValueAtTime(0.14, at + 0.04);
+      env.gain.exponentialRampToValueAtTime(0.0001, at + 3.4);
+      tone.connect(env).connect(out);
+      tone.start(at);
+      tone.stop(at + 3.5);
+      tone.onended = () => out.disconnect();
+    }
+
     let nextBird = 0,
       nextCricket = 0,
       nextThunder = 0,
+      nextChime = 6,
       nextBar = 0,
       barIndex = 0,
       playing: Piece = RAIN;
     function tick() {
-      const mix = soundMix(read());
+      const state = read();
+      const mix = soundMix(state);
       const now = ctx.currentTime;
       const drift = (param: AudioParam, value: number) => param.setTargetAtTime(value, now, DRIFT);
       // The water and the wind give the piano a little room.
       const music = Math.max(mix.rainPiano, mix.morningPiano);
+      const chimeBed = state.growth > 0.72 && music < 0.05 ? 0.35 : 0;
       drift(water.gain, mix.water * LOUD.water * (1 - 0.25 * music));
       drift(wind.gain, mix.wind * LOUD.wind * (1 - 0.25 * music));
       drift(rain.gain, mix.rain * LOUD.rain);
       drift(birds.gain, mix.birds * LOUD.birds);
       drift(crickets.gain, mix.crickets * LOUD.crickets);
       drift(thunder.gain, mix.thunder * LOUD.thunder);
-      drift(piano.gain, music * LOUD.piano);
+      drift(piano.gain, Math.max(music, chimeBed) * LOUD.piano);
       duck.gain.setTargetAtTime(mix.level, now, 0.4);
-      babble.frequency.setTargetAtTime(random(1000, 1900), now, 0.15);
+      babble.frequency.setTargetAtTime(random(900, 1550), now, 0.22);
       // Fewer calls as a layer quietens, none when it is silent.
       if (now >= nextBird) {
         // Sunny mornings bring more voices: trills and calls among the phrases.
@@ -493,6 +515,10 @@ export function createSoundscape(context: AudioContext, read: () => SoundState, 
       if (now >= nextThunder) {
         if (mix.thunder > 0) rumble(now + 0.1);
         nextThunder = now + random(18, 45);
+      }
+      if (now >= nextChime) {
+        if (chimeBed > 0) chime(now + random(0.2, 0.8));
+        nextChime = now + random(9, 17);
       }
     }
     /* A tree planted: a soft thud of soil, then two bright notes rising. It

@@ -1,43 +1,42 @@
 @import "./fonts.css";
 
-/* Shared base: colour tokens, typography, links, focus, utilities, the
-   language control, the evidence dialog and print. Page layout lives in
-   src/narrative/style.css. The retired journey, ruler, dock, hotspot and
-   note rules were removed with the retired page (P4 deleted src/legacy/). */
+/* Shared base: colour tokens, 2-font typography system, links, focus,
+   cross-document view transitions, evidence dialog, forced-colors, and print. */
 :root {
-  /* The navy night page: the previous page's palette, kept at the user's G2
-     decision (2 November 2026) over the warm-paper study. sky.ts reads
-     --paper, --graphite and --blueprint; the garden draws its dark ink set. */
   --paper: #0e2b48;
-  --paper-deep: #0a2238;
-  --ink: #e6f0f8;
-  --muted: #a9c2d8;
+  --paper-deep: #091d33;
+  --ink: #eef4fa;
+  --muted: #b3cadf;
   --graphite: #8eaac2;
   --blueprint: #8cc8f2;
-  --stone: #d8c6a6;
+  --stone: #e2cfa9;
   --leaf: #a6d79b;
-  /* The decision rule and its label: warm stone, about 10:1 on the navy. */
-  --accent: #d8c6a6;
-  --action: #e6f0f8;
-  --action-ink: #0e2b48;
-  --hairline: color-mix(in srgb, var(--ink) 15%, transparent);
-  /* The text card and the header pills over the scene: tinted glass, so
-     the sky shows through, kept dark enough that the ink reads at 5:1 or
-     better even over the garden's pale stone. */
-  --slip: color-mix(in srgb, var(--paper) 70%, transparent);
-  --lift: 0 18px 40px -24px color-mix(in srgb, black 60%, transparent);
-  /* Liquid glass: a frosted, slightly saturated blur, a light edge, and a
-     sheen along the top that catches the sky. */
-  --glass-blur: blur(18px) saturate(160%);
-  --glass-edge: color-mix(in srgb, white 14%, transparent);
-  --glass-sheen: inset 0 1px 0 color-mix(in srgb, white 16%, transparent), inset 0 -1px 0 color-mix(in srgb, black 18%, transparent);
-  /* Behind posters and the live scene: the night sky's own navy. */
+  --accent: #e2cfa9;
+  --action: #eef4fa;
+  --action-ink: #0b2239;
+  --hairline: color-mix(in oklab, var(--ink) 16%, transparent);
+  /* High-contrast matte-navy surface: reads cleanly over both bright daylight
+     reactive skies and twilight/night skies without per-frame backdrop-filter GPU readbacks. */
+  --slip: color-mix(in oklab, var(--paper-deep) 92%, transparent);
+  --lift: 0 18px 40px -22px color-mix(in oklab, black 64%, transparent);
+  --glass-edge: color-mix(in oklab, white 12%, transparent);
+  --glass-sheen: inset 0 1px 0 color-mix(in oklab, white 11%, transparent);
   --scene-bg: #0e2b48;
-  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Strict 2-font discipline: Newsreader for display & wordmark; clean sans for
+     all body copy, UI labels, and tabular numeric metrics. */
+  --display: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* Strict 3-size body scale (hero H1 and navbar wordmark exempt). */
+  --text-heading: 1.375rem;
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
 
   color-scheme: dark;
-  font-family: "Newsreader", Georgia, "Times New Roman", serif;
-  font-optical-sizing: auto;
+  font-family: var(--sans);
+  font-size: var(--text-body);
   line-height: 1.55;
   color: var(--ink);
   background: var(--paper);
@@ -49,20 +48,33 @@
 *::before,
 *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); }
+
 a {
   color: inherit;
   text-decoration-line: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 180ms var(--ease), color 180ms var(--ease);
 }
-a:hover { text-decoration-color: currentColor; }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+a:hover {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+
+:where(a, button, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
 [tabindex="-1"]:focus { outline: none; }
-p { margin: 0 0 0.85rem; }
-h1, h2, h3, h4 { margin: 0; font-weight: 500; }
+
+p { margin: 0 0 0.85rem; text-wrap: pretty; }
+li { text-wrap: pretty; }
+h1, h2, h3, h4 { margin: 0; font-weight: 500; text-wrap: balance; }
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -72,14 +84,12 @@ button { font: inherit; color: inherit; }
   white-space: nowrap;
 }
 .skip-link {
-  position: absolute; inset-inline-start: 1rem; top: -4rem; z-index: 20;
-  padding: 0.6rem 0.9rem; background: var(--action); color: var(--action-ink); border-radius: 0.3rem;
+  position: absolute; inset-inline-start: 1rem; top: -4rem; z-index: 30;
+  padding: 0.6rem 0.9rem; background: var(--action); color: var(--action-ink); border-radius: 4px;
+  text-decoration: none; font-weight: 500;
 }
 .skip-link:focus { top: 0.75rem; }
 
-/* The compact language control. Native names stay readable in either
-   direction; it does nothing without JavaScript, so it keeps its space
-   (no shift on enhancement) but is not shown until then. */
 .language-picker { position: relative; display: inline-flex; flex: none; align-items: center; }
 .language-picker::after {
   content: ""; position: absolute; inset-inline-end: 0.55rem; top: 50%;
@@ -88,31 +98,51 @@ button { font: inherit; color: inherit; }
 }
 .language-picker select {
   appearance: none; -webkit-appearance: none;
-  min-height: 2.25rem; padding-block: 0.3rem; padding-inline: 0.6rem 1.4rem;
-  border: 1px solid var(--hairline); border-radius: 0.3rem;
-  background: var(--paper); color: var(--ink); font: inherit; font-size: 0.875rem; cursor: pointer;
+  min-height: 2.25rem; padding-block: 0.25rem; padding-inline: 0.6rem 1.45rem;
+  border: 1px solid var(--hairline); border-radius: 4px;
+  background: color-mix(in oklab, var(--paper-deep) 80%, transparent);
+  color: var(--ink); font: inherit; font-size: var(--text-sm); cursor: pointer;
 }
 :root:not(.enhanced) .language-picker { visibility: hidden; }
 
-/* Email addresses, numbers and product names keep their own direction. */
-.contact-email, .index-title, .timeline-years { unicode-bidi: plaintext; }
+.contact-email, .timeline-years { unicode-bidi: plaintext; font-variant-numeric: tabular-nums; }
 
-.evidence-dialog { width: min(75rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.25rem; border: 1px solid var(--hairline); border-radius: 0.5rem; background: var(--paper); color: var(--ink); }
-.evidence-dialog::backdrop { background: #1d2b36cc; }
+.evidence-dialog {
+  width: min(72rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem);
+  padding: 1.25rem; border: 1px solid var(--hairline); border-radius: 10px;
+  background: var(--paper-deep); color: var(--ink);
+}
+.evidence-dialog::backdrop { background: color-mix(in oklab, black 72%, transparent); }
 .evidence-dialog header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
-.evidence-dialog h2 { font-size: 1.5rem; line-height: 1.15; }
+.evidence-dialog h2 { font-family: var(--display); font-size: var(--text-heading); line-height: 1.2; }
 .evidence-actions { display: flex; gap: 0.5rem; }
-.evidence-actions .chip { min-height: 2.75rem; padding: 0 0.9rem; border: 1px solid var(--hairline); border-radius: 0.3rem; background: transparent; cursor: pointer; }
-.evidence-viewport { max-height: 65dvh; overflow: auto; background: var(--scene-bg); border-radius: 0.3rem; }
+.evidence-actions .chip { min-height: 2.5rem; padding: 0 0.9rem; border: 1px solid var(--hairline); border-radius: 6px; background: transparent; cursor: pointer; font-size: var(--text-sm); }
+.evidence-viewport { max-height: 65dvh; overflow: auto; background: var(--scene-bg); border-radius: 6px; }
 .evidence-viewport img { display: block; width: 100%; height: auto; max-height: 65dvh; object-fit: contain; }
 .actual-size .evidence-viewport img { width: auto; max-width: none; max-height: none; margin: auto; }
-.evidence-dialog > p { margin: 1rem 0 0.5rem; }
-.evidence-dialog > a { display: inline-flex; min-height: 2.75rem; align-items: center; }
+.evidence-dialog > p { margin: 1rem 0 0.5rem; font-size: var(--text-sm); color: var(--muted); }
+.evidence-dialog > a { display: inline-flex; min-height: 2.5rem; align-items: center; font-size: var(--text-sm); }
+
+/* Forced Colors Mode (High Contrast) support. */
+@media (forced-colors: active) {
+  :root {
+    --hairline: CanvasText;
+    --glass-edge: CanvasText;
+  }
+  .chapter-card, .controls-popover, .ruler, .hotspot, .action-primary, .cv-link {
+    border: 1px solid CanvasText !important;
+    box-shadow: none !important;
+  }
+  .nav-sections a[aria-current], .rail-link[aria-current="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
 
 @media print {
-  :root { --paper: #fff; --ink: #162536; --muted: #37495b; --accent: #865718; --action: #1f3a44; --action-ink: #fff; --slip: transparent; --lift: none; --glass-sheen: none; color-scheme: light; }
+  :root { --paper: #fff; --paper-deep: #fff; --ink: #162536; --muted: #37495b; --accent: #865718; --action: #1f3a44; --action-ink: #fff; --slip: transparent; --lift: none; --glass-sheen: none; color-scheme: light; }
   body { background: white; }
-  .skip-link, .language-picker, .evidence-dialog { display: none !important; }
+  .skip-link, .language-picker, .evidence-dialog, .scroll-progress { display: none !important; }
   a { color: inherit; }
   h2, h3, h4 { break-after: avoid; }
 }

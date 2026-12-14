@@ -23,8 +23,8 @@ for (const [label, viewport] of [['desktop', { width: 1440, height: 900 }], ['ph
     const p = await live(viewport);
     try {
       await waitForSceneSettled(p);
-      await p.locator('.garden > summary').click();
-      assert.equal(await p.evaluate(() => document.querySelector('.garden').open), true);
+      await p.locator('[data-controls-trigger]').click();
+      assert.equal(await p.evaluate(() => document.getElementById('campus-controls').matches(':popover-open')), true);
       // Planting draws the tree springing up alongside ambient motion.
       await p.locator('[data-plant-one]').click();
       await p.waitForFunction(() => /^1 of 24 trees$/.test(document.querySelector('[data-tree-count]').textContent));
@@ -33,13 +33,12 @@ for (const [label, viewport] of [['desktop', { width: 1440, height: 900 }], ['ph
       assert.equal(await p.evaluate(() => document.querySelector('[data-garden-status]').textContent), 'Tree planted. 2 of 24.');
       await waitForSceneSettled(p);
       // The weather and the season reach the page and the garden.
-      await p.locator('.garden-panel [data-weather="rain"]').click();
-      await p.locator('.garden-panel [data-season="winter"]').click();
+      await p.locator('#campus-controls [data-weather="rain"]').click();
+      await p.locator('#campus-controls [data-season="winter"]').click();
       const state = await p.evaluate(() => ({
         weather: document.documentElement.dataset.weather, season: document.documentElement.dataset.season,
-        // Scoped to the panel: the root carries the same attribute for the stylesheet.
-        rainPressed: document.querySelector('.garden-panel [data-weather="rain"]').getAttribute('aria-pressed'),
-        clearPressed: document.querySelector('.garden-panel [data-weather="clear"]').getAttribute('aria-pressed'),
+        rainPressed: document.querySelector('#campus-controls [data-weather="rain"]').getAttribute('aria-pressed'),
+        clearPressed: document.querySelector('#campus-controls [data-weather="clear"]').getAttribute('aria-pressed'),
         skyReport: document.querySelector('[data-sky-report]').textContent, seasonReport: document.querySelector('[data-season-report]').textContent,
       }));
       assert.deepEqual(state, { weather: 'rain', season: 'winter', rainPressed: 'true', clearPressed: 'false', skyReport: 'Previewing rain.', seasonReport: 'Previewing winter.' });
@@ -48,17 +47,17 @@ for (const [label, viewport] of [['desktop', { width: 1440, height: 900 }], ['ph
       const hour = await p.evaluate(() => ({ text: document.querySelector('[data-hour]').getAttribute('aria-valuetext'), readout: document.querySelector('[data-hour-readout]').textContent }));
       assert.ok(hour.text && hour.text === hour.readout && /1/.test(hour.text), JSON.stringify(hour));
       // Quality: the choice is pressed and remembered.
-      await p.locator('.garden-panel [data-quality="light"]').click();
-      assert.equal(await p.evaluate(() => ({ pressed: document.querySelector('.garden-panel [data-quality="light"]').getAttribute('aria-pressed'), saved: localStorage.getItem('notebook:quality') })).then(JSON.stringify), JSON.stringify({ pressed: 'true', saved: 'light' }));
+      await p.locator('#campus-controls [data-quality="light"]').click();
+      assert.equal(await p.evaluate(() => ({ pressed: document.querySelector('#campus-controls [data-quality="light"]').getAttribute('aria-pressed'), saved: localStorage.getItem('notebook:quality') })).then(JSON.stringify), JSON.stringify({ pressed: 'true', saved: 'light' }));
       await p.locator('[data-turn]').click();
       await waitForSceneSettled(p);
       // Planting by clicking takes the stage's clicks only while it is on.
       await p.locator('[data-plant-mode]').click();
       assert.equal(await p.evaluate(() => document.documentElement.classList.contains('planting') && getComputedStyle(document.querySelector('.scene-stage')).pointerEvents), 'auto');
       await p.keyboard.press('Escape');
-      assert.equal(await p.evaluate(() => ({ planting: document.documentElement.classList.contains('planting'), open: document.querySelector('.garden').open })).then(JSON.stringify), JSON.stringify({ planting: false, open: false }));
+      assert.equal(await p.evaluate(() => ({ planting: document.documentElement.classList.contains('planting'), open: document.getElementById('campus-controls').matches(':popover-open') })).then(JSON.stringify), JSON.stringify({ planting: false, open: false }));
       // The trees survive a rebuilt garden (stills on, then off again).
-      await p.locator('.scene-toggle').click();
+      await p.locator('[data-controls-trigger]').click();
       await p.locator('[data-scene-control="stills"]').click();
       await p.waitForFunction(() => !document.querySelector('.scene-stage'));
       await p.locator('[data-scene-control="stills"]').click();
@@ -93,8 +92,8 @@ test('the sky note shows the weather where the visitor is, brings that sky to th
     const on = await shown();
     assert.deepEqual({ ...on, hour: undefined }, { figure: '12°C', caption: 'Paris now', label: 'Show the sky in Paris now: Light rain, 12°C', pressed: 'true', weather: 'rain', hour: undefined });
     // The panel agrees, and Live needs no second request.
-    await p.locator('.garden > summary').click();
-    assert.equal(await p.locator('.garden-panel [data-weather="live"]').getAttribute('aria-pressed'), 'true');
+    await p.locator('[data-controls-trigger]').click();
+    assert.equal(await p.locator('#campus-controls [data-weather="live"]').getAttribute('aria-pressed'), 'true');
     assert.equal(await p.locator('[data-sky-report]').textContent(), 'Light rain, 12°C in Paris.');
     await p.keyboard.press('Escape');
     // Pressed: back to the 22:00 clear night the story is drawn in.
@@ -105,8 +104,8 @@ test('the sky note shows the weather where the visitor is, brings that sky to th
     assert.deepEqual(await shown(), on);
     assert.equal(await p.evaluate(() => document.querySelector('[data-garden-status]').textContent), 'The garden shows Paris now: Light rain, 12°C.');
     // Setting the sky in the panel releases the note.
-    await p.locator('.garden > summary').click();
-    await p.locator('.garden-panel [data-weather="snow"]').click();
+    await p.locator('[data-controls-trigger]').click();
+    await p.locator('#campus-controls [data-weather="snow"]').click();
     assert.equal(await note.getAttribute('aria-pressed'), 'false');
     assert.equal(requests.length, 2);
   } finally { await p.context().close(); }
@@ -121,8 +120,8 @@ test('a sky the visitor set before the weather arrived is kept', async () => {
     await page.waitForFunction(() => document.documentElement.dataset.renderer === 'ready' && window.__notebookScene.state().live, null, { timeout: 60000 });
   });
   try {
-    await p.locator('.garden > summary').click();
-    await p.locator('.garden-panel [data-weather="snow"]').click();
+    await p.locator('[data-controls-trigger]').click();
+    await p.locator('#campus-controls [data-weather="snow"]').click();
     release();
     await p.locator('[data-sky-note]').waitFor({ state: 'visible' });
     assert.equal(await p.locator('[data-sky-note]').getAttribute('aria-pressed'), 'false');
@@ -154,14 +153,14 @@ test('at Contact, the closing invitation turns sound on, explores, and takes foc
     // Nowhere earlier in the story.
     assert.equal(await p.locator('[data-garden-invite]').count(), 1);
     assert.equal(await p.evaluate(() => document.querySelector('[data-garden-invite]').closest('section').id), 'contact');
-    assert.equal(await invite.textContent(), 'Turn the sound on and walk around the garden');
+    assert.equal(await invite.textContent(), 'Turn the sound on and explore the island');
     await invite.click();
     await p.waitForFunction(() => document.documentElement.dataset.explore === 'true' && document.documentElement.dataset.sound === 'true', null, { timeout: 20000 });
     await p.keyboard.press('Escape');
     await p.waitForFunction(() => !document.documentElement.dataset.explore);
     assert.equal(await p.evaluate(() => document.activeElement?.closest('[data-garden-invite]') !== null), true);
-    // Sound stays on; the invitation now offers only the walk.
-    assert.equal(await invite.textContent(), 'Walk around the garden');
+    // Sound stays on; the invitation now offers exploring in 3D.
+    assert.equal(await invite.textContent(), 'Explore the island in 3D');
     assert.equal(await p.evaluate(() => document.documentElement.dataset.sound), 'true');
   } finally { await p.context().close(); }
 });
@@ -176,8 +175,8 @@ test('season "Now" follows the hemisphere of a place that arrives after it was c
     await page.waitForFunction(() => document.documentElement.dataset.renderer === 'ready' && window.__notebookScene.state().live, null, { timeout: 60000 });
   });
   try {
-    await p.locator('.garden > summary').click();
-    await p.locator('.garden-panel [data-season="now"]').click();
+    await p.locator('[data-controls-trigger]').click();
+    await p.locator('#campus-controls [data-season="now"]').click();
     const north = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
     const flip = { spring: 'autumn', summer: 'winter', autumn: 'spring', winter: 'summer' };
     const month = await p.evaluate(() => new Date().getMonth());

@@ -4,6 +4,7 @@
 export const sceneCaptureStyle = `
   body * { visibility: hidden !important; }
   .scene-stage, .scene-stage * { visibility: visible !important; }
+  .scene-hotspots, .scene-hotspots * { visibility: hidden !important; }
 `;
 
 export function captureScene(stage, options = {}) {

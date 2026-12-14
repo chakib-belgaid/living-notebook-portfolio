@@ -218,8 +218,8 @@ export function createController(root: Document = document): NarrativeController
   const cancel = () => { token++; pending = null; };
 
   function headingFor(target: HTMLElement, chapter: ChapterId): HTMLElement | null {
-    if (target.matches("h1, h2, h3")) return target;
-    return target.querySelector<HTMLElement>("h1[id], h2[id], h3[id]")
+    if (target.matches("h1, h2, h3, h4, summary")) return target;
+    return target.querySelector<HTMLElement>("h1[id], h2[id], h3[id], summary[id]")
       ?? root.getElementById(`${chapter}-title`);
   }
 
@@ -237,6 +237,15 @@ export function createController(root: Document = document): NarrativeController
       const url = new URL(location.href);
       url.hash = destination.target === "intro" ? "" : destination.target;
       if (url.href !== location.href) history.pushState(null, "", url);
+    }
+
+    // Open any collapsed <details> containing (or equal to) the target (e.g. #workshop or #bplog).
+    let ancestor: HTMLElement | null = target;
+    while (ancestor) {
+      if (ancestor.tagName === "DETAILS" && !(ancestor as HTMLDetailsElement).open) {
+        (ancestor as HTMLDetailsElement).open = true;
+      }
+      ancestor = ancestor.parentElement;
     }
 
     measure();

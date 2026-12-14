@@ -53,24 +53,28 @@ for (const [label, viewport] of [['desktop', desktop], ['phone', phone]]) {
     try {
       const start = await historyLength(p);
       // The jump is immediate: the scroll position is final within the click's own task.
-      const atClick = await p.evaluate(() => { document.querySelector('.nav-sections a[href="#work"]').click(); return scrollY; });
+      const atClick = await p.evaluate(() => { document.querySelector('.nav-sections a[href="#mcq-scan"]').click(); return scrollY; });
       await p.waitForTimeout(400);
       assert.equal(await p.evaluate(() => scrollY), atClick, 'no glide or second scroll');
-      assert.equal(await hash(p), '#work');
+      assert.equal(await hash(p), '#mcq-scan');
       assert.equal(await p.evaluate(() => location.search), '?utm_source=test', 'query kept');
       assert.equal(await historyLength(p), start + 1);
-      assert.equal(await focusedId(p), 'work-title');
-      assert.ok((await clearOfHeader(p, '#work-title')).ok, 'work heading clear of the header');
-      assert.deepEqual(await currentNav(p), ['#work']);
+      assert.equal(await focusedId(p), 'mcq-scan-title');
+      assert.ok((await clearOfHeader(p, '#mcq-scan-title')).ok, 'mcq-scan heading clear of the header');
+      assert.deepEqual(await currentNav(p), ['#mcq-scan']);
 
-      await p.locator('.work-index a[href="#whisperbook"]').click();
+      await p.locator('#mcq-scan .next-link').click();
       await settle(p);
-      assert.equal(await hash(p), '#whisperbook');
+      assert.equal(await hash(p), '#agentdiet');
       assert.equal(await historyLength(p), start + 2);
-      assert.equal(await focusedId(p), 'whisperbook-title');
-      const clear = await clearOfHeader(p, '#whisperbook .chapter-place-label');
+      assert.equal(await focusedId(p), 'agentdiet-title');
+      const clear = await clearOfHeader(p, '#agentdiet-title');
       assert.ok(clear.ok, JSON.stringify(clear));
 
+      await p.locator('#agentdiet .next-link').click();
+      await settle(p);
+      assert.equal(await hash(p), '#whisperbook');
+      assert.equal(await focusedId(p), 'whisperbook-title');
       await p.locator('#whisperbook .next-link').click();
       await settle(p);
       assert.equal(await hash(p), '#energy-tools');
@@ -101,9 +105,9 @@ test('modifier and new-tab activations are left to the browser', async () => {
 test('passive scrolling replaces the fragment and leaves focus where it was', async () => {
   const p = await open('/');
   try {
-    await p.locator('.nav-sections a[href="#work"]').click();
+    await p.locator('.nav-sections a[href="#mcq-scan"]').click();
     const length = await historyLength(p);
-    assert.equal(await focusedId(p), 'work-title');
+    assert.equal(await focusedId(p), 'mcq-scan-title');
     const seen = new Set();
     for (let i = 0; i < 12 && !seen.has('#whisperbook'); i++) {
       await p.mouse.move(300, 500);
@@ -111,11 +115,11 @@ test('passive scrolling replaces the fragment and leaves focus where it was', as
       await p.waitForTimeout(120);
       seen.add(await hash(p));
     }
-    assert.ok(seen.has('#bplog'), [...seen].join(','));
+    assert.ok(seen.has('#agentdiet'), [...seen].join(','));
     assert.ok(seen.has('#whisperbook'), [...seen].join(','));
     assert.equal(await historyLength(p), length, 'replaced, not pushed');
-    assert.equal(await focusedId(p), 'work-title', 'focus not moved by scrolling');
-    assert.deepEqual(await currentNav(p), ['#work']);
+    assert.equal(await focusedId(p), 'mcq-scan-title', 'focus not moved by scrolling');
+    assert.deepEqual(await currentNav(p), ['#mcq-scan']);
     // Back to the top: the opening has no fragment.
     await p.evaluate(() => scrollTo(0, 0));
     await p.waitForFunction(() => location.hash === '');
@@ -156,9 +160,10 @@ test('Back and Forward restore the entries without pushing', async () => {
 for (const javaScriptEnabled of [true, false]) {
   test(`legacy and canonical fragments land on their chapters (${javaScriptEnabled ? 'JS' : 'no JS'})`, async () => {
     const cases = [
-      ['#wattch', '#energy-tools .chapter-place-label', 'energy-tools'],
+      ['#work', '#mcq-scan-title', 'mcq-scan'],
+      ['#wattch', '#energy-tools-title', 'energy-tools'],
       ['#workshop', '#workshop-title', 'about'],
-      ['#mcq-scan', '#mcq-scan .chapter-place-label', 'mcq-scan'],
+      ['#mcq-scan', '#mcq-scan-title', 'mcq-scan'],
       ['#contact', '#contact-title', 'contact'],
       ['#intro', 'h1', 'intro'],
     ];
@@ -171,7 +176,7 @@ for (const javaScriptEnabled of [true, false]) {
           assert.ok(clear.ok, `${fragment} at ${viewport.width}: ${JSON.stringify(clear)}`);
           if (javaScriptEnabled) {
             assert.equal(await hash(p), fragment, 'the alias stays in the URL');
-            const expected = { intro: [], contact: ['#contact'], about: ['#about'] }[chapter] ?? ['#work'];
+            const expected = { intro: [], contact: ['#contact'], about: ['#about'] }[chapter] ?? ['#mcq-scan'];
             assert.deepEqual(await currentNav(p), expected, fragment);
           }
           assert.deepEqual(p.errors, []);
@@ -188,14 +193,14 @@ test('the visitor\'s own input cancels a pending re-anchor', async () => {
     // visitor scrolls away (wheel) in the same task. Without cancellation the
     // next frame would pull the page back to Work.
     const away = await p.evaluate(() => {
-      document.querySelector('.nav-sections a[href="#work"]').click();
+      document.querySelector('.nav-sections a[href="#mcq-scan"]').click();
       const y = document.querySelector('#about').getBoundingClientRect().top + scrollY;
       scrollTo({ top: y, behavior: 'instant' });
       document.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: 1 }));
       return scrollY;
     });
     await settle(p); await settle(p); await p.waitForTimeout(100);
-    assert.equal(await p.evaluate(() => scrollY), away, 'not pulled back to #work');
+    assert.equal(await p.evaluate(() => scrollY), away, 'not pulled back to #mcq-scan');
     assert.deepEqual(p.errors, []);
   } finally { await close(p); }
 });
@@ -211,7 +216,7 @@ test('a newer visit cancels the previous visit\'s pending landing', async () => 
       const original = Element.prototype.scrollIntoView;
       let second = false;
       Element.prototype.scrollIntoView = function (...args) { if (second) landings.push(this.id); return original.apply(this, args); };
-      document.querySelector('.nav-sections a[href="#work"]').click();
+      document.querySelector('.nav-sections a[href="#mcq-scan"]').click();
       second = true;
       document.querySelector('.nav-sections a[href="#about"]').click();
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -255,8 +260,9 @@ test('a malformed fragment still lands on the readable default', async () => {
 
 /** Homepage → Whisperbook chapter → Android case → Return. */
 async function caseRoundTrip(p, { viewport, expectCase, expectReturn }) {
-  await p.locator('.nav-sections a[href="#work"]').click();
-  await p.locator('.work-index a[href="#whisperbook"]').click();
+  await p.locator('.nav-sections a[href="#mcq-scan"]').click();
+  await p.locator('#mcq-scan .next-link').click();
+  await p.locator('#agentdiet .next-link').click();
   // Read a little into the chapter so there is a reading position to keep.
   await p.mouse.move(200, 500);
   await p.mouse.wheel(0, 160);
@@ -289,7 +295,7 @@ test('slice, desktop: case → Return restores #whisperbook and the reading posi
     assert.equal(await hash(p), '#whisperbook');
     const y = await p.evaluate(() => scrollY);
     assert.ok(Math.abs(y - before.y) <= 4, `restored ${y}, left at ${before.y}`);
-    assert.deepEqual(await currentNav(p), ['#work']);
+    assert.deepEqual(await currentNav(p), ['#mcq-scan']);
     // Continue to Contact.
     await p.locator('.nav-sections a[href="#contact"]').click();
     assert.equal(await focusedId(p), 'contact-title');
@@ -314,7 +320,7 @@ test('Return without sessionStorage falls back to the chapter anchor', async () 
     assert.equal(await p.evaluate(() => { try { sessionStorage; return 'available'; } catch { return 'blocked'; } }), 'blocked');
     await caseRoundTrip(p, { viewport: desktop, expectCase: '/work/whispbook/', expectReturn: '/#whisperbook' });
     assert.equal(await hash(p), '#whisperbook');
-    assert.ok((await clearOfHeader(p, '#whisperbook .chapter-place-label')).ok, 'chapter top, clear of the header');
+    assert.ok((await clearOfHeader(p, '#whisperbook-title')).ok, 'chapter top, clear of the header');
     assert.deepEqual(p.errors, []);
   } finally { await close(p); }
 });
@@ -356,8 +362,9 @@ test('Return from a guided visit keeps ?view=garden and never forces view=read',
 test('browser Back from the case finds #whisperbook', async () => {
   const p = await open('/');
   try {
-    await p.locator('.nav-sections a[href="#work"]').click();
-    await p.locator('.work-index a[href="#whisperbook"]').click();
+    await p.locator('.nav-sections a[href="#mcq-scan"]').click();
+    await p.locator('#mcq-scan .next-link').click();
+    await p.locator('#agentdiet .next-link').click();
     await Promise.all([p.waitForURL(u => u.pathname === '/work/whispbook/'), p.locator('#whisperbook a.action-case').click()]);
     await p.goBack();
     await p.waitForFunction(() => location.pathname === '/' && location.hash === '#whisperbook');
@@ -380,25 +387,25 @@ test('Wattch and MCQ Scan cases return to their chapters', async () => {
       await p.evaluate(() => document.fonts.ready.then(() => true));
       await settle(p);
       assert.equal(await hash(p), `#${chapter}`);
-      assert.ok((await clearOfHeader(p, `#${chapter} .chapter-place-label`)).ok, path);
+      assert.ok((await clearOfHeader(p, `#${chapter}-title`)).ok, path);
       assert.deepEqual(p.errors, []);
     } finally { await close(p); }
   }
 });
 
-test('390×844 first viewport: role line, promise and CV link, CV inside the Sections landmark', async () => {
+test('390×844 first viewport: headline, role copy, CTA and CV link, CV inside the Sections landmark', async () => {
   for (const lang of ['en', 'fr']) {
     const p = await open(`/?lang=${lang}`, { viewport: phone });
     try {
-      for (const sel of ['#intro .chapter-label:not(.chapter-place-label)', 'h1', '.cv-link', '.owner', '.language-picker']) {
+      for (const sel of ['h1', '#intro .chapter-prose', '#intro .action-primary', '.cv-link', '.owner', '.language-picker']) {
         const box = await p.locator(sel).boundingBox();
         assert.ok(box && box.y >= 0 && box.y + box.height <= 844 && box.x >= 0 && box.x + box.width <= 390, `${lang} ${sel} ${JSON.stringify(box)}`);
       }
       assert.equal(await p.locator('nav[aria-label] .cv-link').count(), 1);
       assert.equal(await p.locator('header > .cv-link').count(), 0);
-      // The opening sketch shares the first screen rather than filling it.
+      // The opening floating island shares the first screen rather than pushing copy off screen.
       const host = await p.locator('#intro .scene-host').boundingBox();
-      assert.ok(host.y > 300 && host.y < 844, `${lang} host at ${host.y}`);
+      assert.ok(host.y > 260 && host.y < 844, `${lang} host at ${host.y}`);
     } finally { await close(p); }
   }
 });
@@ -431,7 +438,12 @@ test('no nested primary scrolling surface; wide text card stays 420–520px over
         }).map(el => el.className || el.tagName);
         const rail = document.querySelector('.scene-rail').getBoundingClientRect();
         const card = document.querySelector('#intro .chapter-card');
-        return { scrollers, text: document.querySelector('#intro').getBoundingClientRect().width, rail: { x: rail.left, y: rail.top, width: rail.width, height: rail.height, position: getComputedStyle(document.querySelector('.scene-rail')).position }, cardBehind: card && getComputedStyle(card).backdropFilter !== 'none' };
+        const cs = card ? getComputedStyle(card) : null;
+        const translucent = !!cs && (
+          cs.backdropFilter !== 'none' ||
+          /\/\s*0?\.\d+\s*\)|rgba\([^)]*,\s*0?\.\d+\s*\)/.test(`${cs.backgroundColor} ${cs.backgroundImage}`)
+        );
+        return { scrollers, text: document.querySelector('#intro').getBoundingClientRect().width, rail: { x: rail.left, y: rail.top, width: rail.width, height: rail.height, position: getComputedStyle(document.querySelector('.scene-rail')).position }, cardBehind: translucent };
       });
       assert.deepEqual(result.scrollers, []);
       assert.ok(result.text >= 419 && result.text <= 520.5, `${width}: text ${result.text}`);
@@ -446,7 +458,7 @@ test('?view= values land on the readable document and survive navigation', async
   for (const view of ['read', 'stills', 'garden', 'unknown']) {
     const p = await open(`/?view=${view}&lang=en&quality=low&ref=x#whisperbook`);
     try {
-      assert.ok((await clearOfHeader(p, '#whisperbook .chapter-place-label')).ok, view);
+      assert.ok((await clearOfHeader(p, '#whisperbook-title')).ok, view);
       await p.locator('.nav-sections a[href="#contact"]').click();
       const url = new URL(p.url());
       assert.equal(url.search, `?view=${view}&lang=en&quality=low&ref=x`, view);

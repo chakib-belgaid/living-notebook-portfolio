@@ -1,6 +1,6 @@
-/** The homepage's English source copy, grounded in
- * docs/handoff/sketchbook-to-house/CONTENT_AND_EVIDENCE.md §1–§2.
- * French is in src/translations.ts, keyed by this text.
+/** The homepage's English source copy, grounded strictly in verified facts from
+ * docs/handoff/sketchbook-to-house/CONTENT_AND_EVIDENCE.md, public/llms.txt,
+ * and public/resume/. French translations live in src/translations.ts.
  * Build-time safe: no browser globals. */
 import type { Action, Chapter, ChapterId } from "./model.ts";
 
@@ -20,17 +20,16 @@ export const links = {
   email: `mailto:${email}`,
 } as const;
 
-/** The current short CV, in the selected English or French locale. */
 export const cv = {
   en: "/resume/chakib-belgaid-product-engineer-en.pdf",
   fr: "/resume/chakib-belgaid-product-engineer-fr.pdf",
 } as const;
 
-/** Retained case pages (release 1), with their French copies. */
 export const cases = {
   whispbook: { href: "/work/whispbook/", hrefFr: "/fr/work/whispbook/" },
   wattch: { href: "/work/wattch/", hrefFr: "/fr/work/wattch/" },
   mcqScan: { href: "/work/mcq-scan/", hrefFr: "/fr/work/mcq-scan/" },
+  agentDiet: { href: "/work/mcq-scan/#agentdiet", hrefFr: "/fr/work/mcq-scan/#agentdiet" },
 } as const;
 
 const cvAction = (label: string): Action => ({ label, type: "download", href: cv.en, hrefFr: cv.fr });
@@ -38,194 +37,273 @@ const linkedIn: Action = { label: "LinkedIn", type: "contact", href: links.linke
 
 export const identity = {
   name: owner,
-  role: "Applied AI & Product Engineer · Ph.D. in Software Engineering",
-  promise: "I build AI that fits its constraints, then I measure it.",
-  statement: "I build AI products and developer tools, from the interface to the systems underneath. My Ph.D. studied how to measure the energy software uses. The habit stayed: keep the system small, then check the claim.",
-  /** Shown only once the page is enhanced: the tally exists only then. */
-  tallyCue: "The small figure at the bottom of the screen is this visit’s estimated carbon cost so far.",
-  /** The closing bookend, beside Contact's annotation. */
-  tallyClose: "The figure at the bottom of the screen is what drawing it for you has cost, as an estimate.",
+  role: "Applied AI & Product Engineer, Ph.D. in Software Engineering",
+  promise: "From first sketch to living AI.",
+  statement: "I am Chakib Belgaid, an Applied AI and Product Engineer (Ph.D.). Scroll to watch this blueprint grow into a living island, or click any landmark to inspect a project.",
 } as const;
 
 export const site = {
-  title: "Chakib Belgaid, Ph.D. — Applied AI & Product Engineer",
+  title: "Chakib Belgaid, Ph.D. | Applied AI & Product Engineer",
   description: `${identity.role}. ${identity.promise}`,
-  ogDescription: `${identity.role}. Selected work: BP Log, Whisperbook, pyRAPL, pyJoules & Wattch, and MCQ Scan.`,
+  ogDescription: `${identity.role}. Flagship work: MCQ Scan multi-agent platform, AgentDiet, Whisperbook, and pyRAPL, pyJoules & Wattch.`,
 } as const;
+
+/** Verified product screenshots that open in the native <dialog> lightbox (src/evidence.ts). */
+export interface EvidenceImage {
+  title: string;
+  image: string;
+  alt: string;
+  caption: string;
+  url: string;
+  width: number;
+  height: number;
+}
+
+export const evidenceImages: Record<string, EvidenceImage> = {
+  whisperbook: {
+    title: "Whisperbook Android",
+    image: "/assets/projects/whisperbook/now-playing.webp",
+    alt: "Whisperbook Android now-playing screen showing active speaker, chapter controls, and offline playback state.",
+    caption: "Now Playing on the Android Compose surface, keeping active speaker, chapter controls, and offline state visible.",
+    url: links.whisperbookSource,
+    width: 941,
+    height: 1672,
+  },
+  wattch: {
+    title: "Wattch Core",
+    image: "/assets/projects/wattch/energy-tests.png",
+    alt: "Wattch Core Energy Tests surface in VS Code displaying deterministic demo runs with energy domain and budget columns.",
+    caption: "Energy Tests surface rendered from a deterministic demo run; synthetic values illustrate the workflow, not physical hardware energy.",
+    url: "https://github.com/chakib-belgaid/wattch-core",
+    width: 1440,
+    height: 900,
+  },
+};
 
 export const chapters: Chapter[] = [
   {
     id: "intro",
-    short: "The sketch",
-    label: identity.role,
+    short: "Overview",
+    meta: "Idea · Sketch",
     title: identity.promise,
-    motivation: [identity.statement],
-    place: "The sketch",
+    body: [identity.statement],
     actions: [
-      { label: "Explore my work", type: "section", href: "#work", primary: true },
-      { label: "Get in touch", type: "section", href: "#contact" },
+      { label: "See my work", type: "section", href: "#mcq-scan", primary: true },
     ],
     scene: { phase: "sketch", focus: null, progress: 0, framing: { desktop: "world", portrait: "world" }, poster: "sketch" },
   },
   {
-    id: "work",
-    short: "The work",
-    title: "I start with the question.",
-    motivation: ["A photo. A book. An energy trace. Each started with a question."],
-    place: "The blueprint",
-    actions: [],
-    scene: { phase: "blueprint", focus: null, progress: 0.4, framing: { desktop: "world", portrait: "world" }, poster: "blueprint" },
+    id: "mcq-scan",
+    short: "MCQ Scan",
+    meta: "Blueprint · Lead AI Engineer · 2024–present",
+    title: "MCQ Scan",
+    summary: "Production multi-agent workflows and structured LLM outputs.",
+    body: [
+      "I lead a production no-code multi-agent platform from API architecture and frontend integration to GCP serverless deployment. For Store Chat, I integrated LM Format Enforcer with vLLM and Pydantic validation to enforce business rules, and built compiled serverless packaging for client-cloud hosting without sharing source.",
+    ],
+    metrics: [
+      { value: "60%", label: "faster end-to-end workflows (internal)" },
+      { value: "97%", label: "structurally valid requests (internal)" },
+      { value: "95%", label: "semantic accuracy per attribute (internal)" },
+    ],
+    preview: {
+      kind: "diagram",
+      diagramId: "mcq-scan",
+      caption: "Workflow graph, model routing, constrained decoding, and compiled serverless GCP delivery.",
+    },
+    evidence: {
+      text: "I coordinate a two-person technical team under the CTO. The 60% processing-time reduction, 97% per-request structural validity, and 95% per-attribute semantic accuracy are internal evaluations rather than public benchmarks. Client source and visuals remain private.",
+      kinds: ["internal-account"],
+    },
+    actions: [
+      { label: "Read MCQ Scan case study", type: "case", ...cases.mcqScan, primary: true },
+    ],
+    scene: { phase: "blueprint", focus: "mcq-scan", progress: 0.3, framing: { desktop: "focus", portrait: "focus" }, poster: "mcq-scan" },
   },
   {
-    id: "bplog",
-    short: "BP Log",
-    label: "Personal project",
-    place: "The heart garden",
-    title: "BP Log",
-    subtitle: "Can a photo save some typing?",
-    motivation: ["A blood-pressure reading should be easy to keep. BP Log reads the monitor from a photo, lets the user check the values, and saves them on the phone, offline."],
-    decision: { heading: "Keep the system small", text: "Image-processing rules handle the display’s layout; a small neural network, trained only on generated digits, reads the digits in plain JavaScript. When a photo failed, I fixed that failure. A heavier runtime would not have solved it." },
-    // The repository's README, checked 10 November 2026.
-    measured: [
-      { figure: "54 KB", of: "the whole network: 10,123 parameters, no libraries" },
-      { figure: "40% → 91%", of: "of 55 real photos read fully, one monitor" },
-      { figure: "99.5%", of: "of 187 held-out digits read right" },
+    id: "agentdiet",
+    short: "AgentDiet",
+    meta: "Build · MCQ Scan · France 2030 / Hyper Open X grant (2026)",
+    title: "AgentDiet",
+    summary: "Checking what an AI agent may do right where the tool runs.",
+    body: [
+      "AI agents often receive broader access than a task requires. I conceived AgentDiet around signed Biscuit tokens, delegations that can only narrow, and local Datalog checks before tool execution. I built the Python and FastAPI demonstrator and prepared the technical proposal, market analysis, and budget.",
     ],
-    turn: "Another everyday friction led me to the reading pavilion.",
-    evidence: { text: "Public code, data and evaluation. The 55 photos also guided development, so they are not an independent test. Users check and confirm every reading before it is saved.", kinds: ["public-code", "public-evaluation"] },
-    actions: [{ label: "Code & evaluation", type: "source", href: links.bpLogSource }],
-    index: { title: "BP Log", summary: "A photo instead of typing a reading." },
-    scene: { phase: "build", focus: "bplog", progress: 0.52, framing: { desktop: "focus", portrait: "focus" }, poster: "build" },
+    metrics: [
+      { value: "2026", label: "Hyper Open X grant (France 2030)" },
+      { value: "Local", label: "Biscuit & Datalog tool checks" },
+    ],
+    preview: {
+      kind: "diagram",
+      diagramId: "agentdiet",
+      caption: "Signed Biscuit token narrowing through attenuated delegation before local tool verification.",
+    },
+    evidence: {
+      text: "The Python and FastAPI demonstrator validates simulated authorizations; MCP and A2A protocol integration is the project target. Company code is not public.",
+      kinds: ["internal-account"],
+    },
+    actions: [
+      { label: "Read AgentDiet notes", type: "case", ...cases.agentDiet, primary: true },
+    ],
+    scene: { phase: "build", focus: "agentdiet", progress: 0.6, framing: { desktop: "focus", portrait: "focus" }, poster: "agentdiet" },
   },
   {
     id: "whisperbook",
     short: "Whisperbook",
-    label: "Personal project",
-    place: "The reading pavilion",
+    meta: "Realisation · Personal offline Android app",
     title: "Whisperbook",
-    subtitle: "Can a phone narrate a book without uploading it?",
-    motivation: ["I wanted to enjoy books while walking or before sleep. The options I tried felt expensive or sounded robotic. A book can stay yours, even when it speaks."],
-    decision: { heading: "Enforce the promise in the app", text: "Whisperbook narrates EPUBs and PDFs on the phone, with character voices and synchronized text. Its manifest removes the network permission, so the promise does not rest on my word. Audio is prepared progressively: the opening chapter can play while the rest is still being narrated." },
-    // The app's AndroidManifest.xml and the README, checked 10 November 2026.
-    measured: [
-      { figure: "0", of: "network permissions at runtime: the manifest removes them" },
-      { figure: "not yet", of: "on-device latency, narration speed and peak RAM: no reproducible benchmark is linked" },
+    summary: "Private multi-voice audiobooks synthesized on your phone.",
+    body: [
+      "I wanted natural audiobooks for walks without subscriptions or uploading books to the cloud. Whisperbook narrates EPUBs and PDFs locally on Android with character voices, synchronized reading, and progressive playback so chapter one begins while the rest renders.",
     ],
-    turn: "Running software locally also raises a question: what does it cost?",
-    evidence: { text: "No subscription or cloud service. Public source and an Android test release.", kinds: ["public-code"] },
+    metrics: [
+      { value: "0", label: "runtime network permissions" },
+      { value: "Offline", label: "import, narration, and MP3 export" },
+    ],
+    preview: {
+      kind: "image",
+      evidenceKey: "whisperbook",
+      caption: "Android Compose surface with offline state and speaker controls.",
+    },
+    evidence: {
+      text: "AndroidManifest.xml removes runtime network permissions. Public source and a debug-signed v0.1 Android test APK are available on GitHub; current source features may differ from that build, and reproducible device latency or RAM benchmarks are not linked.",
+      kinds: ["public-code", "product-capture"],
+    },
     actions: [
+      { label: "Read Android case study", type: "case", ...cases.whispbook, primary: true },
       { label: "Source", type: "source", href: links.whisperbookSource },
-      { label: "Test releases", type: "source", href: links.whisperbookReleases },
-      { label: "Read Android case study", type: "case", ...cases.whispbook },
     ],
-    index: { title: "Whisperbook", summary: "A book that speaks without leaving the phone." },
-    scene: { phase: "build", focus: "whisperbook", progress: 0.66, framing: { desktop: "focus", portrait: "focus" }, poster: "whisperbook" },
+    scene: { phase: "build", focus: "whisperbook", progress: 0.78, framing: { desktop: "focus", portrait: "focus" }, poster: "whisperbook" },
   },
   {
     id: "energy-tools",
     short: "Energy tools",
-    label: "Research & independent tools",
-    place: "The observatory",
+    meta: "Measured · Ph.D. research & open-source tools",
     title: "pyRAPL, pyJoules & Wattch",
-    subtitle: "What can an energy trace actually tell us?",
-    motivation: ["Know what you measured before you optimize it. I designed pyRAPL to examine energy use during Python experiments. GPU and other measurement sources led us to pyJoules."],
-    decision: { heading: "Keep the measurement inspectable", text: "Restricted access and work on macOS led to Wattch: separate collection, evaluation and reporting, with a simple workflow and raw traces developers can inspect." },
-    measured: [
-      { figure: "not yet", of: "Wattch’s overhead against a native RAPL reader: no reproducible comparison is linked" },
+    summary: "Inspectable software energy traces for everyday engineering.",
+    body: [
+      "Know what you measured before optimizing it. With my Inria research team, I designed pyRAPL and pyJoules to measure CPU and GPU energy in Python experiments. Permission limits and macOS work later led to Wattch, separating privileged acquisition from replayable developer traces.",
     ],
-    turn: "At work, the constraints come from other people too.",
-    evidence: { text: "I designed both Python libraries and developed them with the research team. Wattch’s Rust implementation is AI-assisted. Hardware readings cover device activity during an interval; they do not automatically isolate one function’s energy.", kinds: ["public-code"] },
+    metrics: [
+      { value: "3 tools", label: "pyRAPL, pyJoules, and Wattch Core" },
+      { value: "Traces", label: "CLI, Python, and VS Code workflows" },
+    ],
+    preview: {
+      kind: "image",
+      evidenceKey: "wattch",
+      caption: "Deterministic demo output in VS Code Energy Tests (synthetic workflow values).",
+    },
+    evidence: {
+      text: "I designed pyRAPL and pyJoules and built them with the research team. Wattch Core's Rust implementation is AI-assisted (Python is my strongest language). Hardware interval readings cover device activity and do not automatically isolate one function; no native RAPL overhead comparison is linked yet.",
+      kinds: ["public-code", "synthetic-illustration"],
+    },
     actions: [
-      { label: "Wattch case", type: "case", ...cases.wattch },
-      { label: "pyRAPL source", type: "source", href: links.pyRAPL },
-      { label: "pyJoules source", type: "source", href: links.pyJoules },
+      { label: "Read Wattch case study", type: "case", ...cases.wattch, primary: true },
+      { label: "pyJoules", type: "source", href: links.pyJoules },
+      { label: "pyRAPL", type: "source", href: links.pyRAPL },
     ],
-    index: { title: "pyRAPL, pyJoules & Wattch", summary: "Energy measurements a developer can inspect." },
-    scene: { phase: "build", focus: "wattch", progress: 0.76, framing: { desktop: "focus", portrait: "focus" }, poster: "wattch" },
-  },
-  {
-    id: "mcq-scan",
-    short: "At MCQ Scan",
-    label: "Lead AI Engineer · 2024–present",
-    place: "The workshop",
-    title: "MCQ Scan",
-    subtitle: "Who decides what an agent may do?",
-    motivation: [
-      "A client’s cloud. A business rule. A tool an agent must not call. Here the constraints are not mine to choose.",
-      "For Store Chat, a clothing-shopping assistant, I evaluated constrained-decoding tools and integrated LM Format Enforcer with vLLM to enforce allowed enum values, alongside Pydantic validation for business coherence. For a client that required hosting in its own Google Cloud, I implemented compiled application packaging for serverless deployment, so we delivered without distributing the source.",
-    ],
-    decision: { heading: "Check the permission where the tool runs", text: "I conceived AgentDiet, an agent-governance project: signed Biscuit tokens, delegations that can only narrow, and local checks before a tool is used. I built the Python/FastAPI demonstrator and prepared the technical proposal, market analysis, budget and project plan. It received a 2026 Hyper Open X grant, funded by France 2030." },
-    // Internally reported figures (CONTENT_AND_EVIDENCE.md, MCQ Scan: exact
-    // boundaries). 97% is per request and 95% per attribute: never one number.
-    measured: [
-      { figure: "97%", of: "of Store Chat requests structurally valid, internal evaluation" },
-      { figure: "95%", of: "semantic accuracy per attribute, the same internal evaluation" },
-      { figure: "60%", of: "less end-to-end processing time for a workflow, internal measurement" },
-    ],
-    turn: "These decisions grew out of a longer path.",
-    evidence: { text: "I coordinate a two-person technical team under the CTO. The AgentDiet demonstrator validates simulated authorizations; MCP/A2A integration is its target. Company code and internal evaluations are not public.", kinds: ["internal-account"] },
-    actions: [{ label: "More about my work at MCQ Scan", type: "case", ...cases.mcqScan }],
-    index: { title: "At MCQ Scan", summary: "Shipping within business constraints.", professional: true },
-    scene: { phase: "build", focus: "workshop", progress: 0.84, framing: { desktop: "focus", portrait: "focus" }, poster: "build" },
+    scene: { phase: "build", focus: "wattch", progress: 0.87, framing: { desktop: "focus", portrait: "focus" }, poster: "wattch" },
   },
   {
     id: "about",
-    short: "About me",
-    title: "The path so far.",
-    place: "The tower",
-    motivation: [
-      "First, a serious-games startup. Then software-engineering research. Now applied AI. Across those settings, I have kept returning to the same work: building something people can use, understanding the system underneath, and checking whether it delivers.",
-      "Python is my strongest language. My work spans APIs, interfaces, model integration, and deployment. I use AI coding assistants and review and validate their output.",
+    short: "Journey",
+    meta: "Craft · 2014–present",
+    title: "From startup code to measured AI",
+    body: [
+      "Across a serious-games startup, a Ph.D. in software energy, industrial research, and applied AI leadership, the habit stayed the same: build software people rely on, understand the system underneath, and verify the claim.",
     ],
-    actions: [cvAction("Download CV"), linkedIn],
-    turn: "The next part starts with a conversation.",
-    scene: { phase: "build", focus: "about", progress: 0.93, framing: { desktop: "wide", portrait: "wide" }, poster: "build" },
+    actions: [
+      { ...cvAction("Download CV"), primary: true },
+      linkedIn,
+    ],
+    scene: { phase: "build", focus: "about", progress: 0.94, framing: { desktop: "wide", portrait: "wide" }, poster: "about" },
   },
   {
     id: "contact",
     short: "Contact",
+    meta: "Bloom · Living garden",
     title: "Let’s talk about what you’re building.",
-    place: "The greenhouse",
-    annotation: "The house is built.",
-    motivation: ["If you’re hiring an applied AI or product engineer, I’d be glad to hear about the problem, the people it serves, and the constraints you’re working with."],
-    actions: [{ label: "Email me", type: "contact", href: links.email, primary: true }, linkedIn, cvAction("Download CV")],
-    scene: { phase: "bloom", focus: null, progress: 1, framing: { desktop: "world", portrait: "world" }, poster: "bloom" },
+    body: [
+      "Hiring an Applied AI or Product Engineer? Tell me about the problem, the people it serves, and the constraints you are working with.",
+    ],
+    actions: [
+      { label: "Email me", type: "contact", href: links.email, primary: true },
+      linkedIn,
+      cvAction("Download CV"),
+    ],
+    scene: { phase: "bloom", focus: "contact", progress: 1, framing: { desktop: "wide", portrait: "wide" }, poster: "bloom" },
   },
 ];
 
 export const chapter = (id: ChapterId) => chapters.find(c => c.id === id)!;
 
-/** About's career timeline: separate from the scene's growth data. */
+/** Career milestones: hovering or focusing each lights up its floor on the central tower (highlightPath 0..3). */
 export const timeline = [
-  { years: "2014–2018", place: "Funecs", text: "Co-founder and CTO of a serious-games startup. I led six employees and two interns and delivered two Unity games after winning Ooredoo T-Start in 2014. Our 2016 national campaign drew more than 300,000 unique subscriber numbers." },
-  { years: "2018–2022", place: "Inria / Davidson Consulting", text: "Ph.D. at the University of Lille / Inria on measuring and improving the energy software uses, with research engineering and measurement tooling alongside." },
-  { years: "2022–2024", place: "Inria, with Qarnot Computing as industrial partner", text: "Adaptation of the existing HWPC sensor to Qarnot’s infrastructure." },
-  { years: "2024–present", place: "MCQ Scan", text: "Lead AI engineer in a two-person technical team under the CTO: applied AI development, technical coordination, and delivery." },
+  {
+    step: 0,
+    years: "2014–2018",
+    place: "Funecs",
+    text: "Co-founder and CTO of a serious-games startup. Led six employees and two interns, shipped two Unity games after winning Ooredoo T-Start, and reached 300,000+ unique subscribers in a 2016 campaign.",
+  },
+  {
+    step: 1,
+    years: "2018–2022",
+    place: "University of Lille / Inria",
+    text: "Ph.D. in software engineering on measuring and improving software energy use, alongside research tooling.",
+  },
+  {
+    step: 2,
+    years: "2022–2024",
+    place: "Inria & Qarnot Computing",
+    text: "Research engineer adapting the HWPC energy sensor to Qarnot’s cloud infrastructure.",
+  },
+  {
+    step: 3,
+    years: "2024–present",
+    place: "MCQ Scan",
+    text: "Lead AI Engineer coordinating a two-person technical team across multi-agent platforms, APIs, interfaces, and cloud delivery.",
+  },
 ] as const;
 
-/** The secondary notebook near About; carries the legacy #workshop target. */
+/** Compact AI and lab experiments (collapsed in native <details> inside Journey, keeping #bplog and #workshop reachable). */
 export const notebook = {
-  heading: "From the notebook",
+  heading: "Compact AI & lab experiments",
   entries: [
-    { title: "Whispbook web studio", text: "A separate audiobook studio for editing documents, assigning voices, and generating chapter audio.", href: links.whispbookStudio, label: "Web studio source" },
-    { title: "Pocket TTS on Android", text: "A documented experiment in running speech generation on an older phone.", href: links.pocketTts, label: "Source" },
-    { title: "Speculative decoding on Apple Silicon", text: "An experiment that was slower in the recorded protocol, with the result and its limitations published.", href: links.speculativeDecoding, label: "Source" },
+    {
+      id: "bplog",
+      title: "BP Log",
+      text: "Offline browser OCR for blood-pressure monitors: a 54 KB plain-JS CNN (10,123 parameters) reaching 91% full reads on 55 development photos and 99.5% on 187 held-out digits.",
+      href: links.bpLogSource,
+      label: "Code & evaluation",
+    },
+    {
+      title: "Whispbook web studio",
+      text: "Self-hosted React and FastAPI studio for editing documents, casting voices, and rendering audiobook chapters locally.",
+      href: links.whispbookStudio,
+      label: "Source",
+    },
+    {
+      title: "Pocket TTS on Android",
+      text: "Published on-device INT8 speech generation benchmark running on an older OnePlus 6T phone.",
+      href: links.pocketTts,
+      label: "Source",
+    },
+    {
+      title: "Speculative decoding on Apple Silicon",
+      text: "Published negative result comparing draft-model decoding in MLX, documenting where short outputs made it slower.",
+      href: links.speculativeDecoding,
+      label: "Source",
+    },
   ],
 } as const;
 
-/** Phase stills' alt text: they describe the phase, not a product. */
+/** Phase stills' alt text for accessible static and fallback views. */
 export const posterAlt = {
-  sketch: "Sketch: the house drawn in fine pale lines on the night-blue page, under the moon, before anything is built.",
-  blueprint: "Blueprint: the plan of the house, its walls, terraces and trees marked in light blue line on the night page.",
-  build: "Build: the house standing in pale stone under the night sky, its windows lit, its trees still bare.",
-  whisperbook: "Build: the reading pavilion at night, an open book for a roof above a lamplit desk and bookshelves.",
-  wattch: "Build: the observatory at night, a ring of columns around an energy meter.",
-  bloom: "Bloom: the finished house on a summer night, its trees in leaf, the water lit and the lamps on.",
+  sketch: "Pencil-sketched floating island in a quiet twilight sky, ready to grow from blueprint to living garden.",
+  "mcq-scan": "Luminous cyan architectural blueprint of the AI Operations Hub on the floating island.",
+  agentdiet: "Solidified AgentDiet Permission Gate on the floating island, a security archway with three descending golden token seals.",
+  whisperbook: "Reading Pavilion on the floating island with warm lamplight, open book roof, and emerging green foliage.",
+  wattch: "Energy Observatory on the floating island beside the cascading waterfall, live energy recorder, and lush trees.",
+  about: "Central terraced tower on the floating island rising through four levels from ground arch to vine-covered rooftop.",
+  bloom: "The floating island in full serene bloom with lush green foliage, cascading waterfall, glowing lanterns, and front postbox terrace.",
 } as const;
-
-/** Images the evidence dialog (src/evidence.ts) can enlarge, keyed by the
- * link's data-evidence value. Release 1's homepage is text-first, so none:
- * the Whisperbook capture awaits build confirmation and Wattch's visual is
- * synthetic (CONTENT_AND_EVIDENCE.md §5). */
-export interface EvidenceImage { title: string; image: string; alt: string; caption: string; url: string }
-export const evidenceImages: Record<string, EvidenceImage> = {};

@@ -26,7 +26,7 @@ async function page(hash = '#about', query = '') {
   return setupPage(browser, { viewport: { width: 1440, height: 900 } }, async p => {
     await p.addInitScript(countTimers);
     await p.goto(`${base}/${query}${hash}`);
-    await p.waitForSelector('.ruler-dock:not([hidden]) .tally > summary');
+    await p.waitForSelector('.ruler-dock:not([hidden]) [data-controls-trigger]');
   });
 }
 const live = async (hash) => {
@@ -45,7 +45,7 @@ test('desktop: the detail opens with a sparkline and readout, then stops samplin
   const p = await live();
   try {
     assert.equal(await timers(p), 0, 'no meter timer before it is opened');
-    await p.locator('.tally > summary').click();
+    await p.locator('[data-controls-trigger]').click();
     assert.deepEqual(await state(p), { expanded: 'false', label: 'Show rendering detail', hidden: true });
     await p.locator('[data-meter-open]').click();
     await p.waitForFunction(() => {
@@ -71,12 +71,12 @@ test('desktop: the detail opens with a sparkline and readout, then stops samplin
 test('desktop: closing the tally stops the meter', async () => {
   const p = await live();
   try {
-    await p.locator('.tally > summary').click();
+    await p.locator('[data-controls-trigger]').click();
     await p.locator('[data-meter-open]').click();
     await p.waitForFunction(() => /triangles/.test(document.querySelector('[data-meter-readout]')?.textContent ?? ''), null, { timeout: 20000 });
     assert.equal(await timers(p), 1);
-    await p.keyboard.press('Escape'); // the panel closes like a popover
-    await p.waitForFunction(() => !document.querySelector('.tally').open);
+    await p.keyboard.press('Escape'); // closes native popover
+    await p.waitForFunction(() => !document.getElementById('campus-controls').matches(':popover-open'));
     await p.waitForFunction(() => window.__meterTimers() === 0, null, { timeout: 5000 });
     assert.deepEqual(await state(p), { expanded: 'false', label: 'Show rendering detail', hidden: true });
     // No sampling: the (detached) readout is empty and nothing re-arms.
@@ -89,7 +89,7 @@ test('desktop: closing the tally stops the meter', async () => {
 test('stills: the detail says there is nothing to measure', async () => {
   const p = await page('#about', '?view=stills');
   try {
-    await p.locator('.tally > summary').click();
+    await p.locator('[data-controls-trigger]').click();
     await p.locator('[data-meter-open]').click();
     await p.waitForFunction(() => /nothing to measure/.test(document.querySelector('[data-meter-readout]')?.textContent ?? ''), null, { timeout: 20000 });
     assert.equal(await p.locator('[data-meter-readout]').innerText(), 'The live drawing is off, so there is nothing to measure.');

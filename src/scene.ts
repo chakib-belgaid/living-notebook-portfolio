@@ -109,6 +109,8 @@ export type GardenSnapshot = {
 const smooth = (a: number, b: number, v: number) =>
   T.MathUtils.smoothstep(v, a, b);
 const lerp = T.MathUtils.lerp;
+// Frame-rate-independent exponential damping: smooth at 120Hz, 60Hz, and under heavy load.
+const damp = (k: number, dt: number) => (dt <= 0 ? 0 : 1 - Math.exp(-k * dt));
 // Fades a material in or out, only paying for transparency while it is partial.
 function fade(material: T.Material, opacity: number) {
   material.opacity = opacity;
@@ -136,15 +138,35 @@ export type LabelFence = { top: number; right: number; bottom: number; left: num
    neighbour moves just above or below it, whichever is the shorter move.
    Hidden labels keep their anchor; they are placed again once shown. */
 const LABEL_GAP = 6;
-function placeLabels(labels: HTMLElement[], anchors: Map<HTMLElement, [number, number]>, width: number, height: number, fence: LabelFence) {
+type LabelSizeCache = Map<HTMLElement, { text: string; w: number; h: number }>;
+function placeLabels(
+  labels: HTMLElement[],
+  anchors: Map<HTMLElement, [number, number]>,
+  width: number,
+  height: number,
+  fence: LabelFence,
+  sizeCache: LabelSizeCache,
+) {
   const minX = fence.left + LABEL_GAP,
     maxX = width - fence.right - LABEL_GAP,
     minY = fence.top + LABEL_GAP,
     maxY = height - fence.bottom - LABEL_GAP;
   const boxes = labels.map((h) => {
     const [x, y] = anchors.get(h)!;
-    const w = h.hidden ? 0 : h.offsetWidth,
-      ht = h.hidden ? 0 : h.offsetHeight;
+    let w = 0,
+      ht = 0;
+    if (!h.hidden) {
+      const text = h.textContent ?? "";
+      const cached = sizeCache.get(h);
+      if (cached && cached.text === text && cached.w > 0) {
+        w = cached.w;
+        ht = cached.h;
+      } else {
+        w = h.offsetWidth;
+        ht = h.offsetHeight;
+        if (w > 0) sizeCache.set(h, { text, w, h: ht });
+      }
+    }
     return { h, w, ht, left: x - w / 2, top: y - LABEL_GAP - ht };
   });
   const shown = boxes.filter((b) => b.w > 0);
@@ -168,8 +190,8 @@ function placeLabels(labels: HTMLElement[], anchors: Map<HTMLElement, [number, n
     placed.push(b);
   }
   for (const b of boxes) {
-    b.h.style.left = `${b.left}px`;
-    b.h.style.top = `${b.top}px`;
+    const tf = `translate3d(${Math.round(b.left)}px,${Math.round(b.top)}px,0)`;
+    if (b.h.style.transform !== tf) b.h.style.transform = tf;
   }
 }
 
@@ -224,13 +246,15 @@ async function buildGarden(
     powerPreference: "low-power",
   });
   started.renderer = renderer;
-  renderer.debug.checkShaderErrors = true;
+  renderer.debug.checkShaderErrors = !!import.meta.env?.DEV;
   container.dataset.detail = detail;
   renderer.setClearColor(0xfafbf8, 0);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
-  // Shadows are redrawn when the garden changes, and for whatever moves on its
-  // own as often as the quality asks (see render and setQuality).
+  // Hardware PCF shadow sampling on a tight island frustum cuts per-pixel shadow
+  // cost dramatically compared to 9-tap PCFSoftShadowMap while staying clean.
+  renderer.shadowMap.type = T.PCFShadowMap;
+  // Shadows are redrawn only when shadow-casting geometry changes, and periodically
+  // for slowly moving living elements (see render and applyQuality).
   renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.2;
@@ -244,15 +268,17 @@ async function buildGarden(
   const sun = new T.DirectionalLight(0xffefd4, 3.3);
   sun.position.set(-6, 15, 8);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.left = -12;
-  sun.shadow.camera.right = 12;
-  sun.shadow.camera.top = 12;
-  sun.shadow.camera.bottom = -12;
+  // Tight frustum hugging the floating island keeps 1024×1024 shadows sharp at 4× lower fill cost.
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -8.5;
+  sun.shadow.camera.right = 9.5;
+  sun.shadow.camera.top = 8.5;
+  sun.shadow.camera.bottom = -8.5;
+  sun.shadow.camera.near = 2;
   sun.shadow.normalBias = 0.025;
   sun.shadow.bias = -0.00015;
-  sun.shadow.radius = 4;
-  sun.shadow.camera.far = 50;
+  sun.shadow.radius = 2.5;
+  sun.shadow.camera.far = 36;
   scene.add(sun);
   const fillLight = new T.DirectionalLight(0xd6e8ff, 0.7);
   fillLight.position.set(8, 6, -6);
@@ -262,6 +288,8 @@ async function buildGarden(
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.27;
   ground.receiveShadow = true;
+  // Floating island: keep the flat floor hidden so the rocky keel hangs freely in the sky.
+  ground.visible = false;
   scene.add(ground);
 
   const colors = {
@@ -323,6 +351,10 @@ async function buildGarden(
     if (outline) edgeParts.push(new T.EdgesGeometry(geometry, 26));
     const g = geometry.index ? geometry.toNonIndexed() : geometry;
     if (g !== geometry) geometry.dispose();
+    if (!g.getAttribute("normal")) g.computeVertexNormals();
+    if (!g.getAttribute("uv")) {
+      g.setAttribute("uv", new T.Float32BufferAttribute(new Float32Array(g.getAttribute("position").count * 2), 2));
+    }
     if (!batches.has(color)) batches.set(color, []);
     batches.get(color)!.push(g);
   }
@@ -437,7 +469,7 @@ async function buildGarden(
       const px = x + Math.cos(a) * r,
         pz = z + Math.sin(a) * r,
         py = y + size * (1.02 + random() * 0.43);
-      const g = new T.IcosahedronGeometry(size * (0.25 + random() * 0.16), lite ? 0 : 1);
+      const g = new T.IcosahedronGeometry(size * (0.25 + random() * 0.16), 0);
       g.scale(1, 0.75 + random() * 0.35, 1);
       add(
         g,
@@ -546,6 +578,9 @@ async function buildGarden(
     [1.9, 5.1, -2.9, 2.3, 0.55],
     [-1.55, 1.65, -4.05, -0.15, 0.47],
     [-2.05, 2.85, 2.15, 3.95, 0.46],
+    [5.6, 7.8, -4.35, -1.6, 0.16],
+    [5.6, 7.8, -1.4, 1.35, 0.16],
+    [5.6, 7.8, 1.55, 4.3, 0.16],
   ];
   const groundAt = (x: number, z: number) =>
     Math.max(
@@ -553,15 +588,14 @@ async function buildGarden(
         .filter(([x0, x1, z0, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1)
         .map((l) => l[4]),
     );
-  // The canal runs from the foot of the waterfall to the front edge, with a
-  // branch that stops short of the observatory steps. A stone bed and curbs
-  // hold the water, which sits at 0.495.
-  box(0.01, 0.315, 1.965, 1.25, 0.31, 3.93, "light");
+  // The canal runs from the foot of the waterfall to the front cliff lip,
+  // where it spills off the floating island into the sky.
+  box(0.01, 0.315, 2.15, 1.25, 0.31, 4.3, "light");
   box(-1.7075, 0.315, 2.61, 2.185, 0.31, 0.8, "light");
-  box(0.675, 0.355, 1.965, 0.08, 0.39, 4.01, "stone");
+  box(0.675, 0.355, 2.15, 0.08, 0.39, 4.38, "stone");
   box(-0.655, 0.355, 1.065, 0.08, 0.39, 2.21, "stone");
-  box(-0.655, 0.355, 3.51, 0.08, 0.39, 0.92, "stone");
-  for (const z of [-0.04, 3.97]) box(0.01, 0.355, z, 1.41, 0.39, 0.08, "stone");
+  box(-0.655, 0.355, 3.69, 0.08, 0.39, 1.28, "stone");
+  box(0.01, 0.355, -0.04, 1.41, 0.39, 0.08, "stone");
   for (const z of [2.17, 3.05]) box(-1.7475, 0.355, z, 2.185, 0.39, 0.08, "stone");
   box(-2.84, 0.355, 2.61, 0.08, 0.39, 0.96, "stone");
   // Stepping stones across the branch.
@@ -1430,338 +1464,332 @@ async function buildGarden(
       false,
     );
 
-  await checkpoint("building-site");
-  // In front of Mansourah, two more tiles: a building site, then a plot left
-  // empty for whatever comes next.
+  await checkpoint("ai-hub");
+  // Two prominent east plots in front of Mansourah:
+  // 1) MCQ Scan — AI Operations Hub (glass-and-stone command pavilion + 3D multi-agent DAG)
+  // 2) AgentDiet — Vault Permission Gate (security archway + 3 descending golden Biscuit token seals)
   const siteZ = tileZ + 2.95,
     siteY = 0.22;
+  const gateZ = siteZ + 2.95;
   box(tileX, -0.03, siteZ, 2.2, 0.38, 2.75, "stone");
-  box(tileX, -0.03, siteZ + 2.95, 2.2, 0.38, 2.75, "stone");
-  box(tileX - 0.5, 0.13, tileZ + 1.475, 0.46, 0.06, 0.3, "light");
-  box(tileX - 0.5, 0.13, siteZ + 1.475, 0.46, 0.06, 0.3, "light");
-  box(5.5, 0.13, siteZ + 0.6, 0.3, 0.06, 0.46, "light");
-  box(tileX - 0.05, 0.19, siteZ, 1.5, 0.06, 1.42, "trim");
-  // Walls laid in courses of stone, running bond, each column of a wall as
-  // high as it has got so far. The front wall leaves a gap for the door.
-  const course = 0.12,
-    brick = 0.24;
-  const wall = (
-    x: number,
-    z: number,
-    axis: "x" | "z",
-    length: number,
-    heights: number[],
-  ) => {
-    for (let c = 0; c < Math.max(...heights); c++)
-      for (let s = c % 2 ? -brick / 2 : 0; s < length; s += brick) {
-        const a = Math.max(s, 0),
-          b = Math.min(s + brick, length);
-        if (c >= heights[Math.floor((a + b) / 2 / brick)]) continue;
-        const along = (a + b) / 2;
-        box(
-          axis === "x" ? x + along : x,
-          siteY + course * (c + 0.5),
-          axis === "z" ? z + along : z,
-          axis === "x" ? b - a : 0.14,
-          course,
-          axis === "z" ? b - a : 0.14,
-          "light",
-        );
-      }
-  };
-  const x0 = tileX - 0.7,
-    x1 = tileX + 0.6,
-    z0 = siteZ - 0.6,
-    z1 = siteZ + 0.6;
-  wall(x0, z0, "x", x1 - x0, [9, 9, 8, 8, 7, 6]);
-  wall(x0, z0 + 0.07, "z", z1 - z0 - 0.07, [9, 8, 7, 5, 4]);
-  wall(x1, z0 + 0.07, "z", z1 - z0 - 0.07, [7, 6, 4, 3, 2]);
-  wall(x0, z1, "x", x1 - x0, [3, 2, 0, 0, 2, 1]);
-  // Scaffolding up the right-hand wall: poles, ledgers and two plank decks.
-  const scaffoldX = x1 + 0.2;
-  for (const z of [z0, siteZ, z1])
-    for (const x of [scaffoldX - 0.08, scaffoldX + 0.08])
-      beam(new T.Vector3(x, 0.16, z), new T.Vector3(x, 1.5, z), 0.014);
-  for (const y of [0.62, 1.12]) {
-    box(scaffoldX, y, siteZ, 0.24, 0.025, z1 - z0 + 0.05, "wood");
-    for (const x of [scaffoldX - 0.08, scaffoldX + 0.08])
-      box(x, y + 0.3, siteZ, 0.018, 0.018, z1 - z0, "dark");
+  box(tileX, -0.03, gateZ, 2.2, 0.38, 2.75, "stone");
+  // Stone walkways linking Mansourah, MCQ Scan Hub, AgentDiet Gate, and the main terrace.
+  box(tileX - 0.45, 0.13, tileZ + 1.475, 0.56, 0.06, 0.3, "light");
+  box(tileX - 0.45, 0.13, siteZ + 1.475, 0.56, 0.06, 0.3, "light");
+  box(5.5, 0.13, siteZ + 0.55, 0.34, 0.06, 0.56, "light");
+  box(5.5, 0.13, gateZ - 0.4, 0.34, 0.06, 0.52, "light");
+
+  // --- Plot 1: MCQ Scan — AI Operations Hub ---
+  box(tileX, 0.25, siteZ, 1.94, 0.18, 2.38, "light");
+  box(tileX, 0.355, siteZ, 1.82, 0.04, 2.24, "trim");
+  const hubFloor = 0.375;
+  const hubTop = 2.42;
+  // Four sleek steel corner columns carrying an illuminated glass roof canopy.
+  for (const dx of [-0.78, 0.78])
+    for (const dz of [-0.94, 0.94])
+      box(tileX + dx, (hubFloor + hubTop) / 2, siteZ + dz, 0.11, hubTop - hubFloor, 0.11, "dark");
+  // Perimeter roof frame + warm ochre architectural trim + translucent glass roof panes.
+  for (const dz of [-0.94, 0.94]) box(tileX, hubTop, siteZ + dz, 1.82, 0.09, 0.11, "dark");
+  for (const dx of [-0.78, 0.78]) box(tileX + dx, hubTop, siteZ, 0.11, 0.09, 2.02, "dark");
+  box(tileX, hubTop + 0.06, siteZ + 0.96, 1.86, 0.035, 0.05, "ochre");
+  box(tileX, hubTop + 0.06, siteZ - 0.96, 1.86, 0.035, 0.05, "ochre");
+  for (let i = -2; i <= 2; i++)
+    box(tileX, hubTop + 0.01, siteZ + i * 0.38, 1.62, 0.04, 0.045, "dark", false);
+  add(new T.PlaneGeometry(1.56, 1.84), tileX, hubTop + 0.04, siteZ, "glass", [-Math.PI / 2, 0, 0], false);
+  // Back server & structured-output telemetry wall.
+  box(tileX, hubFloor + 0.78, siteZ - 0.92, 1.54, 1.56, 0.12, "stone");
+  for (let i = -1; i <= 1; i++) {
+    const bx = tileX + i * 0.44;
+    box(bx, hubFloor + 0.78, siteZ - 0.84, 0.34, 1.16, 0.06, "dark");
+    add(new T.PlaneGeometry(0.26, 0.88), bx, hubFloor + 0.82, siteZ - 0.805, "glass", [0, 0, 0], false);
+    if (!lite) {
+      box(bx, hubFloor + 1.14, siteZ - 0.798, 0.2, 0.04, 0.01, "ochre", false);
+      box(bx - 0.03, hubFloor + 0.96, siteZ - 0.798, 0.14, 0.035, 0.01, "signGreen", false);
+      box(bx + 0.02, hubFloor + 0.78, siteZ - 0.798, 0.18, 0.035, 0.01, "light", false);
+    }
   }
-  beam(
-    new T.Vector3(scaffoldX + 0.08, 0.2, z0),
-    new T.Vector3(scaffoldX + 0.08, 1.1, z1),
-    0.01,
-    "dark",
-  );
-  // A tower crane at the back corner, clear of the minaret's gate, its jib
-  // swung over the walls with a pallet of stone on the hook.
-  const craneX = tileX - 0.88,
-    craneZ = siteZ - 0.85,
-    craneTop = 3.1,
-    m = 0.08;
-  box(craneX, 0.21, craneZ, 0.3, 0.1, 0.3, "trim");
-  for (const dx of [-m, m])
-    for (const dz of [-m, m])
-      beam(
-        new T.Vector3(craneX + dx, 0.26, craneZ + dz),
-        new T.Vector3(craneX + dx, craneTop, craneZ + dz),
-        0.016,
-        "ochre",
-      );
-  // Zigzag bracing on the two faces that can be seen.
-  for (let y = 0.26, k = 1; !lite && y < craneTop - 0.1; y += 0.28, k = -k) {
-    beam(
-      new T.Vector3(craneX - k * m, y, craneZ + m),
-      new T.Vector3(craneX + k * m, y + 0.28, craneZ + m),
-      0.008,
-      "ochre",
-      false,
-    );
-    beam(
-      new T.Vector3(craneX + m, y, craneZ - k * m),
-      new T.Vector3(craneX + m, y + 0.28, craneZ + k * m),
-      0.008,
-      "ochre",
-      false,
-    );
+  // Sculptural 3D Multi-Agent Dependency Graph (5 nodes + branching conduit beams).
+  box(tileX, hubFloor + 0.14, siteZ + 0.12, 1.24, 0.28, 1.16, "dark");
+  box(tileX, hubFloor + 0.295, siteZ + 0.12, 1.16, 0.035, 1.08, "trim");
+  const dagNodes: { pos: T.Vector3; r: number; color: ColorName }[] = [
+    { pos: new T.Vector3(tileX - 0.4, hubFloor + 0.78, siteZ + 0.44), r: 0.14, color: "ochre" },
+    { pos: new T.Vector3(tileX, hubFloor + 1.22, siteZ + 0.06), r: 0.21, color: "terracotta" },
+    { pos: new T.Vector3(tileX - 0.44, hubFloor + 0.96, siteZ - 0.34), r: 0.13, color: "glass" },
+    { pos: new T.Vector3(tileX + 0.44, hubFloor + 0.98, siteZ - 0.26), r: 0.14, color: "glass" },
+    { pos: new T.Vector3(tileX + 0.38, hubFloor + 0.76, siteZ + 0.46), r: 0.14, color: "signGreen" },
+  ];
+  for (const n of dagNodes) {
+    beam(new T.Vector3(n.pos.x, hubFloor + 0.31, n.pos.z), n.pos, 0.018, "dark", false);
+    add(new T.OctahedronGeometry(n.r, 0), n.pos.x, n.pos.y, n.pos.z, n.color, [0, 0.4, 0]);
   }
-  box(craneX, craneTop + 0.07, craneZ + m + 0.08, 0.16, 0.14, 0.14, "light");
-  const jibTip = tileX + 0.55,
-    counterEnd = craneX - 0.55;
-  for (const dz of [-0.06, 0.06])
-    beam(
-      new T.Vector3(counterEnd, craneTop, craneZ + dz),
-      new T.Vector3(jibTip, craneTop, craneZ + dz),
-      0.014,
-      "ochre",
-    );
-  beam(
-    new T.Vector3(craneX + 0.05, craneTop + 0.2, craneZ),
-    new T.Vector3(jibTip - 0.2, craneTop + 0.05, craneZ),
-    0.012,
+  // Framing ring around the central orchestrator node.
+  add(
+    new T.TorusGeometry(0.32, 0.022, 6, 20),
+    dagNodes[1].pos.x,
+    dagNodes[1].pos.y,
+    dagNodes[1].pos.z,
     "ochre",
-  );
-  for (let i = 0; i < (lite ? 0 : 8); i++) {
-    const xa = craneX + 0.05 + i * 0.17,
-      t = i / 8;
-    beam(
-      new T.Vector3(xa, craneTop, craneZ),
-      new T.Vector3(xa + 0.085, craneTop + 0.2 - t * 0.15, craneZ),
-      0.007,
-      "ochre",
-      false,
-    );
-  }
-  beam(
-    new T.Vector3(craneX, craneTop, craneZ),
-    new T.Vector3(craneX, craneTop + 0.6, craneZ),
-    0.016,
-    "ochre",
-  );
-  for (const end of [jibTip - 0.1, counterEnd + 0.05])
-    beam(
-      new T.Vector3(craneX, craneTop + 0.6, craneZ),
-      new T.Vector3(end, craneTop + 0.03, craneZ),
-      0.005,
-      "dark",
-      false,
-    );
-  box(counterEnd + 0.12, craneTop - 0.05, craneZ, 0.2, 0.22, 0.2, "trim");
-  const hookX = tileX + 0.1;
-  box(hookX, craneTop - 0.03, craneZ, 0.1, 0.05, 0.16, "dark");
-  beam(
-    new T.Vector3(hookX, craneTop - 0.05, craneZ),
-    new T.Vector3(hookX, 1.95, craneZ),
-    0.004,
-    "dark",
+    [Math.PI / 2, 0, 0],
     false,
   );
-  box(hookX, 1.9, craneZ, 0.06, 0.08, 0.06, "dark");
-  for (const dx of [-0.12, 0.12])
-    beam(new T.Vector3(hookX, 1.86, craneZ), new T.Vector3(hookX + dx, 1.7, craneZ), 0.004, "dark", false);
-  box(hookX, 1.68, craneZ, 0.3, 0.03, 0.26, "wood");
-  box(hookX, 1.76, craneZ, 0.26, 0.13, 0.22, "light");
-  // On the ground: a pallet of stone, a heap of sand, and a striped barrier.
-  box(tileX - 0.65, 0.18, siteZ + 1.0, 0.36, 0.04, 0.3, "wood");
-  for (let i = 0; i < 2; i++)
-    for (let j = 0; j < 2; j++)
-      box(tileX - 0.65, 0.26 + i * course, siteZ + 0.93 + j * 0.15, 0.32, course, 0.14, "light");
-  add(new T.ConeGeometry(0.3, 0.26, 10), tileX + 0.55, 0.29, siteZ + 0.98, "trim");
-  for (const x of [tileX - 0.25, tileX + 0.15])
-    box(x, 0.36, siteZ + 1.25, 0.03, 0.4, 0.03, "dark");
-  for (let i = 0; i < (lite ? 0 : 6); i++)
-    box(tileX - 0.29 + i * 0.08 + 0.04, 0.48, siteZ + 1.25, 0.08, 0.07, 0.025,
-      i % 2 ? "dark" : "ochre", false);
+  const hubDagEdges: [T.Vector3, T.Vector3][] = [
+    [dagNodes[0].pos, dagNodes[1].pos],
+    [dagNodes[1].pos, dagNodes[2].pos],
+    [dagNodes[1].pos, dagNodes[3].pos],
+    [dagNodes[2].pos, dagNodes[4].pos],
+    [dagNodes[3].pos, dagNodes[4].pos],
+    [dagNodes[0].pos, dagNodes[4].pos],
+  ];
+  for (const [a, b] of hubDagEdges) beam(a, b, 0.017, "light", false);
 
-  // The workshop: local-inference experiments, still under construction, so
-  // they are set up inside the half-built walls. One bench, three rigs: a
-  // phone on a stand showing a generated picture (image generation on a phone
-  // NPU), a horn speaker on an older phone (text-to-speech on Android), and a
-  // large and a small chip beside a stopwatch (speculative decoding). Fixed
-  // values only, no random(), so the rest of the garden keeps its sequence.
-  const benchY = siteY + 0.42,
-    benchZ = z0 + 0.3;
-  box(tileX - 0.05, benchY, benchZ, 1.1, 0.05, 0.36, "wood");
-  for (const x of [tileX - 0.55, tileX + 0.45])
-    for (const z of [benchZ - 0.13, benchZ + 0.13])
-      box(x, (siteY + benchY) / 2, z, 0.04, benchY - siteY, 0.04, "dark");
-  box(tileX - 0.05, siteY + 0.12, benchZ, 1.0, 0.025, 0.3, "wood", false);
-  // A pegboard on the back wall, with a few tools hung on it.
-  box(tileX - 0.05, benchY + 0.36, z0 + 0.085, 0.95, 0.42, 0.025, "wood");
-  if (!lite)
-    for (const [dx, h] of [[-0.35, 0.18], [-0.22, 0.12], [0.12, 0.2], [0.3, 0.14]] as const)
-      box(tileX - 0.05 + dx, benchY + 0.42 - h / 2, z0 + 0.105, 0.025, h, 0.02, "dark", false);
-  // Rig 1: a phone on a stand, its screen a small generated picture.
-  const rig1 = tileX - 0.38;
-  box(rig1, benchY + 0.04, benchZ + 0.02, 0.12, 0.03, 0.1, "dark");
-  add(new T.BoxGeometry(0.13, 0.24, 0.018), rig1, benchY + 0.17, benchZ - 0.01, "dark", [-0.25, 0, 0]);
-  const screenTilt = -0.25,
-    screenFront = benchZ - 0.01 + 0.011 * Math.cos(screenTilt),
-    screenUp = benchY + 0.17 + 0.011 * Math.sin(-screenTilt);
-  if (!lite) {
-    const tiles: ColorName[] = ["ochre", "signGreen", "terracotta", "glass", "sandstone", "signGreen", "terracotta", "ochre", "dark"];
-    tiles.forEach((c, i) => {
-      const u = (i % 3) - 1,
-        v = 1 - Math.floor(i / 3);
-      add(
-        new T.PlaneGeometry(0.034, 0.05),
-        rig1 + u * 0.036,
-        screenUp + v * 0.052 * Math.cos(screenTilt),
-        screenFront - v * 0.052 * Math.sin(-screenTilt),
-        c,
-        [screenTilt, 0, 0],
-        false,
-      );
-    });
-  } else add(new T.PlaneGeometry(0.11, 0.2), rig1, screenUp, screenFront, "glass", [screenTilt, 0, 0], false);
-  // Rig 2: an older phone lying flat, wired to a horn speaker.
-  const rig2 = tileX - 0.02;
-  box(rig2 - 0.08, benchY + 0.035, benchZ + 0.06, 0.09, 0.015, 0.16, "dark");
-  box(rig2 + 0.1, benchY + 0.06, benchZ - 0.02, 0.1, 0.07, 0.1, "wood");
-  add(new T.ConeGeometry(0.1, 0.2, 12, 1, true), rig2 + 0.1, benchY + 0.19, benchZ + 0.02, "ochre", [0.5, 0, 0]);
-  beam(new T.Vector3(rig2 - 0.04, benchY + 0.035, benchZ + 0.06), new T.Vector3(rig2 + 0.06, benchY + 0.04, benchZ + 0.01), 0.006, "dark", false);
-  // Rig 3: a large chip and a small one side by side, and a stopwatch.
-  const rig3 = tileX + 0.3;
-  box(rig3 - 0.03, benchY + 0.05, benchZ, 0.16, 0.05, 0.16, "terracotta");
-  box(rig3 + 0.13, benchY + 0.04, benchZ + 0.03, 0.07, 0.03, 0.07, "ochre");
-  if (!lite)
-    for (let i = 0; i < 4; i++)
-      for (const side of [-1, 1]) box(rig3 - 0.09 + i * 0.04, benchY + 0.035, benchZ + side * 0.09, 0.015, 0.01, 0.025, "light", false);
-  cylinder(rig3 + 0.05, benchY + 0.035, benchZ + 0.13, 0.045, 0.02, "light");
-  box(rig3 + 0.05, benchY + 0.06, benchZ + 0.13, 0.012, 0.03, 0.012, "dark", false);
-  // A stool, and a lamp on a jointed arm clamped to the bench.
-  cylinder(tileX + 0.05, siteY + 0.2, benchZ + 0.45, 0.11, 0.035, "wood");
-  for (const a of [0.4, 2.5, 4.6])
-    beam(new T.Vector3(tileX + 0.05, siteY + 0.19, benchZ + 0.45), new T.Vector3(tileX + 0.05 + Math.cos(a) * 0.11, siteY, benchZ + 0.45 + Math.sin(a) * 0.11), 0.01, "dark", false);
-  const lampFoot = new T.Vector3(tileX + 0.48, benchY + 0.03, benchZ - 0.1),
-    lampKnee = new T.Vector3(tileX + 0.44, benchY + 0.32, benchZ - 0.05),
-    lampHead = new T.Vector3(tileX + 0.3, benchY + 0.4, benchZ + 0.02);
-  beam(lampFoot, lampKnee, 0.008, "dark");
-  beam(lampKnee, lampHead, 0.008, "dark");
-  add(new T.ConeGeometry(0.05, 0.07, 10, 1, true), lampHead.x, lampHead.y - 0.02, lampHead.z, "ochre", [0, 0, 0.6]);
-
-  // The work at MCQ Scan, which the workshop also stands for. Symbols only:
-  // company work is never shown. Fixed values, no random().
-  // AgentDiet, at the doorway: a permission is checked where the tool runs.
-  // A barrier across the gap in the front wall, a reader post outside it with
-  // a seal on its panel, and three biscuit-coloured tokens hung from the
-  // gatepost, each smaller than the last: a delegation can only narrow.
-  const gateL = x0 + 0.5,
-    gateR = x0 + 0.94;
-  box(gateL, siteY + 0.3, z1, 0.06, 0.6, 0.06, "dark");
-  box(gateR, siteY + 0.5, z1, 0.06, 1.0, 0.06, "dark");
-  box((gateL + gateR) / 2, siteY + 0.42, z1 + 0.05, gateR - gateL + 0.06, 0.035, 0.035, "ochre");
-  if (!lite)
-    for (let i = 0; i < 3; i++)
-      box(gateL + 0.09 + i * 0.13, siteY + 0.42, z1 + 0.05, 0.05, 0.04, 0.04, "dark", false);
-  const readerX = gateL - 0.2,
-    readerZ = z1 + 0.2;
-  box(readerX, 0.36, readerZ, 0.08, 0.4, 0.08, "trim");
-  add(new T.BoxGeometry(0.14, 0.02, 0.11), readerX, 0.58, readerZ, "dark", [0.5, 0, 0]);
-  add(new T.CylinderGeometry(0.04, 0.04, 0.015, 12), readerX, 0.596, readerZ + 0.009, "terracotta", [0.5, 0, 0], false);
-  const armY = siteY + 0.97;
-  box(gateR + 0.21, armY, z1, 0.48, 0.03, 0.03, "dark");
-  ([[0.1, 0.085], [0.25, 0.06], [0.37, 0.04]] as const).forEach(([dx, r]) => {
-    const tokenY = armY - 0.07 - r;
-    add(new T.CylinderGeometry(r, r, 0.022, 14), gateR + dx, tokenY, z1, "ochre", [Math.PI / 2, 0, 0]);
-    if (!lite)
-      beam(new T.Vector3(gateR + dx, armY, z1), new T.Vector3(gateR + dx, tokenY + r, z1), 0.004, "dark", false);
-  });
-  // Store Chat, a clothing-shopping assistant: a rail of three garments inside
-  // the front wall, under a speech bubble.
-  const railX = x0 + 0.27,
-    railZ = z1 - 0.21,
-    railY = siteY + 0.56;
-  box(railX - 0.16, siteY + 0.45, railZ, 0.025, 0.9, 0.025, "dark");
-  box(railX + 0.16, siteY + 0.28, railZ, 0.025, 0.56, 0.025, "dark");
-  box(railX, railY, railZ, 0.34, 0.02, 0.02, "dark");
-  (["terracotta", "glass", "ochre"] as const).forEach((c, i) =>
-    box(railX - 0.1 + i * 0.1, railY - 0.13, railZ, 0.085, 0.2, 0.03, c));
-  box(railX - 0.03, siteY + 0.82, railZ + 0.02, 0.22, 0.13, 0.03, "light");
-  add(new T.BoxGeometry(0.05, 0.05, 0.03), railX - 0.08, siteY + 0.75, railZ + 0.02, "light", [0, 0, Math.PI / 4], false);
-  if (!lite)
-    for (let i = 0; i < 3; i++)
-      box(railX - 0.08 + i * 0.05, siteY + 0.82, railZ + 0.037, 0.02, 0.02, 0.005, "dark", false);
-
-  // The heart garden, on the plot that was left empty: BP Log, which reads a
-  // blood-pressure monitor's display from a photo. A heart stands on a low
-  // plinth, turned to the garden, and a pulse trace runs across the tile in
-  // front of it, flat, then the small P wave, the QRS spike and the T wave,
-  // like a monitor's line drawn in the air. Fixed values only, no random().
-  const heartX = tileX + 0.05,
-    heartZ = siteZ + 2.6,
-    heartY = 0.16,
-    // Turned to face the usual view of the garden.
-    heartTurn = 0.72;
-  box(heartX, heartY + 0.09, heartZ, 0.7, 0.18, 0.5, "light");
-  box(heartX, heartY + 0.2, heartZ, 0.6, 0.04, 0.4, "trim");
-  const heart = new T.Shape();
-  heart.moveTo(0, 0);
-  heart.bezierCurveTo(-0.05, 0.08, -0.38, 0.26, -0.38, 0.5);
-  heart.bezierCurveTo(-0.38, 0.68, -0.24, 0.76, -0.15, 0.76);
-  heart.bezierCurveTo(-0.07, 0.76, -0.02, 0.71, 0, 0.64);
-  heart.bezierCurveTo(0.02, 0.71, 0.07, 0.76, 0.15, 0.76);
-  heart.bezierCurveTo(0.24, 0.76, 0.38, 0.68, 0.38, 0.5);
-  heart.bezierCurveTo(0.38, 0.26, 0.05, 0.08, 0, 0);
-  const heartGeometry = new T.ExtrudeGeometry(heart, {
-    depth: 0.12,
-    bevelEnabled: true,
-    bevelThickness: 0.04,
-    bevelSize: 0.035,
-    bevelSegments: lite ? 1 : 3,
-    curveSegments: lite ? 8 : 18,
-  });
-  heartGeometry.translate(0, 0, -0.06);
-  add(heartGeometry, heartX, heartY + 0.25, heartZ, "terracotta", [0, heartTurn, 0]);
-  // The pulse trace: points along the tile (u across it, v up), on posts.
-  const traceZ = heartZ + 0.85,
-    traceY = heartY + 0.38,
-    trace: [number, number][] = [
-      [-0.95, 0], [-0.55, 0], [-0.45, 0.06], [-0.35, 0], [-0.25, 0],
-      [-0.19, -0.08], [-0.1, 0.62], [-0.01, -0.18], [0.06, 0],
-      [0.22, 0], [0.34, 0.13], [0.46, 0], [0.95, 0],
-    ];
-  for (let i = 1; i < trace.length; i++) {
-    const [u0, v0] = trace[i - 1],
-      [u1, v1] = trace[i];
-    beam(
-      new T.Vector3(heartX + u0, traceY + v0, traceZ),
-      new T.Vector3(heartX + u1, traceY + v1, traceZ),
-      0.022,
-      "signGreen",
-      i === 1,
-    );
-    // A joint at each corner, so the line reads as one stroke.
-    if (!lite && i < trace.length - 1)
-      add(new T.SphereGeometry(0.022, 8, 6), heartX + u1, traceY + v1, traceZ, "signGreen", [0, 0, 0], false);
+  // --- Plot 2: AgentDiet — Vault Permission Gate ---
+  box(tileX, 0.25, gateZ, 1.94, 0.18, 2.38, "light");
+  box(tileX, 0.355, gateZ, 1.78, 0.04, 2.2, "trim");
+  const gateFloor = 0.375;
+  const gatePlaneZ = gateZ - 0.18;
+  // Twin stepped architectural gate piers + dark security frame + heavy top lintel.
+  for (const side of [-1, 1]) {
+    const px = tileX + side * 0.74;
+    box(px, gateFloor + 0.96, gatePlaneZ, 0.36, 1.92, 0.44, "stone");
+    box(px, gateFloor + 0.96, gatePlaneZ + 0.23, 0.14, 1.88, 0.05, "dark");
+    box(px, gateFloor + 0.14, gatePlaneZ, 0.44, 0.28, 0.52, "trim");
   }
-  for (const u of [-0.9, 0.9])
-    box(heartX + u, (heartY + traceY) / 2, traceZ, 0.05, traceY - heartY, 0.05, "dark");
-  // A bench facing the heart, and a potted plant beside it.
-  box(heartX - 0.3, heartY + 0.16, heartZ - 0.95, 0.6, 0.04, 0.16, "wood");
-  for (const dx of [-0.55, -0.05]) box(heartX + dx, heartY + 0.08, heartZ - 0.95, 0.04, 0.14, 0.12, "dark");
-  cylinder(heartX + 0.62, heartY + 0.1, heartZ - 0.85, 0.08, 0.16, "terracotta", 0.1);
-  add(new T.IcosahedronGeometry(0.14, lite ? 0 : 1).scale(1, 1.2, 1), heartX + 0.62, heartY + 0.33, heartZ - 0.85, "leaf", [0, 0, 0], false);
+  box(tileX, gateFloor + 2.04, gatePlaneZ, 2.04, 0.28, 0.52, "stone");
+  box(tileX, gateFloor + 2.22, gatePlaneZ, 1.88, 0.1, 0.44, "dark");
+  // Glowing verification ring centered in the open checkpoint doorway.
+  add(
+    new T.TorusGeometry(0.54, 0.045, 8, 28),
+    tileX,
+    gateFloor + 1.04,
+    gatePlaneZ,
+    "glass",
+    [0, 0, 0],
+    false,
+  );
+  add(
+    new T.TorusGeometry(0.46, 0.018, 6, 24),
+    tileX,
+    gateFloor + 1.04,
+    gatePlaneZ,
+    "ochre",
+    [0, 0, 0],
+    false,
+  );
+  // Threshold scanner strip across the doorway floor.
+  box(tileX, gateFloor + 0.025, gatePlaneZ, 1.12, 0.05, 0.14, "dark");
+  box(tileX, gateFloor + 0.055, gatePlaneZ, 1.0, 0.015, 0.05, "signGreen", false);
+  // Three prominent descending golden Biscuit Token Seals suspended across the crest
+  // (large -> medium -> small: attenuated delegations that can only narrow).
+  const crestY = gateFloor + 2.06;
+  const crestZ = gatePlaneZ + 0.34;
+  box(tileX, crestY, crestZ - 0.05, 1.62, 0.05, 0.05, "dark");
+  ([
+    [-0.5, 0.23],
+    [0.02, 0.165],
+    [0.44, 0.115],
+  ] as const).forEach(([dx, r]) => {
+    const sy = crestY - 0.12 - r;
+    beam(new T.Vector3(tileX + dx, crestY, crestZ), new T.Vector3(tileX + dx, sy + r, crestZ), 0.012, "dark", false);
+    add(new T.CylinderGeometry(r, r, 0.055, 16), tileX + dx, sy, crestZ, "ochre", [Math.PI / 2, 0, 0]);
+    add(
+      new T.CylinderGeometry(r * 0.46, r * 0.46, 0.065, 12),
+      tileX + dx,
+      sy,
+      crestZ + 0.004,
+      "terracotta",
+      [Math.PI / 2, 0, 0],
+      false,
+    );
+  });
+  // Front local-Datalog verifier pedestal beside the checkpoint walkway.
+  const pedX = tileX - 0.56,
+    pedZ = gateZ + 0.72;
+  box(pedX, gateFloor + 0.34, pedZ, 0.24, 0.68, 0.24, "trim");
+  add(new T.BoxGeometry(0.32, 0.04, 0.24), pedX, gateFloor + 0.71, pedZ, "dark", [0.48, 0, 0]);
+  add(
+    new T.CylinderGeometry(0.08, 0.08, 0.024, 14),
+    pedX,
+    gateFloor + 0.735,
+    pedZ + 0.015,
+    "signGreen",
+    [0.48, 0, 0],
+    false,
+  );
+  // Compact stone bollard & planter balancing the opposite corner.
+  box(tileX + 0.56, gateFloor + 0.24, gateZ + 0.72, 0.36, 0.48, 0.36, "stone");
+  add(new T.IcosahedronGeometry(0.22, lite ? 0 : 1).scale(1, 1.15, 1), tileX + 0.56, gateFloor + 0.66, gateZ + 0.72, "leaf", [0, 0.5, 0], false);
+
+  await checkpoint("floating-island");
+  // Watertight sculpted floating-island underside (~260 triangles, 0 extra draw calls):
+  // every rock crag is a single closed manifold solid whose consecutive strata share
+  // identical seam vertices, with a solid top cap tucked into the stone terrace slab
+  // and a closed bottom apex — zero cracks or empty polygons from any 360° angle.
+  function rockCluster(
+    cx: number,
+    cz: number,
+    yTop: number,
+    tiers: readonly { rx: number; rz: number; y: number; color: ColorName }[],
+    yTip: number,
+    tipColor: ColorName,
+    sides: number,
+    seedKey: number,
+    topColor: ColorName,
+    squareness = 1,
+  ) {
+    const shaped = (v: number, p: number) => Math.sign(v) * Math.pow(Math.abs(v), p);
+    const makeRing = (rx: number, rz: number, y: number, tierIdx: number, p: number) => {
+      const pts: [number, number, number][] = [];
+      for (let i = 0; i < sides; i++) {
+        const a = (i / sides) * Math.PI * 2 + 0.18;
+        const jitter = tierIdx === 0 ? 0.94 + vary(i + seedKey * 17, 1) * 0.08 : 0.84 + vary(i + seedKey * 19, tierIdx + 2) * 0.28;
+        const jy = tierIdx === 0 ? 0 : (vary(i + seedKey * 29, tierIdx + 7) - 0.5) * 0.22;
+        pts.push([
+          cx + shaped(Math.cos(a), p) * rx * jitter,
+          y + jy,
+          cz + shaped(Math.sin(a), p) * rz * jitter,
+        ]);
+      }
+      return pts;
+    };
+    const emitBand = (positions: number[], color: ColorName) => {
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+      geo.setAttribute("uv", new T.Float32BufferAttribute(new Float32Array((positions.length / 3) * 2), 2));
+      geo.computeVertexNormals();
+      add(geo, 0, 0, 0, color, [0, 0, 0], true);
+    };
+    const pushTri = (arr: number[], a: [number, number, number], b: [number, number, number], c: [number, number, number]) => {
+      arr.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    };
+
+    // Build shared rings from top slab underside down to lower keel.
+    const rings: [number, number, number][][] = [];
+    rings.push(makeRing(tiers[0].rx, tiers[0].rz, yTop, 0, squareness));
+    for (let t = 0; t < tiers.length; t++) {
+      const frac = (t + 1) / (tiers.length + 1);
+      const p = lerp(squareness, 1, frac);
+      const nextRx = t + 1 < tiers.length ? tiers[t + 1].rx : tiers[t].rx * 0.45;
+      const nextRz = t + 1 < tiers.length ? tiers[t + 1].rz : tiers[t].rz * 0.45;
+      rings.push(makeRing(nextRx, nextRz, tiers[t].y, t + 1, p));
+    }
+
+    // Solid top closure cap (CCW from +Y) so nothing can ever look into a hollow top.
+    const topPos: number[] = [];
+    const topCenter: [number, number, number] = [cx, yTop, cz];
+    for (let i = 0; i < sides; i++) {
+      const n = (i + 1) % sides;
+      pushTri(topPos, topCenter, rings[0][n], rings[0][i]);
+    }
+    emitBand(topPos, topColor);
+
+    // Side bands sharing exact seam vertices between rings[t] and rings[t + 1].
+    for (let t = 0; t < tiers.length; t++) {
+      const bandPos: number[] = [];
+      const upper = rings[t], lower = rings[t + 1];
+      for (let i = 0; i < sides; i++) {
+        const n = (i + 1) % sides;
+        pushTri(bandPos, upper[i], upper[n], lower[i]);
+        pushTri(bandPos, upper[n], lower[n], lower[i]);
+      }
+      emitBand(bandPos, tiers[t].color);
+    }
+
+    // Solid bottom cone closing the final ring to one shared keel apex.
+    const tipPos: number[] = [];
+    const lastRing = rings[rings.length - 1];
+    const tip: [number, number, number] = [cx + (vary(seedKey, 11) - 0.5) * 0.35, yTip, cz + (vary(seedKey, 13) - 0.5) * 0.35];
+    for (let i = 0; i < sides; i++) {
+      const n = (i + 1) % sides;
+      pushTri(tipPos, lastRing[i], lastRing[n], tip);
+    }
+    emitBand(tipPos, tipColor);
+  }
+
+  // Main island rock hull hugging the full rectangular terrace slab (x: -5.4..+8.0, z: -4.35..+4.35).
+  rockCluster(
+    1.25,
+    0.0,
+    -0.18,
+    [
+      { rx: 6.45, rz: 4.15, y: -1.35, color: "stone" },
+      { rx: 5.05, rz: 3.25, y: -2.75, color: "sandstone" },
+      { rx: 3.15, rz: 2.05, y: -3.95, color: "trim" },
+    ],
+    -5.15,
+    "sandstoneDark",
+    12,
+    1,
+    "stone",
+    0.45,
+  );
+  // West crag spur beneath the Energy Observatory.
+  rockCluster(
+    -3.55,
+    0.2,
+    -0.18,
+    [
+      { rx: 2.15, rz: 2.55, y: -1.55, color: "sandstone" },
+    ],
+    -3.2,
+    "sandstoneDark",
+    8,
+    5,
+    "stone",
+    0.65,
+  );
+  // East crag spur beneath the MCQ Scan AI Hub & AgentDiet Permission Gate.
+  rockCluster(
+    6.45,
+    0.45,
+    -0.18,
+    [
+      { rx: 1.55, rz: 3.55, y: -1.55, color: "sandstone" },
+    ],
+    -3.1,
+    "sandstoneDark",
+    8,
+    7,
+    "stone",
+    0.65,
+  );
+  // Front canal cliff brow beneath the spillover waterfall & Postbox Terrace.
+  rockCluster(
+    1.55,
+    2.85,
+    -0.18,
+    [
+      { rx: 2.45, rz: 1.45, y: -1.45, color: "stone" },
+    ],
+    -2.75,
+    "sandstone",
+    8,
+    9,
+    "stone",
+    0.7,
+  );
+  // Hanging cliff-rim moss/foliage ledges (merged into foliage batches so they sway).
+  for (const [x, y, z, s] of [
+    [-5.15, -0.34, 2.4, 0.36],
+    [-4.2, -0.42, 4.15, 0.32],
+    [-2.0, -0.38, 4.25, 0.34],
+    [1.35, -0.36, 4.22, 0.3],
+    [4.4, -0.4, 4.1, 0.35],
+    [7.45, -0.35, 3.4, 0.32],
+    [7.55, -0.38, -0.8, 0.34],
+    [7.35, -0.34, -3.5, 0.3],
+    [-4.9, -0.38, -3.4, 0.35],
+    [-1.4, -0.42, -4.2, 0.34],
+  ]) {
+    add(
+      new T.IcosahedronGeometry(s, 0).scale(1.15, 0.65, 1.15),
+      x,
+      y,
+      z,
+      (x + z) % 2 > 0 ? "leaf" : "leafDark",
+      [0, x, 0],
+      false,
+    );
+  }
 
   await checkpoint("geometry-batches");
   const solidMeshes: T.Mesh[] = [];
@@ -1819,9 +1847,7 @@ async function buildGarden(
   const ghost = new T.LineSegments(outlines.geometry, ghostMaterial);
   ghost.position.set(0.019, 0.008, -0.013);
   world.add(ghost);
-  // Dashed measured construction axes stay on the same sheet as the scene.
-  const guides = new T.Group();
-  world.add(guides);
+  // Dashed measured construction axes stay on the same sheet as the scene (single batched draw call).
   const guideMaterial = new T.LineDashedMaterial({
     color: 0x698bb5,
     transparent: true,
@@ -1830,19 +1856,12 @@ async function buildGarden(
     gapSize: 0.12,
     depthWrite: false,
   });
+  const guidePoints: T.Vector3[] = [];
   for (let i = -6; i <= 6; i++) {
-    for (const axis of ["x", "z"]) {
-      const points =
-        axis === "x"
-          ? [new T.Vector3(-6, 0.04, i), new T.Vector3(6, 0.04, i)]
-          : [new T.Vector3(i, 0.04, -5), new T.Vector3(i, 0.04, 5)];
-      const l = new T.Line(
-        new T.BufferGeometry().setFromPoints(points),
-        guideMaterial,
-      );
-      l.computeLineDistances();
-      guides.add(l);
-    }
+    guidePoints.push(
+      new T.Vector3(-6, 0.04, i), new T.Vector3(6, 0.04, i),
+      new T.Vector3(i, 0.04, -5), new T.Vector3(i, 0.04, 5),
+    );
   }
   for (const [x, z] of [
     [-1.55, -3.35],
@@ -1850,16 +1869,15 @@ async function buildGarden(
     [-1.55, -0.25],
     [1.55, -0.25],
   ]) {
-    const l = new T.Line(
-      new T.BufferGeometry().setFromPoints([
-        new T.Vector3(x, 0, z),
-        new T.Vector3(x, 7.6, z),
-      ]),
-      guideMaterial,
-    );
-    l.computeLineDistances();
-    guides.add(l);
+    guidePoints.push(new T.Vector3(x, 0, z), new T.Vector3(x, 7.6, z));
   }
+  const guides = new T.LineSegments(
+    new T.BufferGeometry().setFromPoints(guidePoints),
+    guideMaterial,
+  );
+  guides.computeLineDistances();
+  guides.visible = false;
+  world.add(guides);
   const timeUniform = { value: 0 },
     lifeUniform = { value: 0 };
   const waterMaterial = new T.ShaderMaterial({
@@ -1870,6 +1888,7 @@ async function buildGarden(
       "varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
     fragmentShader: `uniform float uTime;uniform float uOpacity;varying vec2 vUv;void main(){float w=sin(vUv.y*92.-uTime*1.6+sin(vUv.x*24.)*1.4);float line=smoothstep(.9,1.,w);vec3 c=mix(vec3(.29,.56,.58),vec3(.70,.84,.77),vUv.x*.45+line*.4);gl_FragColor=vec4(c,uOpacity*.88);}`,
   });
+  const waterGeos: T.BufferGeometry[] = [];
   function water(
     x: number,
     y: number,
@@ -1878,19 +1897,19 @@ async function buildGarden(
     d: number,
     vertical = false,
   ) {
-    const mesh = new T.Mesh(new T.PlaneGeometry(w, d), waterMaterial);
-    mesh.position.set(x, y, z);
-    if (!vertical) mesh.rotation.x = -Math.PI / 2;
-    world.add(mesh);
+    const g = new T.PlaneGeometry(w, d);
+    if (!vertical) g.rotateX(-Math.PI / 2);
+    g.translate(x, y, z);
+    waterGeos.push(g.index ? g.toNonIndexed() : g);
+    if (g.index) g.dispose();
   }
-  water(0.01, 0.495, 1.965, 1.25, 3.93);
+  water(0.01, 0.495, 2.15, 1.25, 4.3);
   water(-1.7075, 0.495, 2.61, 2.185, 0.8);
   // The rill on the atelier terrace.
   water(0.01, 3.213, -1.09, 0.34, 1.32);
-  const basin = new T.Mesh(new T.CircleGeometry(0.17, 20), waterMaterial);
-  basin.rotation.x = -Math.PI / 2;
-  basin.position.set(0.01, 3.34, -1.95);
-  world.add(basin);
+  const basinGeo = new T.CircleGeometry(0.17, 16).rotateX(-Math.PI / 2).translate(0.01, 3.34, -1.95);
+  waterGeos.push(basinGeo.toNonIndexed());
+  basinGeo.dispose();
   // A broad, front-facing cascade falls from the atelier terrace into the
   // head of the canal; its centre line is the canal's.
   const waterfallLip = new T.Mesh(
@@ -1904,6 +1923,9 @@ async function buildGarden(
   waterfallLip.position.set(0.01, 3.06, -0.04);
   world.add(waterfallLip);
   water(0.01, 3.216, -0.04, 0.96, 0.8);
+  const waterSurface = new T.Mesh(mergeGeometries(waterGeos)!, waterMaterial);
+  waterGeos.forEach((g) => g.dispose());
+  world.add(waterSurface);
   const waterfallOpacity = { value: 0 };
   const waterfallMaterial = new T.ShaderMaterial({
     transparent: true,
@@ -1919,6 +1941,13 @@ async function buildGarden(
   );
   waterfall.position.set(0.01, 1.855, 0.37);
   world.add(waterfall);
+  // Cliffside spillover: the front canal spills cleanly off the floating island edge.
+  const cliffFall = new T.Mesh(
+    new T.PlaneGeometry(0.92, 2.95, 8, 24),
+    waterfallMaterial,
+  );
+  cliffFall.position.set(0.01, -0.97, 4.36);
+  world.add(cliffFall);
   const rippleMaterial = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -2102,12 +2131,11 @@ async function buildGarden(
     const ring = new T.Mesh(ringGeometry, m);
     ring.rotation.x = Math.PI / 2;
     ring.position.set(3.25, 1.418, -0.02);
+    ring.visible = false;
     world.add(ring);
     return ring;
   });
-  const readingLight = new T.PointLight(0xffc27a, 0, 2.6, 1.6);
-  readingLight.position.set(3.25, 2.1, 0.1);
-  world.add(readingLight);
+  // Whisperbook's warm lamp shares the scene's single dynamic focusLight to keep PBR light count low.
   // Wattch: the dial's needle follows the page's own render cost.
   const needleMaterial = new T.MeshStandardMaterial({
     color: 0x2f3b38,
@@ -2451,15 +2479,18 @@ async function buildGarden(
     const still = paused || reduced || !ambient;
     narration = approach(narration, voiced() ? 1 : 0, reduced ? 1 : dt / 0.3);
     lamp = approach(lamp, lampOn() ? 1 : 0, reduced ? 1 : dt / 0.3);
-    if (!still) ringTime += dt;
-    soundRings.forEach((ring, k) => {
-      const t = (ringTime * 0.55 + k / 3) % 1;
-      const s = 0.06 + t * 0.5;
-      ring.scale.set(s, s, 1);
-      ringMaterials[k].opacity = (1 - t) * narration * solid * 0.9;
-      ringMaterials[k].visible = ringMaterials[k].opacity > 0.01;
-    });
-    readingLight.intensity = lamp * solid * 2.4;
+    if (narration > 0.001) {
+      if (!still) ringTime += dt;
+      soundRings.forEach((ring, k) => {
+        const t = (ringTime * 0.55 + k / 3) % 1;
+        const s = 0.06 + t * 0.5;
+        ring.scale.set(s, s, 1);
+        ringMaterials[k].opacity = (1 - t) * narration * solid * 0.9;
+        ring.visible = ringMaterials[k].opacity > 0.01;
+      });
+    } else if (soundRings[0].visible) {
+      soundRings.forEach((ring) => (ring.visible = false));
+    }
     if (!still) {
       const goal = lerp(-Math.PI / 2, Math.PI / 2, Math.min(renderMs / 8, 1));
       needleAngle = lerp(needleAngle, goal, Math.min(dt * 3, 1));
@@ -2507,10 +2538,35 @@ async function buildGarden(
     highlightGlowMaterial.color.setHex(ink);
     highlightLineMaterial.opacity = pathGlow * lit * 0.95;
     highlightGlowMaterial.opacity = pathGlow * lit * 0.22;
-    hoverGlow = approach(hoverGlow, hoverSpot ? 1 : 0, reduced ? 1 : dt / 0.15);
-    hoverLineMaterial.opacity = hoverGlow * solid * 0.85;
-    hoverGlowMaterial.opacity = hoverGlow * solid * 0.24;
-    hoverMark.visible = hoverGlow * solid > 0.01;
+    hoverGlow = approach(hoverGlow, hoverSpot ? 1 : 0, reduced ? 1 : dt / 0.18);
+    // Keep landmark rings visible even during Sketch & Blueprint phases (tinted cool blueprint cyan until built).
+    const markVis = Math.max(solid, blue * 0.85, 0.55) * drawn;
+    hoverLineMaterial.color.setHex(solid > 0.35 ? 0xffd892 : 0x9fd8ff);
+    hoverGlowMaterial.color.setHex(solid > 0.35 ? 0xffd28a : 0x8cc8f2);
+    hoverLineMaterial.opacity = hoverGlow * markVis * 0.92;
+    hoverGlowMaterial.opacity = hoverGlow * markVis * 0.25;
+    hoverMark.visible = hoverGlow * markVis > 0.01;
+    if (focusLight) {
+      if (hoverGlow > 0.01) {
+        focusLight.intensity = hoverGlow * solid * 3.0;
+      } else if (lamp > 0.01) {
+        focusLight.position.set(3.25, 2.1, 0.1);
+        focusLight.intensity = lamp * solid * 2.4;
+      } else {
+        focusLight.intensity = 0;
+      }
+    }
+    const hubVis = Math.max(solid, blue * 0.85) * drawn;
+    hubPulseMaterial.opacity = hubVis * 0.95;
+    hubPulseMaterial.visible = hubVis > 0.05;
+    if (hubPulseMaterial.visible) {
+      hubPulses.forEach((p, idx) => {
+        const u = (elapsed * 0.4 + idx * 0.5) % 1;
+        const eIdx = Math.floor((elapsed * 0.4 + idx * 0.5)) % hubDagEdges.length;
+        const [a, b] = hubDagEdges[eIdx];
+        p.position.lerpVectors(a, b, u);
+      });
+    }
     flagLift = approach(flagLift, postbox === "idle" ? 0 : 1, reduced ? 1 : dt / 0.35);
     flag.rotation.x = lerp(-Math.PI / 2, 0, 1 - (1 - flagLift) ** 2);
     flagMaterial.opacity = solid;
@@ -2551,34 +2607,90 @@ async function buildGarden(
     butterflies.push(butterfly);
   }
   await checkpoint("lighting");
-  // After dusk: warm lanterns in the buildings and a few fireflies.
+  // Luminous data pulses traveling along the MCQ Scan multi-agent DAG conduits.
+  const hubPulseMaterial = new T.MeshBasicMaterial({
+    color: 0xffdfa0,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  const hubPulseGeo = new T.SphereGeometry(0.055, 8, 6);
+  const hubPulses = [0, 1].map(() => {
+    const p = new T.Mesh(hubPulseGeo, hubPulseMaterial);
+    world.add(p);
+    return p;
+  });
+  // Four low-poly floating satellite rock shards flanking the island cliff edges (single instanced draw call).
+  const shardMaterial = new T.MeshStandardMaterial({
+    color: colors.trim,
+    roughness: 0.9,
+    metalness: 0,
+    transparent: true,
+    opacity: 0,
+  });
+  const shardSpecs: [number, number, number, number, number][] = [
+    [-6.35, -1.25, 1.85, 0.42, 0.2],
+    [8.55, -1.05, 1.65, 0.38, 1.7],
+    [4.45, -2.35, 4.85, 0.34, 3.1],
+    [-4.35, -2.05, -4.55, 0.36, 4.6],
+  ];
+  const shardGeo = new T.OctahedronGeometry(1, 0);
+  const shardsMesh = new T.InstancedMesh(shardGeo, shardMaterial, shardSpecs.length);
+  const updateShards = (t: number, solidVis: number) => {
+    for (let i = 0; i < shardSpecs.length; i++) {
+      const [x, baseY, z, s, phase] = shardSpecs[i];
+      temp.position.set(x, baseY + (t ? Math.sin(t * 0.55 + phase) * 0.09 * solidVis : 0), z);
+      temp.scale.set(s * 1.1, s * 1.45, s * 0.95);
+      temp.rotation.set(phase * 0.4, phase + (t ? t * 0.06 : 0), phase * 0.2);
+      temp.updateMatrix();
+      shardsMesh.setMatrixAt(i, temp.matrix);
+    }
+    shardsMesh.instanceMatrix.needsUpdate = true;
+  };
+  updateShards(0, 0);
+  world.add(shardsMesh);
+  // After dusk: warm lanterns in every flagship building and a few fireflies.
   const lanternSpots: [number, number, number][] = [
     [4.36, 2.21, 0.75],
     [3.3, 1.7, -1.2],
     [-3.55, 1.25, 0.2],
     [0.05, 1.6, -1.8],
     [2.02, 1.3, 3.11],
+    [tileX, 1.75, siteZ],
+    [tileX, 1.65, gateZ],
   ];
-  // Every lit material pays for each point light, lit or not, so phones
-  // keep only the lanterns' glow.
-  const lanternLights = (lite ? [] : lanternSpots).map(([x, y, z]) => {
-    const light = new T.PointLight(0xffb565, 0, 3.4, 1.6);
+  // Every PBR material evaluates every PointLight per pixel, so desktop uses 2 warm
+  // cluster lights + 1 shared focusLight (3 total instead of 9); phones keep only the glow spheres.
+  const lanternClusters: [number, number, number][] = [
+    [-0.1, 2.15, -0.35],
+    [4.4, 2.15, 0.85],
+  ];
+  const lanternLights = (lite ? [] : lanternClusters).map(([x, y, z]) => {
+    const light = new T.PointLight(0xffb565, 0, 7.8, 1.35);
     light.position.set(x, y, z);
     world.add(light);
     return light;
   });
+  // Active building spotlight (also doubles as Whisperbook reading lamp): follows whichever landmark is focused or hovered.
+  const focusLight = lite ? null : new T.PointLight(0xffdfa0, 0, 5.6, 1.35);
+  if (focusLight) world.add(focusLight);
   const glowMaterial = new T.MeshBasicMaterial({
     color: 0xffd28a,
     transparent: true,
     opacity: 0,
     depthWrite: false,
   });
-  const glowGeometry = new T.SphereGeometry(0.075, 10, 8);
-  lanternSpots.forEach(([x, y, z]) => {
-    const glow = new T.Mesh(glowGeometry, glowMaterial);
-    glow.position.set(x, y + (x === 4.36 ? 0 : 0.35), z);
-    world.add(glow);
+  const glowGeometry = new T.SphereGeometry(0.075, 8, 6);
+  const glowMesh = new T.InstancedMesh(glowGeometry, glowMaterial, lanternSpots.length);
+  lanternSpots.forEach(([x, y, z], i) => {
+    temp.position.set(x, y + (x === 4.36 ? 0 : 0.35), z);
+    temp.rotation.set(0, 0, 0);
+    temp.scale.setScalar(1);
+    temp.updateMatrix();
+    glowMesh.setMatrixAt(i, temp.matrix);
   });
+  glowMesh.instanceMatrix.needsUpdate = true;
+  world.add(glowMesh);
   const fireflyGeometry = new T.BufferGeometry();
   const fireflySeeds: number[] = [];
   for (let i = 0; i < (lite ? 25 : 70); i++)
@@ -2615,7 +2727,7 @@ async function buildGarden(
     (color) => new T.MeshStandardMaterial({ color, roughness: 1 }),
   );
   const trunkGeometry = new T.CylinderGeometry(0.025, 0.035, 0.45, 6);
-  const leafGeometry = new T.IcosahedronGeometry(0.19, 1);
+  const leafGeometry = new T.IcosahedronGeometry(0.19, 0);
   // Until the garden is built, a planted tree is only drawn: a bare stick
   // with a few forked branches, in the same ink as the rest of the drawing.
   const stickMaterial = new T.LineBasicMaterial({
@@ -2663,6 +2775,7 @@ async function buildGarden(
     g.scale.setScalar(grown ? g.userData.size : 0.001);
     world.add(g);
     planted.push({ group: g, age: grown ? 1 : 0, grown });
+    shadowDirty = true;
     invalidate();
     return planted.length;
   }
@@ -3762,30 +3875,45 @@ async function buildGarden(
     if (!document.hidden) wake();
   };
   document.addEventListener("visibilitychange", onVisibility);
-  /* Quality: how the built garden is drawn. Full is the garden as designed.
-     Light draws fewer pixels at up to 30 frames a second, with a smaller
-     shadow map that is redrawn only when the garden changes, and without the
-     shadows of small things. Neither adds or removes what was built. */
+  /* Quality: how the built garden is drawn. Full draws crisp shadows and smooth
+     adaptive resolution; Light caps at 30 fps with a smaller shadow map that
+     redraws only when shadow-casting geometry changes. */
   let light = false,
-    shadowEvery = 1;
-  // Meshes too small for their shadow to matter in Light: animals, the
-  // gardener's limbs, small props. Collected once the garden is built.
+    shadowEvery = 4,
+    shadowDirty = true,
+    baseDpr = 1,
+    dprScale = 1,
+    slowStreak = 0,
+    fastStreak = 0;
+  // Meshes too small for their shadow to matter at island scale: birds,
+  // gardener limbs, tiny props. Collected once the garden is built.
   const smallCasters: T.Mesh[] = [];
+  function applyDpr() {
+    const floor = (devicePixelRatio || 1) >= 1.5 ? 1.0 : 0.85;
+    const next = Math.round(Math.max(floor, baseDpr * dprScale) * 20) / 20;
+    if (Math.abs(renderer.getPixelRatio() - next) > 0.04) {
+      renderer.setPixelRatio(next);
+      framed.fill(NaN);
+    }
+  }
   function applyQuality(value: Quality) {
     light = value === "light";
-    renderer.setPixelRatio(Math.min(devicePixelRatio, light ? 1.25 : 1.6));
-    // A garden built light has nothing that moves and casts a shadow. In
-    // Full, what moves on its own (animals, the gardener, drones) recasts its
-    // shadow every other frame: a lag of one frame at most, for about a
-    // third less drawing at Bloom (docs/performance).
-    shadowEvery = light || lite ? Infinity : 2;
-    const size = light ? 1024 : 2048;
+    baseDpr = Math.min(devicePixelRatio || 1, light ? 1.15 : 1.35);
+    dprScale = 1;
+    slowStreak = 0;
+    fastStreak = 0;
+    applyDpr();
+    // In Full, slowly moving animals/gardener/drones recast shadows every 4th
+    // frame (adaptive up to 6 under load); camera pans/zooms skip shadow passes.
+    shadowEvery = light || lite ? Infinity : 4;
+    const size = light ? 768 : 1024;
     if (sun.shadow.mapSize.x !== size) {
       sun.shadow.mapSize.set(size, size);
       sun.shadow.map?.dispose();
       sun.shadow.map = null;
     }
-    smallCasters.forEach((m) => (m.castShadow = !light));
+    smallCasters.forEach((m) => (m.castShadow = false));
+    shadowDirty = true;
     container.dataset.quality = value;
     invalidate();
   }
@@ -3868,10 +3996,13 @@ async function buildGarden(
   observer.observe(container);
   let width = 1,
     height = 1;
+  const labelSizes: LabelSizeCache = new Map();
   const resize = () => {
     width = container.clientWidth;
     height = container.clientHeight;
+    labelSizes.clear();
     renderer.setSize(width, height);
+    shadowDirty = true;
     invalidate();
     // Resizing clears the canvas. Draw again in this same frame (the observer
     // runs after layout, before paint), so a new host size or a rotation
@@ -3895,33 +4026,41 @@ async function buildGarden(
   const anchors = new Map<HTMLElement, [number, number]>();
   let labelFence: LabelFence = { top: 0, right: 0, bottom: 0, left: 0 };
   const points: Record<string, T.Vector3> = {
-    wattch: new T.Vector3(-3.65, 2.65, 0.2),
+    "mcq-scan": new T.Vector3(tileX, 2.85, siteZ),
+    agentdiet: new T.Vector3(tileX, 2.75, gateZ),
     whisperbook: new T.Vector3(3.35, 3.55, -0.65),
-    // About me belongs to Mansourah, Chakib's home city.
-    about: new T.Vector3(minX, minY + minH, front),
-    contact: new T.Vector3(2.02, 2.5, 3.11),
-    // The two tiles beside Mansourah: the workshop inside the building site,
-    // and the heart garden on the plot that was left empty.
-    workshop: new T.Vector3(6.65, 1.45, -0.25),
-    bplog: new T.Vector3(6.75, 1.45, 2.65),
+    wattch: new T.Vector3(-3.55, 2.75, 0.2),
+    about: new T.Vector3(0.08, 6.25, -1.9),
+    contact: new T.Vector3(2.05, 2.65, 3.15),
   };
-  // A project's notes look into its room rather than at its label: the
-  // reading table under the open book, the drum, daemon and dial in the ring.
+  // Each project frames directly into its landmark architecture at clear spotlight scale.
   const rooms: Record<string, { at: T.Vector3; zoom: number }> = {
-    whisperbook: { at: new T.Vector3(3.4, 1.7, -0.55), zoom: 1.6 },
-    wattch: { at: new T.Vector3(-3.4, 1.45, 0.45), zoom: 1.8 },
-    workshop: { at: new T.Vector3(6.65, 0.75, -0.2), zoom: 2 },
-    bplog: { at: new T.Vector3(6.75, 0.65, 3.0), zoom: 2 },
+    "mcq-scan": { at: new T.Vector3(tileX, 1.25, siteZ), zoom: 1.85 },
+    agentdiet: { at: new T.Vector3(tileX, 1.2, gateZ), zoom: 1.85 },
+    whisperbook: { at: new T.Vector3(3.35, 1.65, -0.65), zoom: 1.7 },
+    wattch: { at: new T.Vector3(-3.5, 1.45, 0.25), zoom: 1.8 },
+    about: { at: new T.Vector3(0.08, 3.05, -1.8), zoom: 0.95 },
+    contact: { at: new T.Vector3(2.2, 1.15, 3.25), zoom: 1.5 },
   };
-  /* A building answers its label being pointed at or focused: a ring of
-     lantern light on the ground around it, and a faint glow inside. */
-  const hoverRadius: Record<string, number> = { whisperbook: 1.35, wattch: 1.45, about: 0.9, contact: 0.55, workshop: 1.0, bplog: 1.0 };
+  /* A building answers being active, pointed at, or focused: a luminous ground ring
+     plus a soft spotlight overhead so the eye goes straight to that landmark. */
+  const hoverRadius: Record<string, number> = {
+    "mcq-scan": 1.32,
+    agentdiet: 1.28,
+    whisperbook: 1.58,
+    wattch: 1.52,
+    about: 1.72,
+    contact: 1.18,
+  };
+  const hoverFloorY: Partial<Record<string, number>> = {
+    whisperbook: 0.9,
+    about: 0.52,
+  };
   const hoverLineMaterial = new T.MeshBasicMaterial({
-    color: 0xffd28a,
+    color: 0xffd892,
     transparent: true,
     opacity: 0,
     depthWrite: false,
-    depthTest: false,
   });
   const hoverGlowMaterial = new T.MeshBasicMaterial({
     color: 0xffd28a,
@@ -3932,7 +4071,7 @@ async function buildGarden(
   });
   const hoverMark = new T.Group();
   hoverMark.add(
-    new T.Mesh(new T.RingGeometry(0.96, 1, 64).rotateX(-Math.PI / 2), hoverLineMaterial),
+    new T.Mesh(new T.RingGeometry(0.94, 1, 64).rotateX(-Math.PI / 2), hoverLineMaterial),
     new T.Mesh(new T.CircleGeometry(1, 48).rotateX(-Math.PI / 2), hoverGlowMaterial),
   );
   hoverMark.traverse((o) => (o.renderOrder = 4));
@@ -3942,14 +4081,14 @@ async function buildGarden(
     hoverGlow = 0;
   function placeHover(spot: string) {
     const p = points[spot];
-    // The tower stands on the strip of tiles, off the terraces, at 0.16.
-    const ground = groundAt(p.x, p.z);
-    hoverMark.position.set(p.x, (Number.isFinite(ground) ? ground : 0.16) + 0.03, p.z);
+    const ground = hoverFloorY[spot] ?? groundAt(p.x, p.z);
+    const y = (Number.isFinite(ground) ? ground : 0.16) + 0.03;
+    hoverMark.position.set(p.x, y, p.z);
     hoverMark.scale.setScalar(hoverRadius[spot] ?? 1);
+    if (focusLight) focusLight.position.set(p.x, y + 2.35, p.z);
   }
-  // Centred on the garden with its strip of tiles on the right, which makes
-  // it wider to the right than to the left.
-  const lookDefault = new T.Vector3(0.55, 2.4, -0.55);
+  // Centred slightly lower to reveal the sculpted floating rock keel & shards above the dock.
+  const lookDefault = new T.Vector3(0.75, 0.72, -0.35);
   const sunColor = new T.Color();
   function applyLight() {
     // 6:00 sunrise, 13:00 high sun, 20:00 sunset.
@@ -3973,6 +4112,7 @@ async function buildGarden(
     sky.color.setHex(0xf7fbff).lerp(new T.Color(0x6d84bd), night);
     sky.groundColor.setHex(0x839073).lerp(new T.Color(0x2b3550), night);
     fillLight.intensity = 0.7 * (1 - night * 0.6);
+    shadowDirty = true;
     invalidate();
   }
   applyLight();
@@ -3990,6 +4130,7 @@ async function buildGarden(
     container.dispatchEvent(new Event("garden-context-restored"));
     hotspots.forEach((h) => (h.style.visibility = ""));
     styled.stale = true;
+    shadowDirty = true;
     framed.fill(NaN);
     invalidate();
   };
@@ -4035,6 +4176,14 @@ async function buildGarden(
     container.dataset[key] = value;
   }
   let shadowFrame = 0;
+  // Shadow-casting geometry that actually moves (excludes pure camera pans/zooms/focuses).
+  function shadowMoving() {
+    return (
+      (Math.abs(targetProgress - progress) > 0.0001 && (progress < 0.66 || targetProgress < 0.66)) ||
+      Math.abs(rotationTarget - rotation) > 0.0001 ||
+      planted.some((p) => p.age < 1)
+    );
+  }
   // Whether anything is still on its way to a goal (ambient life aside).
   function moving() {
     return (
@@ -4074,7 +4223,8 @@ async function buildGarden(
       return;
     }
     // The first frame after a sleep starts the clock again instead of jumping.
-    const dt = last < 0 ? 0 : Math.min((now - last) / 1000, 0.05);
+    const frameGap = last < 0 ? 0 : now - last;
+    const dt = last < 0 ? 0 : Math.min(frameGap / 1000, 0.05);
     last = now;
     if (drawIn < 1) {
       drawIn = reduced || paused ? 1 : Math.min(1, drawIn + dt / 3.2);
@@ -4092,11 +4242,29 @@ async function buildGarden(
       return;
     }
     wake();
-    // Shadows are redrawn when the garden changes, and otherwise every
-    // `shadowEvery` frames for whatever moves on its own.
-    if (changed || dirty || ++shadowFrame >= shadowEvery) {
-      shadowFrame = 0;
-      renderer.shadowMap.needsUpdate = true;
+    // Adaptive dynamic resolution guard: when the visitor's machine is heavily
+    // loaded during uncapped active animation, scale pixelRatio smoothly down
+    // so transitions and exploration remain responsive without rebuilding geometry.
+    if (!light && !reduced && !rate && framesDrawn > 20 && frameGap > 0) {
+      if (frameGap > 42) {
+        slowStreak++;
+        fastStreak = 0;
+        if (slowStreak >= 8 && dprScale > 0.72) {
+          dprScale = Math.max(0.72, dprScale - 0.14);
+          applyDpr();
+          slowStreak = 0;
+        }
+      } else if (frameGap < 22 && dprScale < 1) {
+        fastStreak++;
+        slowStreak = 0;
+        if (fastStreak >= 45) {
+          dprScale = Math.min(1, dprScale + 0.14);
+          applyDpr();
+          fastStreak = 0;
+        }
+      } else {
+        slowStreak = 0;
+      }
     }
     dirty = false;
     const work = performance.now();
@@ -4107,20 +4275,15 @@ async function buildGarden(
       focusZoom = focusZoomGoal;
       focusPoint.copy(focusTarget);
     }
-    progress = lerp(
-      progress,
-      targetProgress,
-      reduced ? 1 : Math.min(dt * 7, 1),
-    );
-    rotation = lerp(
-      rotation,
-      rotationTarget,
-      reduced ? 1 : Math.min(dt * 4, 1),
-    );
+    const progEase = reduced ? 1 : damp(7.2, dt);
+    progress = lerp(progress, targetProgress, progEase);
+    if (Math.abs(targetProgress - progress) <= 0.0001) progress = targetProgress;
+    rotation = lerp(rotation, rotationTarget, reduced ? 1 : damp(4.5, dt));
+    if (Math.abs(rotationTarget - rotation) <= 0.0001) rotation = rotationTarget;
     // Ambient life keeps its own clock; it stops while paused or held.
     const resting = paused || !ambient;
     if (!resting) elapsed += dt;
-    const ease = reduced ? 1 : Math.min(dt * 3.2, 1);
+    const ease = reduced ? 1 : damp(4.0, dt);
     // The drawing starts in its frame, where the loading still was, rather
     // than sliding over from the centre.
     if (firstRender) {
@@ -4133,7 +4296,7 @@ async function buildGarden(
     shift.lerp(shiftGoal, ease);
     room = lerp(room, roomGoal, ease);
     view.lerp(viewGoal, ease);
-    const quick = reduced ? 1 : Math.min(dt * 14, 1);
+    const quick = reduced ? 1 : damp(14, dt);
     userZoom = lerp(userZoom, userZoomGoal, quick);
     pan.lerp(panGoal, quick);
     focusPoint.lerp(focusTarget, ease);
@@ -4150,8 +4313,19 @@ async function buildGarden(
     lifeUniform.value = paused ? 0 : life;
     const blueprint = smooth(0.07, 0.3, progress),
       solid = smooth(0.35, 0.6, progress);
+    // Only redraw the directional shadow map once solids appear and shadow-casting
+    // geometry actually changed (or periodically for slowly moving life).
+    const effectiveShadowEvery = dprScale < 0.95 ? Math.max(shadowEvery, 6) : shadowEvery;
+    if (solid >= 0.04 && (shadowDirty || shadowMoving() || (!resting && ++shadowFrame >= effectiveShadowEvery))) {
+      shadowFrame = 0;
+      shadowDirty = false;
+      renderer.shadowMap.needsUpdate = true;
+    }
     worldScaleAt(progress, world.scale);
     world.rotation.y = rotation;
+    // Serene, slow floating-island drift in normal motion; rests cleanly at 0 when paused or reduced.
+    world.position.y = resting || reduced ? 0 : Math.sin(elapsed * 0.42) * 0.06 * solid;
+    if (solid > 0.01) updateShards(resting || reduced ? 0 : elapsed, solid);
     if (snowCover !== snowGoal) {
       const step = snowGoal - snowCover;
       snowCover =
@@ -4160,7 +4334,7 @@ async function buildGarden(
           : snowCover + T.MathUtils.clamp(step, -dt * 0.12, dt * 0.3);
       paintFoliage();
     }
-    fogAmount = lerp(fogAmount, fogTarget, reduced ? 1 : Math.min(dt * 1.5, 1));
+    fogAmount = lerp(fogAmount, fogTarget, reduced ? 1 : damp(1.6, dt));
     if (fogAmount > 0.002) {
       scene.fog = mist;
       mist.near = lerp(30, 9.5, fogAmount);
@@ -4179,6 +4353,7 @@ async function buildGarden(
         fade(material, flora ? life * bloom : solid * (glass ? 0.38 : 1));
       });
       fade(plantMaterial, solid);
+      fade(shardMaterial, solid);
       plantLeaves.forEach((m) => fade(m, life));
       lineMaterial.color
         .copy(pencilColor)
@@ -4193,16 +4368,22 @@ async function buildGarden(
       stickMaterial.opacity = lineMaterial.opacity * (1 - solid);
       stickMaterial.visible = stickMaterial.opacity > 0.003;
       ghostMaterial.opacity = 0.055 * (1 - blueprint);
+      ghostMaterial.visible = ghostMaterial.opacity > 0.003;
       guideMaterial.opacity =
         smooth(0.06, 0.3, progress) * (1 - smooth(0.45, 0.62, progress)) * 0.38;
+      guideMaterial.visible = guideMaterial.opacity > 0.003;
+      guides.visible = guideMaterial.visible;
       shadowMaterial.opacity = solid * 0.15 * shadowStrength;
       waterfallLip.material.opacity = solid;
+      waterfallLip.visible = solid > 0.003;
       waterMaterial.uniforms.uOpacity.value = smooth(0.46, 0.63, progress);
+      waterMaterial.visible = waterMaterial.uniforms.uOpacity.value > 0.003;
       const glow = night * solid;
-      lanternLights.forEach((l) => (l.intensity = glow * 2.6));
+      lanternLights.forEach((l) => (l.intensity = glow * 2.15));
       glowMaterial.opacity = glow * 0.95;
       glowMaterial.visible = glow > 0.01;
       fireflyOpacity.value = night * life;
+      fireflyMaterial.visible = fireflyOpacity.value > 0.003;
       butterflyMaterial.opacity =
         life * (season === "summer" || season === "spring" ? 1 - snowCover : 0);
       butterflyMaterial.visible = butterflyMaterial.opacity > 0.003;
@@ -4213,30 +4394,39 @@ async function buildGarden(
         (season === "autumn" ? 0.95 : season === "spring" ? 0.85 : 0) *
         (1 - fogAmount * 0.65) *
         (1 - snowCover);
+      fallMaterial.visible = fallOpacity.value > 0.003;
       waterfallOpacity.value = smooth(0.52, 0.64, progress);
+      waterfallMaterial.visible = rippleMaterial.visible = waterfallOpacity.value > 0.003;
       droneBodyMaterial.opacity = life;
       droneTrimMaterial.opacity = life;
       rotorMaterial.opacity = life * 0.21;
+      droneBodyMaterial.visible = droneTrimMaterial.visible = rotorMaterial.visible = life > 0.003;
       droneBodyMaterial.emissiveIntensity = night * 0.5;
       droneTrimMaterial.emissiveIntensity = night * 0.35;
       navOpacity.value = life * (0.3 + 0.7 * night);
+      navMaterial.visible = navOpacity.value > 0.003;
       // The blueprint outline, and at night a pale rim around the shell.
       droneLineMaterial.opacity =
         smooth(0.15, 0.3, progress) * (1 - life) * 0.46 + life * night * 0.55;
+      droneLineMaterial.visible = droneLineMaterial.opacity > 0.003;
+      const dronesShown = life > 0.003 || droneLineMaterial.visible;
+      drones.forEach((d) => (d.visible = dronesShown));
     }
-    drones.forEach((drone, i) => {
-      const phase = elapsed * 0.105 * life + i * 2.08;
-      drone.position.set(
-        Math.cos(phase) * (3.6 + i * 0.22),
-        3.35 + i * 0.62 + Math.sin(phase * 2 + i) * 0.22,
-        Math.sin(phase) * (2.95 + i * 0.2),
-      );
-      drone.rotation.set(
-        Math.sin(phase * 2) * 0.055 * life,
-        -phase + 0.5,
-        Math.cos(phase) * 0.075 * life,
-      );
-    });
+    if (life > 0.01 || blueprint > 0.01) {
+      drones.forEach((drone, i) => {
+        const phase = elapsed * 0.065 * life + i * 2.08;
+        drone.position.set(
+          Math.cos(phase) * (3.6 + i * 0.22),
+          3.35 + i * 0.62 + Math.sin(phase * 2 + i) * 0.16,
+          Math.sin(phase) * (2.95 + i * 0.2),
+        );
+        drone.rotation.set(
+          Math.sin(phase * 2) * 0.04 * life,
+          -phase + 0.5,
+          Math.cos(phase) * 0.055 * life,
+        );
+      });
+    }
     updateRooms(dt, solid, drawn, blueprint);
     updateLife(resting || reduced ? 0 : dt, life);
     // The gardener is only drawn with the life of the garden.
@@ -4246,15 +4436,15 @@ async function buildGarden(
     if (butterflyMaterial.visible)
       butterflies.forEach((b, i) => {
         b.position.set(
-          Math.cos(elapsed * 0.2 + i * 1.9) * (2 + i * 0.25),
-          1.5 + Math.sin(elapsed * 0.4 + i) * 0.35 + i * 0.4,
-          Math.sin(elapsed * 0.2 + i * 1.9) * 2,
+          Math.cos(elapsed * 0.14 + i * 1.9) * (2 + i * 0.25),
+          1.5 + Math.sin(elapsed * 0.28 + i) * 0.28 + i * 0.4,
+          Math.sin(elapsed * 0.14 + i * 1.9) * 2,
         );
-        b.rotation.y = elapsed * 0.2 + i;
+        b.rotation.y = elapsed * 0.14 + i;
         b.children.forEach(
           (wing, j) =>
             (wing.rotation.y =
-              Math.sin(elapsed * 8 + i) * 0.7 * (j === 0 ? 1 : -1)),
+              Math.sin(elapsed * 6.5 + i) * 0.65 * (j === 0 ? 1 : -1)),
         );
       });
     for (const p of planted) {
@@ -4301,7 +4491,7 @@ async function buildGarden(
           .project(camera);
         anchors.set(h, [(projected.x * 0.5 + 0.5) * width, (-projected.y * 0.5 + 0.5) * height]);
       }
-      placeLabels(hotspots, anchors, width, height, labelFence);
+      placeLabels(hotspots, anchors, width, height, labelFence, labelSizes);
     }
     readGpuTimers();
     const query = gpuTimer && gpuPending.length < 4 ? gl.createQuery() : null;
@@ -4371,13 +4561,22 @@ async function buildGarden(
     const pending = [renderer.compileAsync(scene, camera)];
     await yieldTask();
     if (disposed) return;
-    const flipping = materials
-      .map(({ material }) => material)
-      .filter((m) => m.transparent && !m.side);
-    flipping.forEach((m) => (m.transparent = false));
+    // Precompile the opposite transparency variant (opaque ↔ transparent) for every
+    // fadeable material so crossing Sketch ↔ Build ↔ Bloom never stalls mid-scroll.
+    const flipping = [
+      ...materials.map(({ material }) => material),
+      shardMaterial,
+      plantMaterial,
+      ...plantLeaves,
+    ].filter((m) => !m.side);
+    const prevTransparent = flipping.map((m) => m.transparent);
+    flipping.forEach((m, i) => {
+      m.transparent = !prevTransparent[i];
+      m.needsUpdate = true;
+    });
     pending.push(renderer.compileAsync(scene, camera));
-    flipping.forEach((m) => {
-      m.transparent = true;
+    flipping.forEach((m, i) => {
+      m.transparent = prevTransparent[i];
       m.needsUpdate = true;
     });
     await yieldTask();
@@ -4465,8 +4664,11 @@ async function buildGarden(
       targetProgress = p;
       reduced = immediate;
       settling = true;
+      if (immediate) {
+        progress = p;
+        shadowDirty = true;
+      }
       invalidate();
-      if (immediate) progress = p;
     },
     setTheme(dark) {
       darkTheme = dark;
@@ -4507,7 +4709,11 @@ async function buildGarden(
       view.copy(viewGoal);
       userZoom = userZoomGoal;
       pan.copy(panGoal);
+      fogAmount = fogTarget;
+      hoverGlow = hoverSpot ? 1 : 0;
+      pathGlow = pathStep === null ? 0 : 1;
       settling = true;
+      shadowDirty = true;
       invalidate();
     },
     isSettled() {
@@ -4609,6 +4815,7 @@ async function buildGarden(
     },
     fenceLabels(fence) {
       labelFence = fence;
+      labelSizes.clear();
       // Placed again on the next frame, even with the camera still.
       framed.fill(NaN);
       invalidate();
@@ -4666,6 +4873,7 @@ async function buildGarden(
       rotation = rotationTarget = snapshot.rotation;
       userZoom = userZoomGoal = snapshot.zoom;
       pan.copy(panGoal.set(snapshot.pan.x, snapshot.pan.y));
+      shadowDirty = true;
       // A rebuilt garden replaces one already on screen: no drawing in.
       drawIn = 1;
       restored = true;

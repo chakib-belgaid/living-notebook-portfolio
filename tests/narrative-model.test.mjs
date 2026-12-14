@@ -23,10 +23,12 @@ test('resolveFragment: every canonical chapter, with or without #', () => {
 });
 
 test('resolveFragment: legacy aliases land on their chapters and their own anchors', () => {
+  assert.deepEqual(resolveFragment('#work'), { chapter: 'mcq-scan', target: 'mcq-scan' });
   assert.deepEqual(resolveFragment('#wattch'), { chapter: 'energy-tools', target: 'wattch' });
-  // #workshop is the notebook near About, never MCQ Scan.
+  assert.deepEqual(resolveFragment('#bplog'), { chapter: 'about', target: 'bplog' });
+  // #workshop is the collapsed lab notebook inside About, never MCQ Scan.
   assert.deepEqual(resolveFragment('#workshop'), { chapter: 'about', target: 'workshop' });
-  assert.deepEqual(Object.keys(fragmentAliases).sort(), ['wattch', 'workshop']);
+  assert.deepEqual(Object.keys(fragmentAliases).sort(), ['bplog', 'wattch', 'work', 'workshop']);
 });
 
 test('resolveFragment: unknown, case-only and prototype names resolve to nothing', () => {
@@ -40,25 +42,26 @@ test('resolveFragment: unknown, case-only and prototype names resolve to nothing
 });
 
 test('chapter order and nextChapterId', () => {
-  assert.deepEqual([...chapterIds], ['intro', 'work', 'bplog', 'whisperbook', 'energy-tools', 'mcq-scan', 'about', 'contact']);
+  assert.deepEqual([...chapterIds], ['intro', 'mcq-scan', 'agentdiet', 'whisperbook', 'energy-tools', 'about', 'contact']);
   assert.deepEqual(chapters.map(c => c.id), [...chapterIds]);
-  assert.equal(nextChapterId('intro'), 'work');
+  assert.equal(nextChapterId('intro'), 'mcq-scan');
+  assert.equal(nextChapterId('mcq-scan'), 'agentdiet');
   assert.equal(nextChapterId('whisperbook'), 'energy-tools');
   assert.equal(nextChapterId('about'), 'contact');
   assert.equal(nextChapterId('contact'), null);
-  assert.equal(chapterOrder('mcq-scan'), 5);
+  assert.equal(chapterOrder('mcq-scan'), 1);
 });
 
-test('activeNavHref: Work covers the index and the four work chapters', () => {
+test('activeNavHref: Work covers all four flagship project chapters', () => {
   assert.equal(activeNavHref('intro'), null);
-  for (const id of ['work', 'bplog', 'whisperbook', 'energy-tools', 'mcq-scan']) assert.equal(activeNavHref(id), '#work', id);
+  for (const id of ['mcq-scan', 'agentdiet', 'whisperbook', 'energy-tools']) assert.equal(activeNavHref(id), '#mcq-scan', id);
   assert.equal(activeNavHref('about'), '#about');
   assert.equal(activeNavHref('contact'), '#contact');
 });
 
-test('scene progress follows the P1-tuned values and increases through the story', () => {
+test('scene progress advances monotonically from Sketch through Blueprint and Build to Bloom', () => {
   const progress = Object.fromEntries(chapters.map(c => [c.id, c.scene.progress]));
-  assert.deepEqual(progress, { intro: 0, work: 0.4, bplog: 0.52, whisperbook: 0.66, 'energy-tools': 0.76, 'mcq-scan': 0.84, about: 0.93, contact: 1 });
+  assert.deepEqual(progress, { intro: 0, 'mcq-scan': 0.3, agentdiet: 0.6, whisperbook: 0.78, 'energy-tools': 0.87, about: 0.94, contact: 1 });
 });
 
 test('hrefForTarget keeps every query parameter and drops the hash for the opening', () => {

@@ -39,8 +39,6 @@ async function asleep(p, tries = 40) {
 }
 const view = p => p.evaluate(() => window.__notebookScene.view());
 async function enter(p) {
-  // Leaving exploring reopens the panel (focus returns to its Explore button).
-  if (!await p.evaluate(() => document.querySelector('.garden').open)) await p.locator('.garden > summary').click();
   await p.locator('[data-explore]').click();
   await p.waitForFunction(() => document.documentElement.dataset.explore === 'true');
 }
@@ -69,16 +67,16 @@ for (const [label, options] of [['desktop', desktop], ['phone', phone]]) {
       const inside = await exploring(p);
       assert.deepEqual(inside, {
         flag: 'true', state: true, bar: true,
-        spots: ['bplog', 'whisperbook', 'wattch', 'workshop', 'about'],
-        focus: true, status: 'Exploring the garden. Escape returns to reading.', stagePointer: 'auto',
+        spots: ['mcq-scan', 'agentdiet', 'whisperbook', 'wattch', 'about', 'contact'],
+        focus: true, status: 'Exploring the island. Escape returns to reading.', stagePointer: 'auto',
       });
       if (label === 'phone') {
-        // The stage is in the full-viewport dialog, and the page behind it is locked.
+        // The stage is in the full-viewport native modal <dialog>.
         const dialog = await p.evaluate(() => {
           const host = document.querySelector('[data-scene-host="explore"]');
-          return { role: host.getAttribute('role'), modal: host.getAttribute('aria-modal'), stage: !!host.querySelector('.scene-stage'), bar: !!host.querySelector('[data-explore-bar]'), overflow: getComputedStyle(document.documentElement).overflow, inert: !!document.querySelector('main').closest('[inert]') };
+          return { tag: host.tagName, open: host.open, stage: !!host.querySelector('.scene-stage'), bar: !!host.querySelector('[data-explore-bar]'), overflow: getComputedStyle(document.documentElement).overflow };
         });
-        assert.deepEqual(dialog, { role: 'dialog', modal: 'true', stage: true, bar: true, overflow: 'hidden', inert: true });
+        assert.deepEqual(dialog, { tag: 'DIALOG', open: true, stage: true, bar: true, overflow: 'hidden' });
       }
       // Tab order: the toolbar, then the places are reachable.
       const reached = [];
@@ -94,16 +92,15 @@ for (const [label, options] of [['desktop', desktop], ['phone', phone]]) {
         state: window.__notebookScene.state().exploring,
         focus: document.activeElement?.hasAttribute('data-explore') ?? false,
         bar: document.querySelector('[data-explore-bar]').hidden,
-        spots: [...document.querySelectorAll('.hotspot')].every(h => h.hidden),
+        visibleSpots: [...document.querySelectorAll('.hotspot')].filter(h => !h.hidden).length,
         chapter: window.__notebookScene.state().chapter,
         y: scrollY, hash: location.hash,
         overflow: getComputedStyle(document.documentElement).overflow,
-        inert: !!document.querySelector('main').closest('[inert]'),
         host: window.__notebookScene.state().host,
       }));
       assert.deepEqual(
         { ...back, y: Math.abs(back.y - start.y) <= 2 },
-        { flag: null, state: false, focus: true, bar: true, spots: true, chapter: start.chapter, y: true, hash: start.hash, overflow: 'visible', inert: false, host: label === 'phone' ? start.chapter : 'rail' },
+        { flag: null, state: false, focus: true, bar: true, visibleSpots: label === 'phone' ? 1 : 6, chapter: start.chapter, y: true, hash: start.hash, overflow: 'visible', host: label === 'phone' ? start.chapter : 'rail' },
       );
       // Returning to reading keeps visible ambient motion running.
       await waitForSceneSettled(p);
@@ -118,7 +115,7 @@ for (const [label, options] of [['desktop', desktop], ['phone', phone]]) {
   });
 
   test(`${label}: the wheel scrolls the page while reading and zooms the garden only while exploring`, async () => {
-    const p = await live(options, '#bplog');
+    const p = await live(options, '#mcq-scan');
     try {
       await waitForSceneSettled(p);
       const box = await p.locator('.scene-stage').boundingBox();
@@ -181,7 +178,7 @@ for (const [label, options] of [['desktop', desktop], ['phone', phone]]) {
       const layout = await p.evaluate(() => {
         const box = el => el.getBoundingClientRect();
         const bar = box(document.querySelector('[data-explore-bar]'));
-        const card = document.querySelector('[data-scene-host="explore"]:not([hidden])') ? null : box(document.querySelector('.chapter-card'));
+        const card = document.querySelector('[data-scene-host="explore"][open]') ? null : box(document.querySelector('.chapter-card'));
         const spots = [...document.querySelectorAll('.hotspot')].map(h => ({ spot: h.dataset.spot, r: box(h) }));
         const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
         return {
@@ -195,7 +192,7 @@ for (const [label, options] of [['desktop', desktop], ['phone', phone]]) {
   });
 
   test(`${label}: a place opens its chapter, focuses its heading and ends exploring`, async () => {
-    const p = await live(options, '#bplog');
+    const p = await live(options, '#mcq-scan');
     try {
       await enter(p);
       // Tab to the observatory's label and press Enter.
@@ -266,7 +263,7 @@ test('desktop: a turn made without planting survives Still images and the return
     assert.ok(turned > start, JSON.stringify({ start, turned }));
     assert.match(await p.locator('[data-tree-count]').textContent(), /^0 of 24 trees$/, 'nothing was planted');
     const stills = p.locator('[data-scene-control="stills"]');
-    await p.locator('.scene-toggle').click();
+    await p.locator('[data-controls-trigger]').click();
     await stills.click();
     await p.waitForFunction(() => !document.querySelector('.scene-stage'));
     await stills.click();

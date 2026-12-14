@@ -1,12 +1,12 @@
-# Chakib Belgaid — A living notebook
+# Chakib Belgaid — Applied AI & Product Engineer
 
-> Portfolio of Chakib Belgaid, an applied AI and product engineer with a Ph.D. in software engineering. His work covers applied AI, developer tools, and software energy measurement.
+> Portfolio of Chakib Belgaid, an Applied AI and Product Engineer with a Ph.D. in software engineering. Flagship work covers production multi-agent AI systems, cryptographic agent governance, offline on-device Android speech apps, and software energy measurement.
 
-The homepage is one guided reading in eight chapters: a left text card over a full-viewport navy night scene, where the same procedural 3D house is drawn as a Sketch, laid out as a Blueprint, built for each project, and in Bloom at Contact. The text is the content. The static HTML is complete semantic content without JavaScript, WebGL or audio; `?view=read` (or `?view=stills`) shows the same page with still images and loads no renderer. English and French are available: the homepage switches with `?lang=en` and `?lang=fr` when JavaScript runs (its static HTML is English), and each case page has a French copy under `/fr/work/<slug>/`. No other language is offered.
+The homepage is one guided story in seven chapters from ideas to realisation: concise reading cards beside a live low-poly procedural 3D floating island that transforms from a pencil Sketch (Overview) through a cyan Blueprint (MCQ Scan) and solid Build (AgentDiet, Whisperbook, Energy tools, Journey) into a serene living garden in Bloom (Contact), adapting to the visitor's real local weather and time of day. Always-visible clickable building pins link each structure directly to its project: the AI Operations Hub (MCQ Scan), Vault Permission Gate (AgentDiet), Reading Pavilion (Whisperbook), Energy Observatory (pyRAPL, pyJoules & Wattch), Central 4-level Career Tower (Journey), and Postbox Terrace (Contact). The text is the content. Static HTML is complete semantic content without JavaScript, WebGL, or audio; `?view=read` (or `?view=stills`) serves the same page with still images and loads no renderer. English and French are supported (`?lang=en`, `?lang=fr`), and retained case pages have French copies under `/fr/work/<slug>/`.
 
-Optional demos run only when the visitor asks for them. The page looks up the current weather from Open-Meteo once per visit for the city its time zone names, and shows the temperature there beside the garden panel's button; pressing it brings that hour, weather and season to the garden. Nothing else is sent anywhere. In the garden panel the visitor can set the hour, a weather preset or live weather from Open-Meteo, and the season, plant up to 24 trees and turn the garden; "Explore the garden" turns and zooms it, with labelled places that link to the chapters. "Show rendering detail", in the carbon tally's panel, charts this page's estimated rendering cost from browser CPU/GPU time and assumed power; it is not a Wattch hardware measurement. On the Whisperbook case page, "Inside Whisperbook" steps through book, chapters, voices and audio, and "Listen" reads two lines with a voice already on the visitor's device; it is a browser illustration and is not the Android narration engine. Sound in the garden is off until its own control turns it on, or until the visitor presses the invitation under Contact's actions, which turns sound on and starts exploring.
+By default (except under Save-Data), the page looks up current weather once per visit from Open-Meteo for the city named by the visitor's time zone, displaying a quick toggle chip on the bottom dock alongside direct Explore 3D, Sound, Pause, and Controls buttons. All optional controls (carbon footprint odometer, lazy rendering detail meter, sky/weather/season overrides, tree planting, quality, pause/stills/sound) are consolidated inside a single Controls popover on the bottom dock. Sound stays off until explicitly enabled.
 
-Whisperbook is an Android app for narrating EPUBs and PDFs on the device. The portfolio links to the v0.1 test APK and its release requirements. Current source features may differ from that downloadable build. Its case page shows four app screenshots (Now Playing, Read Along, Voice Cast, Library).
+Whisperbook is an offline Android app for narrating EPUBs and PDFs locally on-device with zero runtime network permissions. The portfolio links to the v0.1 test APK and its release requirements. Current source features may differ from that downloadable build. Its case page shows four app screenshots (Now Playing, Read Along, Voice Cast, Library).
 
 Wattch Core provides Linux energy traces for command-line, Python, and VS Code workflows. The portfolio links to its source and documentation. Its case page shows two screenshots: dry-run output from a deterministic test scenario, and the Energy Tests surface rendered from a deterministic demo run with synthetic values; both illustrate the workflow, not physical hardware energy. The portfolio's rendering estimate is not a hardware energy measurement either.
 
@@ -14,39 +14,32 @@ The portfolio does not provide reproducible Whisperbook device latency, narratio
 
 ## Portfolio
 
-- [Homepage](https://chakibbelgaid.com/): The guided reading, from the opening sketch to contact.
-- [Reading view](https://chakibbelgaid.com/?view=read): The same content with still images and no live renderer, for bots, accessibility, and low-end computers.
-- [Selected work](https://chakibbelgaid.com/?view=read#work): BP Log, Whisperbook, pyRAPL, pyJoules & Wattch, and, separately labelled as professional work, MCQ Scan.
-- [BP Log](https://chakibbelgaid.com/?view=read#bplog): Offline blood-pressure display reading from a photo, in the browser; shown in the garden as a heart with a pulse trace.
-- [Whisperbook](https://chakibbelgaid.com/?view=read#whisperbook): On-device audiobooks on Android; shown as the reading pavilion.
-- [pyRAPL, pyJoules & Wattch](https://chakibbelgaid.com/?view=read#energy-tools): Energy measurement a developer can inspect; shown as the observatory. The legacy `#wattch` fragment lands here.
-- [MCQ Scan](https://chakibbelgaid.com/?view=read#mcq-scan): Professional work as Lead AI Engineer, 2024–present; shown as the workshop.
-- [About](https://chakibbelgaid.com/?view=read#about): Career and software energy research, with the CV.
-- [From the notebook](https://chakibbelgaid.com/?view=read#workshop): Smaller public experiments, inside About.
-- [Contact](https://chakibbelgaid.com/?view=read#contact): Public email and social links.
+- [Homepage](https://chakibbelgaid.com/): Guided seven-chapter tour across the floating island.
+- [Reading view](https://chakibbelgaid.com/?view=read): The same content with still images and no live renderer, for bots, accessibility, and low-end devices.
+- [MCQ Scan](https://chakibbelgaid.com/?view=read#mcq-scan): Lead AI Engineer (2024–present), multi-agent workflows, Store Chat constrained decoding, and compiled serverless GCP delivery; shown as the AI Operations Hub. Legacy `#work` lands here.
+- [AgentDiet](https://chakibbelgaid.com/?view=read#agentdiet): Cryptographic AI agent tool governance using Biscuit tokens, attenuated delegation, and local Datalog checks (2026 Hyper Open X / France 2030 grant); shown as the Vault Permission Gate.
+- [Whisperbook](https://chakibbelgaid.com/?view=read#whisperbook): Offline multi-voice Android audiobook app; shown as the Reading Pavilion.
+- [pyRAPL, pyJoules & Wattch](https://chakibbelgaid.com/?view=read#energy-tools): Inspectable software energy measurement tools; shown as the Energy Observatory. Legacy `#wattch` lands here.
+- [Journey](https://chakibbelgaid.com/?view=read#about): Career path from serious-games startup through Ph.D. and Inria/Qarnot research to applied AI leadership, with interactive 4-level tower highlights and CV.
+- [Compact AI & lab experiments](https://chakibbelgaid.com/?view=read#workshop): Collapsed inside Journey, covering BP Log (`#bplog`), Whispbook web studio, Pocket TTS Android benchmark, and Speculative decoding on Apple Silicon.
+- [Contact](https://chakibbelgaid.com/?view=read#contact): Public email and social links; shown as the front Postbox Terrace.
 
 ## Case studies
 
-- [Whisperbook Android](https://chakibbelgaid.com/work/whispbook/) ([French](https://chakibbelgaid.com/fr/work/whispbook/)): Architecture, decisions, reliability and status of the Android app, with screenshots and the optional browser illustrations. The slug predates the separate web studio; this page is about the Android app.
+- [MCQ Scan](https://chakibbelgaid.com/work/mcq-scan/) ([French](https://chakibbelgaid.com/fr/work/mcq-scan/)): Professional work, text only; client source, screenshots, and datasets are not public.
+- [Whisperbook Android](https://chakibbelgaid.com/work/whispbook/) ([French](https://chakibbelgaid.com/fr/work/whispbook/)): Architecture, decisions, reliability, and status of the Android app, with screenshots and optional browser illustrations. The slug predates the separate web studio; this page is about the Android app.
 - [Wattch Core](https://chakibbelgaid.com/work/wattch/) ([French](https://chakibbelgaid.com/fr/work/wattch/)): The measurement spine and its workflows, with the two labelled screenshots.
-- [MCQ Scan](https://chakibbelgaid.com/work/mcq-scan/) ([French](https://chakibbelgaid.com/fr/work/mcq-scan/)): Professional work, text only; client source, screenshots and datasets are not public.
 
 ## Projects and evidence
 
-- [BP Log / bp-tracker source](https://github.com/chakib-belgaid/bp-tracker): Code and published evaluation.
 - [Whisperbook source](https://github.com/chakib-belgaid/whisper-book): Android book import, local narration, playback, and MP3 export.
 - [Whisperbook v0.1 release](https://github.com/chakib-belgaid/whisper-book/releases/tag/v0.1): Debug-signed test APK for Android 8+ on arm64; see release notes for the downloadable build.
 - [pyRAPL](https://github.com/powerapi-ng/pyRAPL): Python energy measurement; the first of the two libraries Chakib designed.
 - [pyJoules](https://github.com/powerapi-ng/pyJoules): Python energy measurement extended to GPU and other sources.
 - [Wattch Core source](https://github.com/chakib-belgaid/wattch-core): Linux energy measurement tooling and source build documentation.
 - [Wattch VS Code setup](https://github.com/chakib-belgaid/wattch-core/tree/main/editors/vscode-energy-tests#development): Local extension development instructions.
+- [BP Log / bp-tracker source](https://github.com/chakib-belgaid/bp-tracker): Code and published evaluation.
 - [Portfolio source](https://github.com/chakib-belgaid/living-notebook-portfolio): Website implementation and content.
-
-## BP Log / bp-tracker
-
-A phone web app that reads a blood-pressure monitor’s display from a photo, then lets the user check and correct the values before saving. Image-processing rules handle the display layout; a 10,123-parameter CNN trained on synthetic digits runs in plain JavaScript with a 54 KB weights file. Published evaluation: 91% complete readings on 55 photos from one monitor; 99.5% digit accuracy on 187 held-out digits. The full reading set guided pipeline development, so it is not an independent holdout. Median phone latency: 268 ms across three runs on an Android 10 phone.
-
-Source: https://github.com/chakib-belgaid/bp-tracker
 
 ## MCQ Scan (professional work)
 
@@ -64,7 +57,13 @@ Professional work · structured-output evaluation. A clothing-shopping assistant
 
 Source: https://chakibbelgaid.com/work/mcq-scan/#store-chat
 
-## From the notebook
+## Compact AI & lab experiments
+
+### BP Log / bp-tracker
+
+A phone web app that reads a blood-pressure monitor's display from a photo, then lets the user check and correct the values before saving. Image-processing rules handle the display layout; a 10,123-parameter CNN trained on synthetic digits runs in plain JavaScript with a 54 KB weights file. Published evaluation: 91% complete readings on 55 photos from one monitor; 99.5% digit accuracy on 187 held-out digits. The full reading set guided pipeline development, so it is not an independent holdout. Median phone latency: 268 ms across three runs on an Android 10 phone.
+
+Source: https://github.com/chakib-belgaid/bp-tracker
 
 ### Whispbook · web studio
 
@@ -86,7 +85,7 @@ Source: https://github.com/chakib-belgaid/speculative-decoding-mlx
 
 ## Experience and skill scope
 
-At Inria (2022–2024), with Qarnot Computing as the industrial partner, I adapted the existing HWPC sensor to Qarnot’s infrastructure.
+At Inria (2022–2024), with Qarnot Computing as the industrial partner, I adapted the existing HWPC sensor to Qarnot's infrastructure.
 
 I co-founded a serious-games advertising startup, led six employees and two interns, and delivered two Unity games after winning Ooredoo T-Start in 2014. Our 2016 national campaign attracted more than 300,000 unique subscriber numbers.
 
@@ -96,4 +95,4 @@ Python is my strongest language. I build APIs and AI workflows with FastAPI, Dja
 
 My inference experience includes local vLLM, MLX on Apple Silicon, LoRA, quantization, and calibration. I distinguish that experimental work from specialist operation of GPU LLM servers in production.
 
-I use AI coding assistants regularly and review and validate their output. Wattch’s Rust implementation was developed with AI assistance; my Rust skill is reading and understanding code, not Python-level fluency.
+I use AI coding assistants regularly and review and validate their output. Wattch's Rust implementation was developed with AI assistance; my Rust skill is reading and understanding code, not Python-level fluency.

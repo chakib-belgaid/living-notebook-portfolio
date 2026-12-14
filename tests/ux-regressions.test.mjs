@@ -23,7 +23,7 @@ for (const locale of ['en', 'fr']) {
         await p.waitForTimeout(100);
         await assertHeader(p);
         await assertLanding(p, 'contact');
-        await assertLanding(p, 'work');
+        await assertLanding(p, 'mcq-scan');
       } finally { await p.context().close(); }
     });
   }

@@ -145,7 +145,6 @@ async function asleep(p, tries = 40) {
   return false;
 }
 async function enter(p) {
-  if (!await p.evaluate(() => document.querySelector('.garden').open)) await p.locator('.garden > summary').click();
   await p.locator('[data-explore]').click();
   await p.waitForFunction(() => document.documentElement.dataset.explore === 'true');
 }
@@ -341,7 +340,7 @@ async function fennecVisit() {
   try {
     await ready(p);
     await waitForSceneSettled(p);
-    await p.locator('.garden > summary').click();
+    await p.locator('[data-controls-trigger]').click();
     await p.locator('[data-hour]').evaluate(input => { input.value = '13'; input.dispatchEvent(new Event('input', { bubbles: true })); });
     await waitForSceneSettled(p);
     const t0 = await p.evaluate(() => { const P = window.__perf; P.visitMark = { t: performance.now(), frames: window.__notebookStats().garden.frames }; return P.visitMark.t; });
