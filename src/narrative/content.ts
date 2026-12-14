@@ -1,6 +1,5 @@
-/** The homepage's English source copy, grounded strictly in verified facts from
- * docs/handoff/sketchbook-to-house/CONTENT_AND_EVIDENCE.md, public/llms.txt,
- * and public/resume/. French translations live in src/translations.ts.
+/** English homepage copy. Project evidence is linked from the chapters and
+ * notebook. French translations live in src/translations.ts.
  * Build-time safe: no browser globals. */
 import type { Action, Chapter, ChapterId } from "./model.ts";
 
@@ -8,6 +7,10 @@ export const owner = "Chakib Belgaid";
 export const email = "chakib.belgaid@gmail.com";
 
 export const links = {
+  areobot: "https://github.com/chakib-belgaid/terraforming-mars/blob/d7e1460a46b541a63550b1b87781baff4560c672/ml/NOTEBOOK.md#L25-L53",
+  innovation: "https://github.com/chakib-belgaid/innovation",
+  mcpfs: "https://github.com/openai/mcpfs/pull/39",
+  wattch: "https://github.com/chakib-belgaid/wattch",
   bpLogSource: "https://github.com/chakib-belgaid/bp-tracker",
   whisperbookSource: "https://github.com/whisperbook-app/whisperbook-android",
   whisperbookModel: "https://huggingface.co/chakibmed/literary-speaker-attribution-ettin-150m",
@@ -40,14 +43,14 @@ const huggingFace: Action = { label: "Hugging Face", type: "contact", href: link
 export const identity = {
   name: owner,
   role: "Applied AI & Product Engineer, Ph.D. in Software Engineering",
-  promise: "From first sketch to living AI.",
-  statement: "I am Chakib Belgaid, an Applied AI and Product Engineer (Ph.D.). Scroll to watch this blueprint grow into a living island, or click any landmark to inspect a project.",
+  promise: "I build things because I get curious.",
+  statement: "A novel I wanted to hear on a walk became an Android app. A board game became a reinforcement learning experiment. A question about electricity became my PhD.",
 } as const;
 
 export const site = {
   title: "Chakib Belgaid, Ph.D. | Applied AI & Product Engineer",
   description: `${identity.role}. ${identity.promise}`,
-  ogDescription: `${identity.role}. Flagship work: MCQ Scan multi-agent platform, AgentDiet, Whisperbook, and pyRAPL, pyJoules & Wattch.`,
+  ogDescription: `${identity.role}. AI agents at MCQ Scan, on-device speech with Whisperbook, energy measurement with Wattch and reinforcement learning with Areobot.`,
 } as const;
 
 /** Verified product screenshots that open in the native <dialog> lightbox (src/evidence.ts). */
@@ -76,7 +79,7 @@ export const evidenceImages: Record<string, EvidenceImage> = {
     image: "/assets/projects/wattch/energy-tests.png",
     alt: "Wattch Core Energy Tests surface in VS Code displaying deterministic demo runs with energy domain and budget columns.",
     caption: "Energy Tests surface rendered from a deterministic demo run; synthetic values illustrate the workflow, not physical hardware energy.",
-    url: "https://github.com/chakib-belgaid/wattch-core",
+    url: links.wattch,
     width: 1440,
     height: 900,
   },
@@ -86,11 +89,12 @@ export const chapters: Chapter[] = [
   {
     id: "intro",
     short: "Overview",
-    meta: "Idea · Sketch",
+    meta: "AI systems engineer · PhD in software engineering",
     title: identity.promise,
     body: [identity.statement],
     actions: [
       { label: "See my work", type: "section", href: "#mcq-scan", primary: true },
+      { label: "My notebook", type: "section", href: "#workshop" },
     ],
     scene: { phase: "sketch", focus: null, progress: 0, framing: { desktop: "world", portrait: "world" }, poster: "sketch" },
   },
@@ -99,12 +103,12 @@ export const chapters: Chapter[] = [
     short: "MCQ Scan",
     meta: "Blueprint · Lead AI Engineer · 2024–present",
     title: "MCQ Scan",
-    summary: "Production multi-agent workflows and structured LLM outputs.",
+    summary: "AI agents for advertising and retail.",
     body: [
-      "I lead a production no-code multi-agent platform from API architecture and frontend integration to GCP serverless deployment. For Store Chat, I integrated LM Format Enforcer with vLLM and Pydantic validation to enforce business rules, and built compiled serverless packaging for client-cloud hosting without sharing source.",
+      "I built and deployed a suite of agents in a client’s Google Cloud environment. Their ad operations team adopted it. For Store Chat, a shopping assistant, I used constrained decoding to keep requests valid and added checks for impossible combinations of clothing attributes.",
     ],
     metrics: [
-      { value: "60%", label: "faster end-to-end workflows (internal)" },
+      { value: "60%", label: "less processing time per workflow (internal)" },
       { value: "97%", label: "structurally valid requests (internal)" },
       { value: "95%", label: "semantic accuracy per attribute (internal)" },
     ],
@@ -127,9 +131,9 @@ export const chapters: Chapter[] = [
     short: "AgentDiet",
     meta: "Build · MCQ Scan · France 2030 / Hyper Open X grant (2026)",
     title: "AgentDiet",
-    summary: "Checking what an AI agent may do right where the tool runs.",
+    summary: "Should an agent be able to use every tool it can see?",
     body: [
-      "AI agents often receive broader access than a task requires. I conceived AgentDiet around signed Biscuit tokens, delegations that can only narrow, and local Datalog checks before tool execution. I built the Python and FastAPI demonstrator and prepared the technical proposal, market analysis, and budget.",
+      "I designed AgentDiet so each delegation can only narrow an agent’s permissions. The tool checks a signed Biscuit token locally before it runs. I built the Python and FastAPI demo and wrote the proposal that secured funding.",
     ],
     metrics: [
       { value: "2026", label: "Hyper Open X grant (France 2030)" },
@@ -183,9 +187,9 @@ export const chapters: Chapter[] = [
     short: "Energy tools",
     meta: "Measured · Ph.D. research & open-source tools",
     title: "pyRAPL, pyJoules & Wattch",
-    summary: "Inspectable software energy traces for everyday engineering.",
+    summary: "How much energy did that line of code use?",
     body: [
-      "Know what you measured before optimizing it. With my Inria research team, I designed pyRAPL and pyJoules to measure CPU and GPU energy in Python experiments. Permission limits and macOS work later led to Wattch, separating privileged acquisition from replayable developer traces.",
+      "During my PhD, I designed pyRAPL and pyJoules and built them with my team at Inria. The hard part is figuring out how much of a machine’s energy use belongs to your code. I built Wattch so you can go back to the raw readings and check.",
     ],
     metrics: [
       { value: "3 tools", label: "pyRAPL, pyJoules, and Wattch Core" },
@@ -197,7 +201,7 @@ export const chapters: Chapter[] = [
       caption: "Deterministic demo output in VS Code Energy Tests (synthetic workflow values).",
     },
     evidence: {
-      text: "I designed pyRAPL and pyJoules and built them with the research team. Wattch Core's Rust implementation is AI-assisted (Python is my strongest language). Hardware interval readings cover device activity and do not automatically isolate one function; no native RAPL overhead comparison is linked yet.",
+      text: "Hardware counters include other work running at the same time. Wattch separates data collection from analysis so I can test different estimates against the same trace. I used AI coding assistants for the Rust implementation.",
       kinds: ["public-code", "synthetic-illustration"],
     },
     actions: [
@@ -210,10 +214,10 @@ export const chapters: Chapter[] = [
   {
     id: "about",
     short: "Journey",
-    meta: "Craft · 2014–present",
-    title: "From startup code to measured AI",
+    meta: "My path since 2014",
+    title: "I keep coming back to games.",
     body: [
-      "Across a serious-games startup, a Ph.D. in software energy, industrial research, and applied AI leadership, the habit stayed the same: build software people rely on, understand the system underneath, and verify the claim.",
+      "I started out making games for a living. Today I build AI systems, and I still make time for games. One of my favourite ways to learn a new technique is to give it a seat at the table.",
     ],
     actions: [
       { ...cvAction("Download CV"), primary: true },
@@ -226,9 +230,9 @@ export const chapters: Chapter[] = [
     id: "contact",
     short: "Contact",
     meta: "Bloom · Living garden",
-    title: "Let’s talk about what you’re building.",
+    title: "What are you trying to figure out?",
     body: [
-      "Hiring an Applied AI or Product Engineer? Tell me about the problem, the people it serves, and the constraints you are working with.",
+      "I’m interested in research engineering roles in on-device AI, model evaluation and software energy measurement. If you’re working on one of those problems, I’d like to hear about it.",
     ],
     actions: [
       { label: "Email me", type: "contact", href: links.email, primary: true },
@@ -270,10 +274,51 @@ export const timeline = [
   },
 ] as const;
 
-/** Compact AI and lab experiments (collapsed in native <details> inside Journey, keeping #bplog and #workshop reachable). */
+/** Observed v4 win rates against v3. Each row covers games with and without
+ * card drafting, from the held-out evaluation in links.areobot. */
+export const areobotResults = [
+  { players: 2, draft: 57.3, noDraft: 56.2 },
+  { players: 3, draft: 38.2, noDraft: 38.9 },
+  { players: 4, draft: 34.4, noDraft: 31.8 },
+  { players: 5, draft: 24.0, noDraft: 27.9 },
+] as const;
+
 export const notebook = {
-  heading: "Compact AI & lab experiments",
+  heading: "From my notebook",
+  featured: {
+    title: "Is winning one game in three any good?",
+    text: "At a table of four, I’ll take it. I trained Areobot, my Terraforming Mars opponent, over 11,200 games. Then I gave v4 one seat and v3 all the others for 1,536 new games.",
+    caption: "Areobot v4 win rate against v3. In a draft, players pick a card and pass the rest around the table.",
+    detail: "The model runs inside the game server. On my M5, a decision took 3.38 ms on average after warm-up using ONNX and WebAssembly.",
+    label: "Training notes and results",
+  },
   entries: [
+    {
+      title: "What did the other player know?",
+      text: "I built Innovation Engine so I could replay a card game move by move. The tricky part was making the same turn look different from each seat. You can see the card you drew. I only get to see that you drew one.",
+      href: links.innovation,
+      label: "Innovation Engine",
+    },
+    {
+      title: "What if the book never says who spoke?",
+      text: "Hearing the wrong character deliver a line breaks the spell. I gave Whisperbook the option to say “I don’t know.” In one test on 97 passages, it got 50 attributions right and left 47 undecided.",
+      href: "https://github.com/whisperbook-app/whisperbook-speaker-model/blob/main/docs/phase-1.md#L103-L116",
+      label: "Whisperbook evaluation",
+    },
+    {
+      title: "Could I beat a simple baseline?",
+      text: "I tried to isolate the extra power a program draws on a busy machine. Across 15 steady-state measurements in one Wattch experiment, my estimator had a mean absolute error of 0.715 W. The simpler baseline did better at 0.621 W.",
+      href: links.wattch,
+      label: "Wattch source",
+    },
+    {
+      title: "Which tools should an agent see?",
+      text: "I proposed per-server filters for OpenAI’s mcpfs. An agent can search the tools it needs while the rest stay out of its directory and search results.",
+      href: links.mcpfs,
+      label: "My mcpfs pull request",
+    },
+  ],
+  archive: [
     {
       id: "bplog",
       title: "BP Log",

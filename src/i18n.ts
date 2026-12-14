@@ -44,6 +44,7 @@ const templates = Object.entries(translations).filter(([key]) => key.includes("{
 export function translate(source: string, target: Locale = locale): string {
   if (target === "en" || !source.trim()) return source;
   const text = source.trim();
+  if (/^\d+\.\d%$/.test(text)) return source.replace(".", ",").replace("%", " %");
   const key = translations[text] ? text : normalized.get(text.toLowerCase());
   let result = key ? translations[key] : undefined;
   if (!result) {

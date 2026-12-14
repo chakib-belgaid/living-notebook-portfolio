@@ -26,7 +26,7 @@ test('resolveFragment: legacy aliases land on their chapters and their own ancho
   assert.deepEqual(resolveFragment('#work'), { chapter: 'mcq-scan', target: 'mcq-scan' });
   assert.deepEqual(resolveFragment('#wattch'), { chapter: 'energy-tools', target: 'wattch' });
   assert.deepEqual(resolveFragment('#bplog'), { chapter: 'about', target: 'bplog' });
-  // #workshop is the collapsed lab notebook inside About, never MCQ Scan.
+  // #workshop lands on the notebook within About.
   assert.deepEqual(resolveFragment('#workshop'), { chapter: 'about', target: 'workshop' });
   assert.deepEqual(Object.keys(fragmentAliases).sort(), ['bplog', 'wattch', 'work', 'workshop']);
 });

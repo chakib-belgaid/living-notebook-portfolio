@@ -84,6 +84,23 @@ for (const [label, viewport] of [['desktop', desktop], ['phone', phone]]) {
   });
 }
 
+test('the notebook compares the selected table size and keeps it when switching languages', async () => {
+  const p = await open('/?view=read&lang=en', { viewport: phone });
+  try {
+    await p.locator('#intro a[href="#workshop"]').click();
+    assert.equal(await focusedId(p), 'workshop-title');
+    const rates = p.locator('.win-rates dl:visible dd');
+    assert.deepEqual(await rates.allTextContents(), ['34.4%', '31.8%', '25.0%']);
+    await p.locator('label[for="players-2"]').click();
+    assert.deepEqual(await rates.allTextContents(), ['57.3%', '56.2%', '50.0%']);
+    await p.locator('[data-language]').selectOption('fr');
+    assert.deepEqual(await rates.allTextContents(), ['57,3 %', '56,2 %', '50,0 %']);
+    await p.locator('#players-2').press('ArrowRight');
+    assert.deepEqual(await rates.allTextContents(), ['38,2 %', '38,9 %', '33,3 %']);
+    assert.deepEqual(p.errors, []);
+  } finally { await close(p); }
+});
+
 test('modifier and new-tab activations are left to the browser', async () => {
   const p = await open('/');
   try {

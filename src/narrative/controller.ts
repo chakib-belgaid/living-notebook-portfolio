@@ -239,7 +239,7 @@ export function createController(root: Document = document): NarrativeController
       if (url.href !== location.href) history.pushState(null, "", url);
     }
 
-    // Open any collapsed <details> containing (or equal to) the target (e.g. #workshop or #bplog).
+    // Open any collapsed <details> containing (or equal to) the target, such as #bplog.
     let ancestor: HTMLElement | null = target;
     while (ancestor) {
       if (ancestor.tagName === "DETAILS" && !(ancestor as HTMLDetailsElement).open) {

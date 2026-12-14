@@ -1,4 +1,4 @@
-import { chapters, chapter, cv, email, evidenceImages, identity, notebook, posterAlt, timeline } from "./narrative/content.ts";
+import { areobotResults, chapters, chapter, cv, email, evidenceImages, identity, links, notebook, posterAlt, timeline } from "./narrative/content.ts";
 import { fragmentAliases, nextChapterId, posterSrc, POSTER_SIZES, primaryNav, WIDE_LAYOUT_QUERY, type Action, type Chapter, type ChapterPreview } from "./narrative/model.ts";
 import { CPU_WATTS, GPU_WATTS, GRID_INTENSITY } from "./compute.ts";
 
@@ -185,11 +185,57 @@ function gardenInvite() {
 }
 
 function chapterFoot(c: Chapter) {
+  if (c.id === "intro") return "";
   const next = nextChapterId(c.id);
   const link = next
     ? `<a class="next-link" href="#${next}"><span class="next-label">Next</span> ${e(chapter(next).short)}${icon("↓")}</a>`
     : `<a class="next-link" href="#intro">Back to top${icon("↑")}</a>`;
   return `<footer class="chapter-foot">${link}</footer>`;
+}
+
+function areobotChart() {
+  const bar = (label: string, rate: number) =>
+    `<div style="--rate:${rate}%"><dt>${label}</dt><dd>${rate.toFixed(1)}%</dd></div>`;
+  const choices = areobotResults.map(({ players, draft, noDraft }) => `
+    <input class="sr-only" type="radio" name="players" value="${players}" id="players-${players}"
+      aria-describedby="rates-${players}"${players === 4 ? " checked" : ""} />
+    <label for="players-${players}" data-no-translate>${players}</label>
+    <dl id="rates-${players}">
+      ${bar("With draft", draft)}
+      ${bar("Without draft", noDraft)}
+      ${bar("Equal odds", 100 / players)}
+    </dl>`).join("");
+  return `<fieldset class="win-rates">
+    <legend>Players at the table</legend>
+    <div class="table-sizes">${choices}</div>
+  </fieldset>`;
+}
+
+function renderNotebook() {
+  const note = notebook.featured;
+  const source = (label: string, href: string) => renderAction({ label, type: "source", href });
+  const entries = notebook.entries.map(n => `
+    <article class="lab-note">
+      <h4>${e(n.title)}</h4><p>${e(n.text)}</p>
+      ${source(n.label, n.href)}
+    </article>`).join("");
+  const archive = notebook.archive.map(n => `
+    <li${"id" in n ? ` id="${n.id}"` : ""}>
+      <div class="lab-entry-head"><h4>${e(n.title)}</h4>${source(n.label, n.href)}</div>
+      <p>${e(n.text)}</p>
+    </li>`).join("");
+  return `<section class="lab-notebook" id="workshop" aria-labelledby="workshop-title">
+    <h3 id="workshop-title" tabindex="-1">${e(notebook.heading)}</h3>
+    <article class="lab-note">
+      <h4>${e(note.title)}</h4><p>${e(note.text)}</p>
+      ${areobotChart()}
+      <p class="lab-caption">${e(note.caption)}</p>
+      <p>${e(note.detail)}</p>
+      ${source(note.label, links.areobot)}
+    </article>
+    ${entries}
+    <details class="chapter-scope"><summary>Earlier experiments</summary><ul class="lab-list">${archive}</ul></details>
+  </section>`;
 }
 
 function aboutExtras() {
@@ -199,16 +245,7 @@ function aboutExtras() {
       <p>${e(t.text)}</p>
     </li>`
   ).join("");
-  const notes = notebook.entries.map(n =>
-    `<li${"id" in n && n.id ? ` id="${n.id}"` : ""}>
-      <div class="lab-entry-head"><h4>${e(n.title)}</h4><a href="${e(n.href)}" target="_blank" rel="noopener">${e(n.label)}${icon("↗")}<span class="sr-only"> (opens in a new tab)</span></a></div>
-      <p>${e(n.text)}</p>
-    </li>`
-  ).join("");
-  return {
-    timeline: `<ol class="timeline" aria-label="Career">${years}</ol>`,
-    notebook: `<details class="chapter-scope lab-notebook" id="workshop"><summary id="workshop-title" tabindex="-1">${e(notebook.heading)}</summary><ul class="lab-list">${notes}</ul></details>`,
-  };
+  return `<ol class="timeline" aria-label="Career">${years}</ol>`;
 }
 
 function renderChapter(c: Chapter) {
@@ -237,8 +274,7 @@ function renderChapter(c: Chapter) {
 
   let body = "";
   if (c.id === "about") {
-    const extras = aboutExtras();
-    body += extras.timeline + actions(c.actions) + extras.notebook;
+    body += aboutExtras() + actions(c.actions) + renderNotebook();
   } else {
     body += metrics + preview;
     if (c.id !== "intro" && c.id !== "contact") body += actions(c.actions);

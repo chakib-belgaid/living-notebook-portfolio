@@ -1,6 +1,6 @@
 # Chakib Belgaid — Applied AI & Product Engineer
 
-> Portfolio of Chakib Belgaid, an Applied AI and Product Engineer with a Ph.D. in software engineering. Flagship work covers production multi-agent AI systems, cryptographic agent governance, offline on-device Android speech apps, and software energy measurement.
+> Chakib Belgaid is an AI systems engineer with a Ph.D. in software engineering. His work includes deployed AI agents, speech on Android, reinforcement learning for board games and software energy measurement.
 
 The homepage is one guided story in seven chapters from ideas to realisation: concise reading cards beside a live low-poly procedural 3D floating island that transforms from a pencil Sketch (Overview) through a cyan Blueprint (MCQ Scan) and solid Build (AgentDiet, Whisperbook, Energy tools, Journey) into a serene living garden in Bloom (Contact), adapting to the visitor's real local weather and time of day. Always-visible clickable building pins link each structure directly to its project: the AI Operations Hub (MCQ Scan), Vault Permission Gate (AgentDiet), Reading Pavilion (Whisperbook), Energy Observatory (pyRAPL, pyJoules & Wattch), Central 4-level Career Tower (Journey), and Postbox Terrace (Contact). The text is the content. Static HTML is complete semantic content without JavaScript, WebGL, or audio; `?view=read` (or `?view=stills`) serves the same page with still images and loads no renderer. English and French are supported (`?lang=en`, `?lang=fr`), and retained case pages have French copies under `/fr/work/<slug>/`.
 
@@ -21,7 +21,7 @@ The portfolio does not make general cross-device battery, thermal, or TTS voice-
 - [Whisperbook](https://chakibbelgaid.com/?view=read#whisperbook): Offline multi-voice Android audiobook app; shown as the Reading Pavilion.
 - [pyRAPL, pyJoules & Wattch](https://chakibbelgaid.com/?view=read#energy-tools): Inspectable software energy measurement tools; shown as the Energy Observatory. Legacy `#wattch` lands here.
 - [Journey](https://chakibbelgaid.com/?view=read#about): Career path from serious-games startup through Ph.D. and Inria/Qarnot research to applied AI leadership, with interactive 4-level tower highlights and CV.
-- [Compact AI & lab experiments](https://chakibbelgaid.com/?view=read#workshop): Collapsed inside Journey, covering BP Log (`#bplog`), Whispbook web studio, Pocket TTS Android benchmark, and Speculative decoding on Apple Silicon.
+- [From my notebook](https://chakibbelgaid.com/?view=read#workshop) includes an interactive comparison of Areobot win rates, Innovation Engine, Whisperbook, Wattch and mcpfs. Earlier experiments include BP Log (`#bplog`), Whispbook web studio, Pocket TTS and speculative decoding on Apple Silicon.
 - [Contact](https://chakibbelgaid.com/?view=read#contact): Public email and social links; shown as the front Postbox Terrace.
 
 ## Case studies
@@ -39,7 +39,7 @@ The portfolio does not make general cross-device battery, thermal, or TTS voice-
 - [Earlier Whisperbook prototype](https://github.com/whisperbook-app/whisper-book): Original single-module Android prototype with zero runtime network permissions and v0.1 debug-signed test APK.
 - [pyRAPL](https://github.com/powerapi-ng/pyRAPL): Python energy measurement; the first of the two libraries Chakib designed.
 - [pyJoules](https://github.com/powerapi-ng/pyJoules): Python energy measurement extended to GPU and other sources.
-- [Wattch Core source](https://github.com/chakib-belgaid/wattch-core): Linux energy measurement tooling and source build documentation.
+- [Wattch source](https://github.com/chakib-belgaid/wattch) covers hardware energy measurement, raw traces, the CLI and client libraries.
 - [Wattch VS Code setup](https://github.com/chakib-belgaid/wattch-core/tree/main/editors/vscode-energy-tests#development): Local extension development instructions.
 - [Portfolio source](https://github.com/chakib-belgaid/living-notebook-portfolio): Website implementation and content.
 - [Hugging Face profile](https://huggingface.co/chakibmed): Published fine-tuned models and datasets (Whisperbook Ettin 150M speaker ranker and PDNC scenes dataset, Whispbook Qwen3-4B LoRA, BP Log 7-segment OCR dataset).
@@ -60,7 +60,31 @@ Professional work · structured-output evaluation. A clothing-shopping assistant
 
 Source: https://chakibbelgaid.com/work/mcq-scan/#store-chat
 
-## Compact AI & lab experiments
+## From my notebook
+
+### Areobot
+
+I trained a reinforcement learning opponent for Terraforming Mars over 11,200 games. In 1,536 held-out games across 12 boards, one v4 seat played v3 opponents. With four players and drafting, v4 won 34.4% of games against a 25% equal-share baseline. These games measure play against other bots. Separately, the model averaged 3.38 ms per warm decision with ONNX Runtime Web and WebAssembly in Node.js on an Apple M5.
+
+[Evaluation and timings](https://github.com/chakib-belgaid/terraforming-mars/blob/d7e1460a46b541a63550b1b87781baff4560c672/ml/NOTEBOOK.md#L25-L53)
+
+### Innovation Engine
+
+I built a deterministic card-game engine with rule plugins, per-player views and replay. The server persists matches in SQLite and streams updates to each seat.
+
+[Engine, SDK and server](https://github.com/chakib-belgaid/innovation)
+
+### Wattch experiment
+
+In one local experiment estimating extra power on a busy machine, the mean absolute error across 15 steady-state measurements was 0.715 W for my estimator and 0.621 W for the simpler baseline.
+
+### mcpfs
+
+I proposed per-server tool filters for mounted directories and search results in OpenAI’s mcpfs.
+
+[Pull request 39](https://github.com/openai/mcpfs/pull/39)
+
+## Earlier experiments
 
 ### BP Log / bp-tracker
 
