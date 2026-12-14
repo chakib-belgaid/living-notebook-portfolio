@@ -3117,7 +3117,7 @@ async function buildGarden(
   fennecFur.emissive.setHex(0x8a6c48);
   fennecPale.emissive.setHex(0x8a6c48);
   const groundSpots = await surfaceSpots(lite ? 40 : 70, onGround);
-  const fennecs = Array.from({ length: 3 }, () => {
+  const fennecs = Array.from({ length: 3 }, (_, index) => {
     const fennec = new T.Group();
     const body = new T.Mesh(
       new T.SphereGeometry(0.09, 10, 8).scale(0.7, 0.7, 1.3),
@@ -3169,7 +3169,11 @@ async function buildGarden(
     fennec.add(body, head, snout, nose, ...ears, tail, ...legs);
     fennec.scale.setScalar(1.35);
     body.castShadow = true;
-    const start = groundSpots[Math.floor(random() * groundSpots.length)];
+    // Keep one animal on the open strip beside the keyboard planting row.
+    // Random terrace samples can leave this level entirely out of reach.
+    const start = index === 0
+      ? new T.Vector3(-3.6, groundAt(-3.6, 3.8), 3.8)
+      : groundSpots[Math.floor(random() * groundSpots.length)];
     fennec.position.copy(start);
     fennec.userData = {
       from: start.clone(),
@@ -3187,6 +3191,7 @@ async function buildGarden(
     const here = r.userData.to as T.Vector3;
     const options = groundSpots.filter(
       (p) =>
+        (r !== fennecs[0] || (p.x < -2.9 && p.z > 3.65)) &&
         Math.abs(p.y - here.y) < 0.03 &&
         p.distanceTo(here) > 0.4 &&
         p.distanceTo(here) < 1.8,
