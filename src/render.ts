@@ -59,7 +59,7 @@ function railPosterScript() {
 }
 
 /** Minimal architectural schematics for private client AI systems (zero client visuals/secrets). */
-function architectureDiagram(id: "mcq-scan" | "agentdiet") {
+function architectureDiagram(id: "mcq-scan" | "leastward") {
   const nodes = id === "mcq-scan"
     ? ["Workflow DAG", "Model router", "Constrained LLM", "Serverless GCP"]
     : ["Signed Biscuit", "Narrowed scope", "Local Datalog", "Tool allowed"];
@@ -282,11 +282,11 @@ function renderChapter(c: Chapter) {
   }
   if (c.id === "contact") body += `<p class="contact-email" data-no-translate>${e(email)}</p>`;
 
-  const alias = c.id === "energy-tools"
-    ? `<span class="fragment-alias" id="wattch"></span>`
-    : c.id === "mcq-scan"
-      ? `<span class="fragment-alias" id="work"></span>`
-      : "";
+  // Notebook anchors belong to their own content. Legacy project names
+  // also need a native fragment target at the chapter start without JS.
+  const alias = Object.entries(fragmentAliases)
+    .filter(([id, entry]) => entry.chapter === c.id && id !== "workshop" && id !== "bplog")
+    .map(([id]) => `<span class="fragment-alias" id="${id}"></span>`).join("");
   const spotAttr = c.scene.focus ? ` data-spot="${c.scene.focus}"` : "";
 
   return `

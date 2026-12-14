@@ -28,7 +28,7 @@ test('resolveFragment: legacy aliases land on their chapters and their own ancho
   assert.deepEqual(resolveFragment('#bplog'), { chapter: 'about', target: 'bplog' });
   // #workshop lands on the notebook within About.
   assert.deepEqual(resolveFragment('#workshop'), { chapter: 'about', target: 'workshop' });
-  assert.deepEqual(Object.keys(fragmentAliases).sort(), ['bplog', 'wattch', 'work', 'workshop']);
+  assert.deepEqual(Object.keys(fragmentAliases).sort(), ['agentdiet', 'bplog', 'wattch', 'work', 'workshop']);
 });
 
 test('resolveFragment: unknown, case-only and prototype names resolve to nothing', () => {
@@ -42,10 +42,10 @@ test('resolveFragment: unknown, case-only and prototype names resolve to nothing
 });
 
 test('chapter order and nextChapterId', () => {
-  assert.deepEqual([...chapterIds], ['intro', 'mcq-scan', 'agentdiet', 'whisperbook', 'energy-tools', 'about', 'contact']);
+  assert.deepEqual([...chapterIds], ['intro', 'mcq-scan', 'leastward', 'whisperbook', 'energy-tools', 'about', 'contact']);
   assert.deepEqual(chapters.map(c => c.id), [...chapterIds]);
   assert.equal(nextChapterId('intro'), 'mcq-scan');
-  assert.equal(nextChapterId('mcq-scan'), 'agentdiet');
+  assert.equal(nextChapterId('mcq-scan'), 'leastward');
   assert.equal(nextChapterId('whisperbook'), 'energy-tools');
   assert.equal(nextChapterId('about'), 'contact');
   assert.equal(nextChapterId('contact'), null);
@@ -54,14 +54,14 @@ test('chapter order and nextChapterId', () => {
 
 test('activeNavHref: Work covers all four flagship project chapters', () => {
   assert.equal(activeNavHref('intro'), null);
-  for (const id of ['mcq-scan', 'agentdiet', 'whisperbook', 'energy-tools']) assert.equal(activeNavHref(id), '#mcq-scan', id);
+  for (const id of ['mcq-scan', 'leastward', 'whisperbook', 'energy-tools']) assert.equal(activeNavHref(id), '#mcq-scan', id);
   assert.equal(activeNavHref('about'), '#about');
   assert.equal(activeNavHref('contact'), '#contact');
 });
 
 test('scene progress advances monotonically from Sketch through Blueprint and Build to Bloom', () => {
   const progress = Object.fromEntries(chapters.map(c => [c.id, c.scene.progress]));
-  assert.deepEqual(progress, { intro: 0, 'mcq-scan': 0.3, agentdiet: 0.6, whisperbook: 0.78, 'energy-tools': 0.87, about: 0.94, contact: 1 });
+  assert.deepEqual(progress, { intro: 0, 'mcq-scan': 0.3, leastward: 0.6, whisperbook: 0.78, 'energy-tools': 0.87, about: 0.94, contact: 1 });
 });
 
 test('hrefForTarget keeps every query parameter and drops the hash for the opening', () => {

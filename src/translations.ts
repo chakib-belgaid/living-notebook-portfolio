@@ -40,17 +40,18 @@ export const translations: Record<string, string> = {
   "I coordinate a two-person technical team under the CTO. The 60% processing-time reduction, 97% per-request structural validity, and 95% per-attribute semantic accuracy are internal evaluations rather than public benchmarks. Client source and visuals remain private.": "Je coordonne une équipe technique de deux personnes sous la direction du CTO. La réduction de 60 %, les 97 % de validité structurelle par requête et les 95 % d’exactitude sémantique par attribut sont des évaluations internes, non des benchmarks publics. Le code et les visuels clients restent privés.",
   "Read MCQ Scan case study": "Lire l’étude de cas MCQ Scan",
 
-  // AgentDiet
+  // Leastward
   "Build · MCQ Scan · France 2030 / Hyper Open X grant (2026)": "Construction · MCQ Scan · Subvention France 2030 / Hyper Open X (2026)",
   "Should an agent be able to use every tool it can see?": "Un agent doit-il pouvoir utiliser tous les outils qu’il voit ?",
-  "I designed AgentDiet so each delegation can only narrow an agent’s permissions. The tool checks a signed Biscuit token locally before it runs. I built the Python and FastAPI demo and wrote the proposal that secured funding.": "Avec AgentDiet, chaque délégation peut uniquement réduire les droits de l’agent. L’outil vérifie localement un jeton Biscuit signé avant de s’exécuter. J’ai conçu le système, développé la démo en Python avec FastAPI et rédigé le dossier qui a obtenu le financement.",
+  "I started this project at MCQ Scan as AgentDiet. I designed the authorization model, built the Python and FastAPI demo and wrote the proposal that secured funding. Today, Leastward lets an MCP server check which tools an agent may call and with which arguments.": "J’ai lancé ce projet chez MCQ Scan sous le nom d’AgentDiet. J’ai conçu le modèle d’autorisation, développé la démo en Python avec FastAPI et rédigé le dossier qui a obtenu le financement. Aujourd’hui, Leastward permet au serveur MCP de vérifier quels outils un agent peut appeler et avec quels paramètres.",
   "2026": "2026",
   "Hyper Open X grant (France 2030)": "subvention Hyper Open X (France 2030)",
   "Local": "Local",
   "Biscuit & Datalog tool checks": "vérifications Biscuit et Datalog",
-  "Signed Biscuit token narrowing through attenuated delegation before local tool verification.": "Jeton Biscuit signé restreint par délégation atténuée avant vérification locale de l’outil.",
-  "The Python and FastAPI demonstrator validates simulated authorizations; MCP and A2A protocol integration is the project target. Company code is not public.": "Le démonstrateur Python et FastAPI valide des autorisations simulées ; l’intégration MCP et A2A est la cible du projet. Le code de l’entreprise n’est pas public.",
-  "Read AgentDiet notes": "Lire les notes sur AgentDiet",
+  "Each delegation can narrow the permissions in the signed token. The server checks them before running the tool.": "Chaque délégation peut restreindre les droits inscrits dans le jeton signé. Le serveur les vérifie avant d’exécuter l’outil.",
+  "The original demo simulated authorization decisions. The public project now includes a Rust core and a Python package. An agent can narrow the permissions in a signed Biscuit token before passing it on.": "La démo initiale simulait des décisions d’autorisation. Le projet public comprend désormais un cœur en Rust et un paquet Python. Un agent peut restreindre les droits inscrits dans un jeton Biscuit signé avant de le transmettre.",
+  "Visit Leastward": "Découvrir Leastward",
+  "Project history": "Historique du projet",
 
   // Whisperbook
   "Android · Personal project": "Android · Projet personnel",
@@ -155,7 +156,7 @@ export const translations: Record<string, string> = {
   // Posters alt text
   "Pencil-sketched floating island in a quiet twilight sky, ready to grow from blueprint to living garden.": "Île flottante esquissée au crayon sous un ciel crépusculaire calme, prête à devenir un jardin vivant.",
   "Luminous cyan architectural blueprint of the AI Operations Hub on the floating island.": "Plan architectural cyan lumineux du Hub IA sur l’île flottante.",
-  "Solidified AgentDiet Permission Gate on the floating island, a security archway with three descending golden token seals.": "Porte de permission AgentDiet matérialisée sur l’île flottante, arche de contrôle avec trois sceaux dorés décroissants.",
+  "Leastward’s stone arch with three gold seals, each smaller than the last.": "L’arche en pierre de Leastward porte trois sceaux dorés de taille décroissante.",
   "Reading Pavilion on the floating island with warm lamplight, open book roof, and emerging green foliage.": "Pavillon de lecture sur l’île flottante avec lumière chaude, toit en livre ouvert et feuillage naissant.",
   "Energy Observatory on the floating island beside the cascading waterfall, live energy recorder, and lush trees.": "Observatoire énergétique sur l’île flottante au bord de la cascade, enregistreur en direct et arbres verdoyants.",
   "Central terraced tower on the floating island rising through four levels from ground arch to vine-covered rooftop.": "Tour centrale à terrasses sur l’île flottante s’élevant sur quatre niveaux jusqu’à la pergola végétalisée.",

@@ -7,6 +7,8 @@ export const owner = "Chakib Belgaid";
 export const email = "chakib.belgaid@gmail.com";
 
 export const links = {
+  leastward: "https://leastward.dev/",
+  leastwardSource: "https://github.com/Mcqscan/leastward",
   areobot: "https://github.com/chakib-belgaid/terraforming-mars/blob/d7e1460a46b541a63550b1b87781baff4560c672/ml/NOTEBOOK.md#L25-L53",
   innovation: "https://github.com/chakib-belgaid/innovation",
   mcpfs: "https://github.com/openai/mcpfs/pull/39",
@@ -33,7 +35,7 @@ export const cases = {
   whispbook: { href: "/work/whispbook/", hrefFr: "/fr/work/whispbook/" },
   wattch: { href: "/work/wattch/", hrefFr: "/fr/work/wattch/" },
   mcqScan: { href: "/work/mcq-scan/", hrefFr: "/fr/work/mcq-scan/" },
-  agentDiet: { href: "/work/mcq-scan/#agentdiet", hrefFr: "/fr/work/mcq-scan/#agentdiet" },
+  leastward: { href: "/work/mcq-scan/#leastward", hrefFr: "/fr/work/mcq-scan/#leastward" },
 } as const;
 
 const cvAction = (label: string): Action => ({ label, type: "download", href: cv.en, hrefFr: cv.fr });
@@ -127,13 +129,13 @@ export const chapters: Chapter[] = [
     scene: { phase: "blueprint", focus: "mcq-scan", progress: 0.3, framing: { desktop: "focus", portrait: "focus" }, poster: "mcq-scan" },
   },
   {
-    id: "agentdiet",
-    short: "AgentDiet",
+    id: "leastward",
+    short: "Leastward",
     meta: "Build · MCQ Scan · France 2030 / Hyper Open X grant (2026)",
-    title: "AgentDiet",
+    title: "Leastward",
     summary: "Should an agent be able to use every tool it can see?",
     body: [
-      "I designed AgentDiet so each delegation can only narrow an agent’s permissions. The tool checks a signed Biscuit token locally before it runs. I built the Python and FastAPI demo and wrote the proposal that secured funding.",
+      "I started this project at MCQ Scan as AgentDiet. I designed the authorization model, built the Python and FastAPI demo and wrote the proposal that secured funding. Today, Leastward lets an MCP server check which tools an agent may call and with which arguments.",
     ],
     metrics: [
       { value: "2026", label: "Hyper Open X grant (France 2030)" },
@@ -141,17 +143,19 @@ export const chapters: Chapter[] = [
     ],
     preview: {
       kind: "diagram",
-      diagramId: "agentdiet",
-      caption: "Signed Biscuit token narrowing through attenuated delegation before local tool verification.",
+      diagramId: "leastward",
+      caption: "Each delegation can narrow the permissions in the signed token. The server checks them before running the tool.",
     },
     evidence: {
-      text: "The Python and FastAPI demonstrator validates simulated authorizations; MCP and A2A protocol integration is the project target. Company code is not public.",
-      kinds: ["internal-account"],
+      text: "The original demo simulated authorization decisions. The public project now includes a Rust core and a Python package. An agent can narrow the permissions in a signed Biscuit token before passing it on.",
+      kinds: ["internal-account", "public-code"],
     },
     actions: [
-      { label: "Read AgentDiet notes", type: "case", ...cases.agentDiet, primary: true },
+      { label: "Visit Leastward", type: "source", href: links.leastward, primary: true },
+      { label: "Source", type: "source", href: links.leastwardSource },
+      { label: "Project history", type: "case", ...cases.leastward },
     ],
-    scene: { phase: "build", focus: "agentdiet", progress: 0.6, framing: { desktop: "focus", portrait: "focus" }, poster: "agentdiet" },
+    scene: { phase: "build", focus: "leastward", progress: 0.6, framing: { desktop: "focus", portrait: "focus" }, poster: "leastward" },
   },
   {
     id: "whisperbook",
@@ -351,7 +355,7 @@ export const notebook = {
 export const posterAlt = {
   sketch: "Pencil-sketched floating island in a quiet twilight sky, ready to grow from blueprint to living garden.",
   "mcq-scan": "Luminous cyan architectural blueprint of the AI Operations Hub on the floating island.",
-  agentdiet: "Solidified AgentDiet Permission Gate on the floating island, a security archway with three descending golden token seals.",
+  leastward: "Leastward’s stone arch with three gold seals, each smaller than the last.",
   whisperbook: "Reading Pavilion on the floating island with warm lamplight, open book roof, and emerging green foliage.",
   wattch: "Energy Observatory on the floating island beside the cascading waterfall, live energy recorder, and lush trees.",
   about: "Central terraced tower on the floating island rising through four levels from ground arch to vine-covered rooftop.",

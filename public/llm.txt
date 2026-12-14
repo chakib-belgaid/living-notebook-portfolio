@@ -2,7 +2,7 @@
 
 > Chakib Belgaid is an AI systems engineer with a Ph.D. in software engineering. His work includes deployed AI agents, speech on Android, reinforcement learning for board games and software energy measurement.
 
-The homepage is one guided story in seven chapters from ideas to realisation: concise reading cards beside a live low-poly procedural 3D floating island that transforms from a pencil Sketch (Overview) through a cyan Blueprint (MCQ Scan) and solid Build (AgentDiet, Whisperbook, Energy tools, Journey) into a serene living garden in Bloom (Contact), adapting to the visitor's real local weather and time of day. Always-visible clickable building pins link each structure directly to its project: the AI Operations Hub (MCQ Scan), Vault Permission Gate (AgentDiet), Reading Pavilion (Whisperbook), Energy Observatory (pyRAPL, pyJoules & Wattch), Central 4-level Career Tower (Journey), and Postbox Terrace (Contact). The text is the content. Static HTML is complete semantic content without JavaScript, WebGL, or audio; `?view=read` (or `?view=stills`) serves the same page with still images and loads no renderer. English and French are supported (`?lang=en`, `?lang=fr`), and retained case pages have French copies under `/fr/work/<slug>/`.
+The homepage is one guided story in seven chapters from ideas to realisation: concise reading cards beside a live low-poly procedural 3D floating island that transforms from a pencil Sketch (Overview) through a cyan Blueprint (MCQ Scan) and solid Build (Leastward, Whisperbook, Energy tools, Journey) into a serene living garden in Bloom (Contact), adapting to the visitor's real local weather and time of day. Always-visible clickable building pins link each structure directly to its project: the AI Operations Hub (MCQ Scan), Vault Permission Gate (Leastward), Reading Pavilion (Whisperbook), Energy Observatory (pyRAPL, pyJoules & Wattch), Central 4-level Career Tower (Journey), and Postbox Terrace (Contact). The text is the content. Static HTML is complete semantic content without JavaScript, WebGL, or audio; `?view=read` (or `?view=stills`) serves the same page with still images and loads no renderer. English and French are supported (`?lang=en`, `?lang=fr`), and retained case pages have French copies under `/fr/work/<slug>/`.
 
 By default (except under Save-Data), the page looks up current weather once per visit from Open-Meteo for the city named by the visitor's time zone, displaying a quick toggle chip on the bottom dock alongside direct Explore 3D, Sound, Pause, and Controls buttons. All optional controls (carbon footprint odometer, lazy rendering detail meter, sky/weather/season overrides, tree planting, quality, pause/stills/sound) are consolidated inside a single Controls popover on the bottom dock. Sound stays off until explicitly enabled.
 
@@ -17,7 +17,7 @@ The portfolio does not make general cross-device battery, thermal, or TTS voice-
 - [Homepage](https://chakibbelgaid.com/): Guided seven-chapter tour across the floating island.
 - [Reading view](https://chakibbelgaid.com/?view=read): The same content with still images and no live renderer, for bots, accessibility, and low-end devices.
 - [MCQ Scan](https://chakibbelgaid.com/?view=read#mcq-scan): Lead AI Engineer (2024–present), multi-agent workflows, Store Chat constrained decoding, and compiled serverless GCP delivery; shown as the AI Operations Hub. Legacy `#work` lands here.
-- [AgentDiet](https://chakibbelgaid.com/?view=read#agentdiet): Cryptographic AI agent tool governance using Biscuit tokens, attenuated delegation, and local Datalog checks (2026 Hyper Open X / France 2030 grant); shown as the Vault Permission Gate.
+- [Leastward](https://chakibbelgaid.com/?view=read#leastward): Cryptographic AI agent tool governance using Biscuit tokens, attenuated delegation, and local Datalog checks (2026 Hyper Open X / France 2030 grant); shown as the Vault Permission Gate.
 - [Whisperbook](https://chakibbelgaid.com/?view=read#whisperbook): Offline multi-voice Android audiobook app; shown as the Reading Pavilion.
 - [pyRAPL, pyJoules & Wattch](https://chakibbelgaid.com/?view=read#energy-tools): Inspectable software energy measurement tools; shown as the Energy Observatory. Legacy `#wattch` lands here.
 - [Journey](https://chakibbelgaid.com/?view=read#about): Career path from serious-games startup through Ph.D. and Inria/Qarnot research to applied AI leadership, with interactive 4-level tower highlights and CV.
@@ -48,11 +48,11 @@ The portfolio does not make general cross-device battery, thermal, or TTS voice-
 
 At MCQ Scan the client wanted hosting in its own Google Cloud environment, and the application had to be delivered without handing over the source. I implemented compiled application packaging for serverless deployment.
 
-### AgentDiet
+### Leastward
 
-Professional work · demonstrator and funded proposal. I conceived an agent-governance project at MCQ Scan: signed Biscuit tokens, attenuated delegations, and local Datalog checks for tool permissions. I built a Python/FastAPI demonstrator and prepared the technical proposal, market analysis, budget, and project plan. AgentDiet received a 2026 Hyper Open X grant funded by France 2030. The demonstrator validates simulated authorizations; MCP/A2A integration is the project target.
+I started the project at MCQ Scan as AgentDiet. I designed the authorization model, built the Python and FastAPI demo and prepared the technical proposal, market analysis, budget and plan. AgentDiet received a 2026 Hyper Open X grant funded by France 2030. The project is now called Leastward. Its Rust core and Python package support authorization of MCP tool calls and arguments using signed Biscuit tokens.
 
-Source: https://chakibbelgaid.com/work/mcq-scan/#agentdiet
+[Project website](https://leastward.dev/) · [Public source](https://github.com/Mcqscan/leastward) · [Project history](https://chakibbelgaid.com/work/mcq-scan/#leastward)
 
 ### Store Chat
 

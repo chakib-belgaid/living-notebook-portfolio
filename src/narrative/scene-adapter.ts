@@ -79,11 +79,11 @@ export const sceneCues: Readonly<Record<ChapterId, ScenePoseCue>> = {
     { shift: [0, -0.05], room: 0.72 },
     { shift: [0.02, -0.04], room: 0.62 },
   ),
-  // Flagship 2: AgentDiet — Build phase solidifying the Vault Permission Gate & golden seals.
-  agentdiet: cue(
-    "agentdiet",
+  // Flagship 2: Leastward — Build phase solidifying the Vault Permission Gate & golden seals.
+  leastward: cue(
+    "leastward",
     "build",
-    { progress: 0.6, focus: "agentdiet", shift: [0.01, -0.04], room: 0.68, mark: "agentdiet" },
+    { progress: 0.6, focus: "leastward", shift: [0.01, -0.04], room: 0.68, mark: "leastward" },
     { shift: [0, -0.06], room: 0.72 },
     { shift: [0.02, -0.04], room: 0.62 },
   ),

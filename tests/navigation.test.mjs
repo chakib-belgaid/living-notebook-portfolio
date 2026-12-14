@@ -65,13 +65,13 @@ for (const [label, viewport] of [['desktop', desktop], ['phone', phone]]) {
 
       await p.locator('#mcq-scan .next-link').click();
       await settle(p);
-      assert.equal(await hash(p), '#agentdiet');
+      assert.equal(await hash(p), '#leastward');
       assert.equal(await historyLength(p), start + 2);
-      assert.equal(await focusedId(p), 'agentdiet-title');
-      const clear = await clearOfHeader(p, '#agentdiet-title');
+      assert.equal(await focusedId(p), 'leastward-title');
+      const clear = await clearOfHeader(p, '#leastward-title');
       assert.ok(clear.ok, JSON.stringify(clear));
 
-      await p.locator('#agentdiet .next-link').click();
+      await p.locator('#leastward .next-link').click();
       await settle(p);
       assert.equal(await hash(p), '#whisperbook');
       assert.equal(await focusedId(p), 'whisperbook-title');
@@ -132,7 +132,7 @@ test('passive scrolling replaces the fragment and leaves focus where it was', as
       await p.waitForTimeout(120);
       seen.add(await hash(p));
     }
-    assert.ok(seen.has('#agentdiet'), [...seen].join(','));
+    assert.ok(seen.has('#leastward'), [...seen].join(','));
     assert.ok(seen.has('#whisperbook'), [...seen].join(','));
     assert.equal(await historyLength(p), length, 'replaced, not pushed');
     assert.equal(await focusedId(p), 'mcq-scan-title', 'focus not moved by scrolling');
@@ -178,6 +178,7 @@ for (const javaScriptEnabled of [true, false]) {
   test(`legacy and canonical fragments land on their chapters (${javaScriptEnabled ? 'JS' : 'no JS'})`, async () => {
     const cases = [
       ['#work', '#mcq-scan-title', 'mcq-scan'],
+      ['#agentdiet', '#leastward-title', 'leastward'],
       ['#wattch', '#energy-tools-title', 'energy-tools'],
       ['#workshop', '#workshop-title', 'about'],
       ['#mcq-scan', '#mcq-scan-title', 'mcq-scan'],
@@ -279,7 +280,7 @@ test('a malformed fragment still lands on the readable default', async () => {
 async function caseRoundTrip(p, { viewport, expectCase, expectReturn }) {
   await p.locator('.nav-sections a[href="#mcq-scan"]').click();
   await p.locator('#mcq-scan .next-link').click();
-  await p.locator('#agentdiet .next-link').click();
+  await p.locator('#leastward .next-link').click();
   // Read a little into the chapter so there is a reading position to keep.
   await p.mouse.move(200, 500);
   await p.mouse.wheel(0, 160);
@@ -381,7 +382,7 @@ test('browser Back from the case finds #whisperbook', async () => {
   try {
     await p.locator('.nav-sections a[href="#mcq-scan"]').click();
     await p.locator('#mcq-scan .next-link').click();
-    await p.locator('#agentdiet .next-link').click();
+    await p.locator('#leastward .next-link').click();
     await Promise.all([p.waitForURL(u => u.pathname === '/work/whispbook/'), p.locator('#whisperbook a.action-case').click()]);
     await p.goBack();
     await p.waitForFunction(() => location.pathname === '/' && location.hash === '#whisperbook');

@@ -1467,13 +1467,13 @@ async function buildGarden(
   await checkpoint("ai-hub");
   // Two prominent east plots in front of Mansourah:
   // 1) MCQ Scan — AI Operations Hub (glass-and-stone command pavilion + 3D multi-agent DAG)
-  // 2) AgentDiet — Vault Permission Gate (security archway + 3 descending golden Biscuit token seals)
+  // 2) Leastward — Vault Permission Gate (security archway + 3 descending golden Biscuit token seals)
   const siteZ = tileZ + 2.95,
     siteY = 0.22;
   const gateZ = siteZ + 2.95;
   box(tileX, -0.03, siteZ, 2.2, 0.38, 2.75, "stone");
   box(tileX, -0.03, gateZ, 2.2, 0.38, 2.75, "stone");
-  // Stone walkways linking Mansourah, MCQ Scan Hub, AgentDiet Gate, and the main terrace.
+  // Stone walkways linking Mansourah, MCQ Scan Hub, Leastward Gate, and the main terrace.
   box(tileX - 0.45, 0.13, tileZ + 1.475, 0.56, 0.06, 0.3, "light");
   box(tileX - 0.45, 0.13, siteZ + 1.475, 0.56, 0.06, 0.3, "light");
   box(5.5, 0.13, siteZ + 0.55, 0.34, 0.06, 0.56, "light");
@@ -1542,7 +1542,7 @@ async function buildGarden(
   ];
   for (const [a, b] of hubDagEdges) beam(a, b, 0.017, "light", false);
 
-  // --- Plot 2: AgentDiet — Vault Permission Gate ---
+  // --- Plot 2: Leastward — Vault Permission Gate ---
   box(tileX, 0.25, gateZ, 1.94, 0.18, 2.38, "light");
   box(tileX, 0.355, gateZ, 1.78, 0.04, 2.2, "trim");
   const gateFloor = 0.375;
@@ -1737,7 +1737,7 @@ async function buildGarden(
     "stone",
     0.65,
   );
-  // East crag spur beneath the MCQ Scan AI Hub & AgentDiet Permission Gate.
+  // East crag spur beneath the MCQ Scan AI Hub & Leastward Permission Gate.
   rockCluster(
     6.45,
     0.45,
@@ -4032,7 +4032,7 @@ async function buildGarden(
   let labelFence: LabelFence = { top: 0, right: 0, bottom: 0, left: 0 };
   const points: Record<string, T.Vector3> = {
     "mcq-scan": new T.Vector3(tileX, 2.85, siteZ),
-    agentdiet: new T.Vector3(tileX, 2.75, gateZ),
+    leastward: new T.Vector3(tileX, 2.75, gateZ),
     whisperbook: new T.Vector3(3.35, 3.55, -0.65),
     wattch: new T.Vector3(-3.55, 2.75, 0.2),
     about: new T.Vector3(0.08, 6.25, -1.9),
@@ -4041,7 +4041,7 @@ async function buildGarden(
   // Each project frames directly into its landmark architecture at clear spotlight scale.
   const rooms: Record<string, { at: T.Vector3; zoom: number }> = {
     "mcq-scan": { at: new T.Vector3(tileX, 1.25, siteZ), zoom: 1.85 },
-    agentdiet: { at: new T.Vector3(tileX, 1.2, gateZ), zoom: 1.85 },
+    leastward: { at: new T.Vector3(tileX, 1.2, gateZ), zoom: 1.85 },
     whisperbook: { at: new T.Vector3(3.35, 1.65, -0.65), zoom: 1.7 },
     wattch: { at: new T.Vector3(-3.5, 1.45, 0.25), zoom: 1.8 },
     about: { at: new T.Vector3(0.08, 3.05, -1.8), zoom: 0.95 },
@@ -4051,7 +4051,7 @@ async function buildGarden(
      plus a soft spotlight overhead so the eye goes straight to that landmark. */
   const hoverRadius: Record<string, number> = {
     "mcq-scan": 1.32,
-    agentdiet: 1.28,
+    leastward: 1.28,
     whisperbook: 1.58,
     wattch: 1.52,
     about: 1.72,

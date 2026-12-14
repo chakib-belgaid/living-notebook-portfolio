@@ -151,7 +151,7 @@ test('phone: the stage moves between chapter slots, one canvas, and the slice ro
     await p.waitForFunction(() => window.__notebookScene.state().host === 'mcq-scan', null, { timeout: 20000 });
     await p.locator('.nav-sections a[href="#mcq-scan"]').click();
     await p.locator('#mcq-scan .next-link').click();
-    await p.locator('#agentdiet .next-link').click();
+    await p.locator('#leastward .next-link').click();
     await settledOn(p, 'whisperbook');
     assert.equal((await scene(p)).host, 'whisperbook');
     // The Android case round trip lands back on Whisperbook with the scene there.
@@ -294,12 +294,12 @@ for (const [path, poster, progress] of [['/#contact', 'bloom', 1], ['/?lang=fr#w
 }
 
 test('desktop keeps animating after a deep link and a settled transition to Contact', async t => {
-  const p = await open('/#agentdiet');
+  const p = await open('/#leastward');
   try {
-    await settledOn(p, 'agentdiet');
+    await settledOn(p, 'leastward');
     assertAnimating(await over(p, 1500));
     // A passive transition: the visitor reads on into About and Contact.
-    await p.locator('#agentdiet').hover();
+    await p.locator('#leastward').hover();
     for (let i = 0; i < 60 && (await scene(p)).chapter !== 'contact'; i++) { await p.mouse.wheel(0, 400); await p.waitForTimeout(80); }
     await settledOn(p, 'contact');
     const active = await over(p, 5000);
@@ -350,9 +350,9 @@ test('reading draws ambient life at 30 frames a second at most; exploring draws 
 });
 
 test('phone keeps animating after the transition to Whisperbook settles', async t => {
-  const p = await open('/#agentdiet', { options: phoneOptions });
+  const p = await open('/#leastward', { options: phoneOptions });
   try {
-    await settledOn(p, 'agentdiet');
+    await settledOn(p, 'leastward');
     for (let i = 0; i < 60 && (await scene(p)).chapter !== 'whisperbook'; i++) { await p.mouse.wheel(0, 250); await p.waitForTimeout(80); }
     await settledOn(p, 'whisperbook');
     await p.locator('#whisperbook .scene-host').scrollIntoViewIfNeeded();
@@ -376,10 +376,10 @@ test('rapid and reverse scrolling resolve directly to the latest chapter, nothin
     const forward = (await scene(p)).settles - before;
     t.diagnostic(`settles for mcq-scan → about: ${forward}`);
     assert.equal(forward, 1, 'one settle, at the destination');
-    // Reverse: back up to AgentDiet; the build only goes down, never replaying chapters between.
+    // Reverse: back up to Leastward; the build only goes down, never replaying chapters between.
     await p.evaluate(() => { window.__probe.progress = []; });
-    for (let i = 0; i < 40 && (await scene(p)).chapter !== 'agentdiet'; i++) await p.mouse.wheel(0, -500);
-    await settledOn(p, 'agentdiet');
+    for (let i = 0; i < 40 && (await scene(p)).chapter !== 'leastward'; i++) await p.mouse.wheel(0, -500);
+    await settledOn(p, 'leastward');
     const drawn = (await probe(p)).progress;
     assert.ok(drawn.every((v, i) => i === 0 || v <= drawn[i - 1] + 0.0005), `monotonic: ${drawn.slice(0, 12).join(', ')}…`);
     assert.ok(Math.abs(drawn.at(-1) - 0.6) < 0.005);
@@ -388,12 +388,12 @@ test('rapid and reverse scrolling resolve directly to the latest chapter, nothin
 });
 
 test('a hidden tab stops all drawing; on return the latest chapter is posed at once', async t => {
-  const p = await open('/#agentdiet');
+  const p = await open('/#leastward');
   try {
-    await settledOn(p, 'agentdiet');
+    await settledOn(p, 'leastward');
     // Read on: a passive transition toward Whisperbook starts, then the tab is hidden.
-    await p.locator('#agentdiet').hover();
-    for (let i = 0; i < 60 && (await scene(p)).chapter === 'agentdiet'; i++) { await p.mouse.wheel(0, 200); await p.waitForTimeout(60); }
+    await p.locator('#leastward').hover();
+    for (let i = 0; i < 60 && (await scene(p)).chapter === 'leastward'; i++) { await p.mouse.wheel(0, 200); await p.waitForTimeout(60); }
     await p.evaluate(() => window.__setHidden(true));
     await p.waitForTimeout(300);
     const hidden = await over(p, 2000);

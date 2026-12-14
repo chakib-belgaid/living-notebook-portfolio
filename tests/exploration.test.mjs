@@ -67,7 +67,7 @@ for (const [label, options] of [['desktop', desktop], ['phone', phone]]) {
       const inside = await exploring(p);
       assert.deepEqual(inside, {
         flag: 'true', state: true, bar: true,
-        spots: ['mcq-scan', 'agentdiet', 'whisperbook', 'wattch', 'about', 'contact'],
+        spots: ['mcq-scan', 'leastward', 'whisperbook', 'wattch', 'about', 'contact'],
         focus: true, status: 'Exploring the island. Escape returns to reading.', stagePointer: 'auto',
       });
       if (label === 'phone') {

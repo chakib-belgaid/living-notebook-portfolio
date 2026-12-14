@@ -13,7 +13,7 @@ const untranslated = new Set([
   'Chakib Belgaid',
   'chakib.belgaid@gmail.com',
   'BP Log',
-  'AgentDiet',
+  'Leastward',
   'Whisperbook',
   'pyRAPL',
   'pyJoules',
