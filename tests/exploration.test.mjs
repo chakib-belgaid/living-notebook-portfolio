@@ -141,7 +141,9 @@ for (const [label, options] of [['desktop', desktop], ['phone', phone]]) {
       assert.ok((await view(p)).rotation > turned);
       await p.locator('[data-explore-reset]').click();
       assert.equal((await view(p)).zoom, 1);
-      // A drag turns the garden.
+      // Reset changes the target immediately. Let the moving pins reach
+      // their final positions before starting the drag on the background.
+      await waitForSceneSettled(p);
       const r0 = (await view(p)).rotation;
       await p.mouse.move(inside.x + inside.width * 0.6, inside.y + inside.height * 0.3);
       await p.mouse.down();
