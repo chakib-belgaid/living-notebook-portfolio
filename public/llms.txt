@@ -2,7 +2,7 @@
 
 > Chakib Belgaid is an AI systems engineer with a Ph.D. in software engineering. His work includes deployed AI agents, speech on Android, reinforcement learning for board games and software energy measurement.
 
-The homepage is one guided story in seven chapters from ideas to realisation: concise reading cards beside a live low-poly procedural 3D floating island that transforms from a pencil Sketch (Overview) through a cyan Blueprint (MCQ Scan) and solid Build (Leastward, Whisperbook, Energy tools, Journey) into a serene living garden in Bloom (Contact), adapting to the visitor's real local weather and time of day. Always-visible clickable building pins link each structure directly to its project: the AI Operations Hub (MCQ Scan), Vault Permission Gate (Leastward), Reading Pavilion (Whisperbook), Energy Observatory (pyRAPL, pyJoules & Wattch), Central 4-level Career Tower (Journey), and Postbox Terrace (Contact). The text is the content. Static HTML is complete semantic content without JavaScript, WebGL, or audio; `?view=read` (or `?view=stills`) serves the same page with still images and loads no renderer. English and French are supported (`?lang=en`, `?lang=fr`), and retained case pages have French copies under `/fr/work/<slug>/`.
+The homepage has ten chapters. The opening sketch develops into an interactive island with nine landmarks. The hub represents MCQ Scan, the gate Leastward, the reading pavilion Whisperbook and the observatory Wattch. A brass globe and a card table share the game terrace for Areobot and Innovation Engine. The patch panel beside Leastward represents the proposed mcpfs contribution. The central tower follows Chakib’s career and the postbox leads to Contact. Each landmark opens its chapter. The text is the content. Static HTML is complete semantic content without JavaScript, WebGL, or audio; `?view=read` (or `?view=stills`) serves the same page with still images and loads no renderer. English and French are supported (`?lang=en`, `?lang=fr`), and retained case pages have French copies under `/fr/work/<slug>/`.
 
 By default (except under Save-Data), the page looks up current weather once per visit from Open-Meteo for the city named by the visitor's time zone, displaying a quick toggle chip on the bottom dock alongside direct Explore 3D, Sound, Pause, and Controls buttons. All optional controls (carbon footprint odometer, lazy rendering detail meter, sky/weather/season overrides, tree planting, quality, pause/stills/sound) are consolidated inside a single Controls popover on the bottom dock. Sound stays off until explicitly enabled.
 
@@ -14,14 +14,17 @@ The portfolio does not make general cross-device battery, thermal, or TTS voice-
 
 ## Portfolio
 
-- [Homepage](https://chakibbelgaid.com/): Guided seven-chapter tour across the floating island.
+- [Homepage](https://chakibbelgaid.com/): Guided ten-chapter tour across the floating island.
 - [Reading view](https://chakibbelgaid.com/?view=read): The same content with still images and no live renderer, for bots, accessibility, and low-end devices.
 - [MCQ Scan](https://chakibbelgaid.com/?view=read#mcq-scan): Lead AI Engineer (2024–present), multi-agent workflows, Store Chat constrained decoding, and compiled serverless GCP delivery; shown as the AI Operations Hub. Legacy `#work` lands here.
-- [Leastward](https://chakibbelgaid.com/?view=read#leastward): Cryptographic AI agent tool governance using Biscuit tokens, attenuated delegation, and local Datalog checks (2026 Hyper Open X / France 2030 grant); shown as the Vault Permission Gate.
+- [Leastward](https://chakibbelgaid.com/?view=read#leastward): Cryptographic AI agent tool governance using Biscuit tokens, attenuated delegation, and local Datalog checks (2026 Hyper Open X / France 2030 grant); shown as the Vault Permission Gate. The original project name and link (`#agentdiet`) still lead here.
 - [Whisperbook](https://chakibbelgaid.com/?view=read#whisperbook): Offline multi-voice Android audiobook app; shown as the Reading Pavilion.
 - [pyRAPL, pyJoules & Wattch](https://chakibbelgaid.com/?view=read#energy-tools): Inspectable software energy measurement tools; shown as the Energy Observatory. Legacy `#wattch` lands here.
+- [Areobot](https://chakibbelgaid.com/?view=read#areobot) compares two to five seats, with and without card drafting. The notebook shortcut `#workshop` lands here.
+- [Innovation Engine](https://chakibbelgaid.com/?view=read#innovation) covers per-player views and deterministic replay.
+- [mcpfs](https://chakibbelgaid.com/?view=read#mcpfs) covers the proposed per-server tool filters.
 - [Journey](https://chakibbelgaid.com/?view=read#about): Career path from serious-games startup through Ph.D. and Inria/Qarnot research to applied AI leadership, with interactive 4-level tower highlights and CV.
-- [From my notebook](https://chakibbelgaid.com/?view=read#workshop) includes an interactive comparison of Areobot win rates, Innovation Engine, Whisperbook, Wattch and mcpfs. Earlier experiments include BP Log (`#bplog`), Whispbook web studio, Pocket TTS and speculative decoding on Apple Silicon.
+- [More from my notebook](https://chakibbelgaid.com/?view=read#about) includes notes on Whisperbook and Wattch. Earlier experiments include BP Log (`#bplog`), Whispbook web studio, Pocket TTS and speculative decoding on Apple Silicon.
 - [Contact](https://chakibbelgaid.com/?view=read#contact): Public email and social links; shown as the front Postbox Terrace.
 
 ## Case studies

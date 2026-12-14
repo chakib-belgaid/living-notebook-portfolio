@@ -212,7 +212,6 @@ function areobotChart() {
 }
 
 function renderNotebook() {
-  const note = notebook.featured;
   const source = (label: string, href: string) => renderAction({ label, type: "source", href });
   const entries = notebook.entries.map(n => `
     <article class="lab-note">
@@ -224,15 +223,8 @@ function renderNotebook() {
       <div class="lab-entry-head"><h4>${e(n.title)}</h4>${source(n.label, n.href)}</div>
       <p>${e(n.text)}</p>
     </li>`).join("");
-  return `<section class="lab-notebook" id="workshop" aria-labelledby="workshop-title">
-    <h3 id="workshop-title" tabindex="-1">${e(notebook.heading)}</h3>
-    <article class="lab-note">
-      <h4>${e(note.title)}</h4><p>${e(note.text)}</p>
-      ${areobotChart()}
-      <p class="lab-caption">${e(note.caption)}</p>
-      <p>${e(note.detail)}</p>
-      ${source(note.label, links.areobot)}
-    </article>
+  return `<section class="lab-notebook" aria-labelledby="more-notes">
+    <h3 id="more-notes">${e(notebook.heading)}</h3>
     ${entries}
     <details class="chapter-scope"><summary>Earlier experiments</summary><ul class="lab-list">${archive}</ul></details>
   </section>`;
@@ -254,17 +246,22 @@ function renderChapter(c: Chapter) {
     : `<h2 id="${c.id}-title" tabindex="-1">${e(c.title)}</h2>`;
   const meta = c.meta ? `<p class="chapter-meta">${e(c.meta)}</p>` : "";
   const summary = c.summary ? `<p class="chapter-summary">${e(c.summary)}</p>` : "";
-  const paragraphs = c.body.map(text => `<p class="chapter-prose">${e(text)}</p>`).join("");
+  const paragraphs = c.body.map(text => {
+    const prose = c.id === "energy-tools" ? e(text).replace(/pyRAPL|pyJoules/g, name =>
+      `<a href="${name === "pyRAPL" ? links.pyRAPL : links.pyJoules}">${name}</a>`) : e(text);
+    return `<p class="chapter-prose">${prose}</p>`;
+  }).join("");
   const metrics = c.metrics?.length
     ? `<dl class="chapter-metrics">${c.metrics.map(m => `<div><dd>${e(m.value)}</dd><dt>${e(m.label)}</dt></div>`).join("")}</dl>`
     : "";
   const preview = renderPreview(c.preview);
   const scope = c.evidence
-    ? `<details class="chapter-scope" data-evidence-kind="${c.evidence.kinds.join(" ")}"><summary>Scope & evidence</summary><p>${e(c.evidence.text)}</p></details>`
+    ? `<details class="chapter-scope" data-evidence-kind="${c.evidence.kinds.join(" ")}"><summary>Scope & evidence</summary><p>${e(c.evidence.text)}</p>${c.id === "energy-tools" ? preview : ""}</details>`
     : "";
 
   const lead = [
     heading,
+    c.titleLinks ? actions(c.titleLinks) : "",
     meta,
     summary,
     paragraphs,
@@ -276,16 +273,20 @@ function renderChapter(c: Chapter) {
   if (c.id === "about") {
     body += aboutExtras() + actions(c.actions) + renderNotebook();
   } else {
-    body += metrics + preview;
+    if (c.id === "areobot") {
+      const note = notebook.featured;
+      body += `${areobotChart()}<p class="lab-caption">${e(note.caption)}</p><p class="chapter-prose">${e(note.detail)}</p>`;
+    }
+    body += metrics + (c.id === "energy-tools" ? "" : preview);
     if (c.id !== "intro" && c.id !== "contact") body += actions(c.actions);
     body += scope;
   }
   if (c.id === "contact") body += `<p class="contact-email" data-no-translate>${e(email)}</p>`;
 
-  // Notebook anchors belong to their own content. Legacy project names
+  // BP Log has its own entry in the archive. Legacy project names
   // also need a native fragment target at the chapter start without JS.
   const alias = Object.entries(fragmentAliases)
-    .filter(([id, entry]) => entry.chapter === c.id && id !== "workshop" && id !== "bplog")
+    .filter(([id, entry]) => entry.chapter === c.id && id !== "bplog")
     .map(([id]) => `<span class="fragment-alias" id="${id}"></span>`).join("");
   const spotAttr = c.scene.focus ? ` data-spot="${c.scene.focus}"` : "";
 

@@ -56,6 +56,9 @@ const nearWater: Record<Spot | "garden", number> = {
   contact: 0.95,
   "mcq-scan": 0.35,
   leastward: 0.45,
+  areobot: 0.5,
+  innovation: 0.65,
+  mcpfs: 0.3,
 };
 
 /** Follows the garden as it is drawn: water arrives with the stone at Build

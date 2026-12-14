@@ -47,6 +47,19 @@ async function clearOfHeader(p, selector) {
 }
 const currentNav = p => p.evaluate(() => [...document.querySelectorAll('.primary-nav a[aria-current="page"]')].map(a => a.getAttribute('href')));
 
+test('compact desktop dock highlights only the active project, including after leaving the projects', async () => {
+  const p = await open('/?lang=fr#intro');
+  try {
+    const highlighted = () => p.locator('.rail-link:visible').evaluateAll(links =>
+      links.filter(link => getComputedStyle(link).fontWeight === '600').map(link => link.dataset.railChapter));
+    assert.deepEqual(await highlighted(), []);
+    await p.locator('.rail-link[href="#mcpfs"]').click();
+    assert.deepEqual(await highlighted(), ['mcpfs']);
+    await p.locator('.nav-sections a[href="#contact"]').click();
+    assert.deepEqual(await highlighted(), []);
+  } finally { await close(p); }
+});
+
 for (const [label, viewport] of [['desktop', desktop], ['phone', phone]]) {
   test(`${label}: explicit jumps push one entry, land at once and focus the heading`, async () => {
     const p = await open('/?utm_source=test', { viewport });
@@ -88,7 +101,7 @@ test('the notebook compares the selected table size and keeps it when switching 
   const p = await open('/?view=read&lang=en', { viewport: phone });
   try {
     await p.locator('#intro a[href="#workshop"]').click();
-    assert.equal(await focusedId(p), 'workshop-title');
+    assert.equal(await focusedId(p), 'areobot-title');
     const rates = p.locator('.win-rates dl:visible dd');
     assert.deepEqual(await rates.allTextContents(), ['34.4%', '31.8%', '25.0%']);
     await p.locator('label[for="players-2"]').click();
@@ -98,6 +111,24 @@ test('the notebook compares the selected table size and keeps it when switching 
     await p.locator('#players-2').press('ArrowRight');
     assert.deepEqual(await rates.allTextContents(), ['38,2 %', '38,9 %', '33,3 %']);
     assert.deepEqual(p.errors, []);
+  } finally { await close(p); }
+});
+
+test('Wattch and Whisperbook keep their case and source links under the title in both languages', async () => {
+  const p = await open('/?view=read&lang=en', { viewport: phone });
+  try {
+    for (const locale of ['en', 'fr']) {
+      await p.locator('[data-language]').selectOption(locale);
+      for (const [id, slug, repo] of [
+        ['energy-tools', 'wattch', 'chakib-belgaid/wattch'],
+        ['whisperbook', 'whispbook', 'whisperbook-app/whisperbook-android'],
+      ]) {
+        const links = p.locator(`#${id} h2 + .chapter-actions a`);
+        assert.deepEqual(await links.evaluateAll(as => as.map(a => a.getAttribute('href'))),
+          [`${locale === 'fr' ? '/fr' : ''}/work/${slug}/`, `https://github.com/${repo}`]);
+      }
+    }
+    assert.equal(await p.locator('#leastward a.action-primary').getAttribute('href'), 'https://leastward.dev/');
   } finally { await close(p); }
 });
 
@@ -180,7 +211,7 @@ for (const javaScriptEnabled of [true, false]) {
       ['#work', '#mcq-scan-title', 'mcq-scan'],
       ['#agentdiet', '#leastward-title', 'leastward'],
       ['#wattch', '#energy-tools-title', 'energy-tools'],
-      ['#workshop', '#workshop-title', 'about'],
+      ['#workshop', '#areobot-title', 'areobot'],
       ['#mcq-scan', '#mcq-scan-title', 'mcq-scan'],
       ['#contact', '#contact-title', 'contact'],
       ['#intro', 'h1', 'intro'],
@@ -500,8 +531,8 @@ test('a direct hash change lands on the alias once, under reduced motion too', a
     // The browser's own entry for the hash change, and none from the page.
     assert.equal(await historyLength(p), length + 1);
     assert.equal(await hash(p), '#workshop');
-    assert.ok((await clearOfHeader(p, '#workshop-title')).ok);
-    assert.deepEqual(await currentNav(p), ['#about']);
+    assert.ok((await clearOfHeader(p, '#areobot-title')).ok);
+    assert.deepEqual(await currentNav(p), ['#mcq-scan']);
     const y = await p.evaluate(() => { document.querySelector('.nav-sections a[href="#contact"]').click(); return scrollY; });
     assert.equal(await p.evaluate(() => scrollY), y, 'immediate under reduced motion');
     assert.equal(await focusedId(p), 'contact-title');

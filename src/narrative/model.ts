@@ -4,7 +4,7 @@
  * English copy for each chapter lives in ./content.ts. */
 
 /** Page order: Opening -> Current Flagship AI -> Independent Proof -> Journey -> Contact. */
-export const chapterIds = ["intro", "mcq-scan", "leastward", "whisperbook", "energy-tools", "about", "contact"] as const;
+export const chapterIds = ["intro", "mcq-scan", "leastward", "whisperbook", "energy-tools", "areobot", "innovation", "mcpfs", "about", "contact"] as const;
 export type ChapterId = (typeof chapterIds)[number];
 export const isChapterId = (value: unknown): value is ChapterId => chapterIds.includes(value as ChapterId);
 
@@ -15,7 +15,7 @@ export type Phase = (typeof phases)[number];
 export const phaseLabels: Record<Phase, string> = { sketch: "Sketch", blueprint: "Blueprint", build: "Build", bloom: "Bloom" };
 
 /** Named landmarks on the floating island (src/scene.ts points/rooms). */
-export type SceneSpot = "mcq-scan" | "leastward" | "whisperbook" | "wattch" | "about" | "contact";
+export type SceneSpot = "mcq-scan" | "leastward" | "whisperbook" | "wattch" | "areobot" | "innovation" | "mcpfs" | "about" | "contact";
 
 /** How the camera frames a chapter: the whole island, one spotlighted landmark, or a wider view. */
 export type FramingKind = "world" | "focus" | "wide";
@@ -25,7 +25,7 @@ export const WIDE_LAYOUT_QUERY = "(min-width: 900px) and (min-height: 500px)";
 export const RAIL_HOST = "rail";
 
 /** Chapter posters in public/assets/stills/<host>/, captured from the live scene. */
-export type PosterKey = "sketch" | "mcq-scan" | "leastward" | "whisperbook" | "wattch" | "about" | "bloom";
+export type PosterKey = "sketch" | "mcq-scan" | "leastward" | "whisperbook" | "wattch" | "areobot" | "innovation" | "mcpfs" | "about" | "bloom";
 export type PosterHost = "wide" | "portrait";
 export const posterSrc = (key: PosterKey, host: PosterHost = "wide") => `/assets/stills/${host}/${key}.webp`;
 export const POSTER_SIZES: Readonly<Record<PosterHost, { width: number; height: number }>> = {
@@ -90,6 +90,7 @@ export interface Chapter {
   preview?: ChapterPreview;
   /** Scope, attribution and methodological limits (collapsed in native <details>). */
   evidence?: EvidenceNote;
+  titleLinks?: Action[];
   actions: Action[];
   scene: SceneCue;
 }
@@ -100,7 +101,7 @@ export const fragmentAliases = {
   work: { chapter: "mcq-scan", target: "mcq-scan" },
   wattch: { chapter: "energy-tools", target: "wattch" },
   bplog: { chapter: "about", target: "bplog" },
-  workshop: { chapter: "about", target: "workshop" },
+  workshop: { chapter: "areobot", target: "workshop" },
 } as const satisfies Record<string, { chapter: ChapterId; target: string }>;
 export type FragmentAlias = keyof typeof fragmentAliases;
 
@@ -116,7 +117,7 @@ export function resolveFragment(hash: string): { chapter: ChapterId; target: str
 
 /** Primary navigation. `chapters` lists the chapters during which the item is current. */
 export const primaryNav = [
-  { label: "Work", href: "#mcq-scan", chapters: ["mcq-scan", "leastward", "whisperbook", "energy-tools"] },
+  { label: "Work", href: "#mcq-scan", chapters: ["mcq-scan", "leastward", "whisperbook", "energy-tools", "areobot", "innovation", "mcpfs"] },
   { label: "Journey", href: "#about", chapters: ["about"] },
   { label: "Contact", href: "#contact", chapters: ["contact"] },
 ] as const satisfies readonly { label: string; href: string; chapters: readonly ChapterId[] }[];
@@ -151,6 +152,9 @@ export const exploreSpots: readonly { spot: SceneSpot; chapter: ChapterId }[] = 
   { spot: "leastward", chapter: "leastward" },
   { spot: "whisperbook", chapter: "whisperbook" },
   { spot: "wattch", chapter: "energy-tools" },
+  { spot: "areobot", chapter: "areobot" },
+  { spot: "innovation", chapter: "innovation" },
+  { spot: "mcpfs", chapter: "mcpfs" },
   { spot: "about", chapter: "about" },
   { spot: "contact", chapter: "contact" },
 ];

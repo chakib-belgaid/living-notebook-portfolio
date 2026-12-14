@@ -87,6 +87,67 @@ export const evidenceImages: Record<string, EvidenceImage> = {
   },
 };
 
+/** Observed v4 win rates against v3. Each row covers games with and without
+ * card drafting, from the held-out evaluation in links.areobot. */
+export const areobotResults = [
+  { players: 2, draft: 57.3, noDraft: 56.2 },
+  { players: 3, draft: 38.2, noDraft: 38.9 },
+  { players: 4, draft: 34.4, noDraft: 31.8 },
+  { players: 5, draft: 24.0, noDraft: 27.9 },
+] as const;
+
+export const notebook = {
+  heading: "From my notebook",
+  featured: {
+    title: "Is winning one game in three any good?",
+    text: "At a table of four, I’ll take it. I trained Areobot, my Terraforming Mars opponent, over 11,200 games. Then I gave v4 one seat and v3 all the others for 1,536 new games.",
+    caption: "Areobot v4 win rate against v3. In a draft, players pick a card and pass the rest around the table.",
+    detail: "The model runs inside the game server. On my M5, a decision took 3.38 ms on average after warm-up using ONNX and WebAssembly.",
+    label: "Training notes and results",
+  },
+  entries: [
+    {
+      title: "What if the book never says who spoke?",
+      text: "Hearing the wrong character deliver a line breaks the spell. I gave Whisperbook the option to say “I don’t know.” In one test on 97 passages, it got 50 attributions right and left 47 undecided.",
+      href: "https://github.com/whisperbook-app/whisperbook-speaker-model/blob/main/docs/phase-1.md#L103-L116",
+      label: "Whisperbook evaluation",
+    },
+    {
+      title: "Could I beat a simple baseline?",
+      text: "I tried to isolate the extra power a program draws on a busy machine. Across 15 steady-state measurements in one Wattch experiment, my estimator had a mean absolute error of 0.715 W. The simpler baseline did better at 0.621 W.",
+      href: links.wattch,
+      label: "Wattch source",
+    },
+  ],
+  archive: [
+    {
+      id: "bplog",
+      title: "BP Log",
+      text: "Offline browser OCR for blood-pressure monitors: a 54 KB plain-JS CNN (10,123 parameters) reaching 91% full reads on 55 development photos and 99.5% on 187 held-out digits.",
+      href: links.bpLogSource,
+      label: "Code & evaluation",
+    },
+    {
+      title: "Whispbook web studio",
+      text: "Self-hosted React and FastAPI studio for editing documents, casting voices, and rendering audiobook chapters locally.",
+      href: links.whispbookStudio,
+      label: "Source",
+    },
+    {
+      title: "Pocket TTS on Android",
+      text: "Published on-device INT8 speech generation benchmark running on an older OnePlus 6T phone.",
+      href: links.pocketTts,
+      label: "Source",
+    },
+    {
+      title: "Speculative decoding on Apple Silicon",
+      text: "Published negative result comparing draft-model decoding in MLX, documenting where short outputs made it slower.",
+      href: links.speculativeDecoding,
+      label: "Source",
+    },
+  ],
+} as const;
+
 export const chapters: Chapter[] = [
   {
     id: "intro",
@@ -126,7 +187,7 @@ export const chapters: Chapter[] = [
     actions: [
       { label: "Read MCQ Scan case study", type: "case", ...cases.mcqScan, primary: true },
     ],
-    scene: { phase: "blueprint", focus: "mcq-scan", progress: 0.3, framing: { desktop: "focus", portrait: "focus" }, poster: "mcq-scan" },
+    scene: { phase: "blueprint", focus: "mcq-scan", progress: 0.3, framing: { desktop: "world", portrait: "focus" }, poster: "mcq-scan" },
   },
   {
     id: "leastward",
@@ -155,7 +216,7 @@ export const chapters: Chapter[] = [
       { label: "Source", type: "source", href: links.leastwardSource },
       { label: "Project history", type: "case", ...cases.leastward },
     ],
-    scene: { phase: "build", focus: "leastward", progress: 0.6, framing: { desktop: "focus", portrait: "focus" }, poster: "leastward" },
+    scene: { phase: "build", focus: "leastward", progress: 0.6, framing: { desktop: "world", portrait: "focus" }, poster: "leastward" },
   },
   {
     id: "whisperbook",
@@ -179,25 +240,22 @@ export const chapters: Chapter[] = [
       text: "I timed speaker ranking for The Age of Innocence on a Nothing Phone (3). The current app runs offline with installed voices. Downloads, HTTPS imports and optional processing on a paired computer use the network. The modular app is available as source code.",
       kinds: ["public-code", "public-evaluation", "product-capture"],
     },
-    actions: [
-      { label: "Read Android case study", type: "case", ...cases.whispbook, primary: true },
+    titleLinks: [
+      { label: "Case study", type: "case", ...cases.whispbook },
       { label: "Source", type: "source", href: links.whisperbookSource },
+    ],
+    actions: [
       { label: "Speaker ranker", type: "source", href: links.whisperbookModel },
     ],
-    scene: { phase: "build", focus: "whisperbook", progress: 0.78, framing: { desktop: "focus", portrait: "focus" }, poster: "whisperbook" },
+    scene: { phase: "build", focus: "whisperbook", progress: 0.78, framing: { desktop: "world", portrait: "focus" }, poster: "whisperbook" },
   },
   {
     id: "energy-tools",
-    short: "Energy tools",
-    meta: "Measured · Ph.D. research & open-source tools",
-    title: "pyRAPL, pyJoules & Wattch",
+    short: "Wattch",
+    title: "Wattch",
     summary: "How much energy did that line of code use?",
     body: [
       "During my PhD, I designed pyRAPL and pyJoules and built them with my team at Inria. The hard part is figuring out how much of a machine’s energy use belongs to your code. I built Wattch so you can go back to the raw readings and check.",
-    ],
-    metrics: [
-      { value: "3 tools", label: "pyRAPL, pyJoules, and Wattch Core" },
-      { value: "Traces", label: "CLI, Python, and VS Code workflows" },
     ],
     preview: {
       kind: "image",
@@ -208,12 +266,39 @@ export const chapters: Chapter[] = [
       text: "Hardware counters include other work running at the same time. Wattch separates data collection from analysis so I can test different estimates against the same trace. I used AI coding assistants for the Rust implementation.",
       kinds: ["public-code", "synthetic-illustration"],
     },
-    actions: [
-      { label: "Read Wattch case study", type: "case", ...cases.wattch, primary: true },
-      { label: "pyJoules", type: "source", href: links.pyJoules },
-      { label: "pyRAPL", type: "source", href: links.pyRAPL },
+    titleLinks: [
+      { label: "Case study", type: "case", ...cases.wattch },
+      { label: "Source", type: "source", href: links.wattch },
     ],
-    scene: { phase: "build", focus: "wattch", progress: 0.87, framing: { desktop: "focus", portrait: "focus" }, poster: "wattch" },
+    actions: [],
+    scene: { phase: "build", focus: "wattch", progress: 0.87, framing: { desktop: "world", portrait: "focus" }, poster: "wattch" },
+  },
+  {
+    id: "areobot",
+    short: "Areobot",
+    title: "Areobot",
+    summary: notebook.featured.title,
+    body: [notebook.featured.text],
+    actions: [{ label: notebook.featured.label, type: "source", href: links.areobot }],
+    scene: { phase: "build", focus: "areobot", progress: 0.89, framing: { desktop: "world", portrait: "focus" }, poster: "areobot" },
+  },
+  {
+    id: "innovation",
+    short: "Innovation",
+    title: "Innovation Engine",
+    summary: "What did the other player know?",
+    body: ["I built Innovation Engine so I could replay a card game move by move. The tricky part was making the same turn look different from each seat. You can see the card you drew. I only get to see that you drew one."],
+    actions: [{ label: "Source", type: "source", href: links.innovation }],
+    scene: { phase: "build", focus: "innovation", progress: 0.91, framing: { desktop: "world", portrait: "focus" }, poster: "innovation" },
+  },
+  {
+    id: "mcpfs",
+    short: "mcpfs",
+    title: "mcpfs",
+    summary: "Which tools should an agent see?",
+    body: ["I proposed per-server filters for OpenAI’s mcpfs. An agent can search the tools it needs while the rest stay out of its directory and search results."],
+    actions: [{ label: "My mcpfs pull request", type: "source", href: links.mcpfs }],
+    scene: { phase: "build", focus: "mcpfs", progress: 0.93, framing: { desktop: "world", portrait: "focus" }, poster: "mcpfs" },
   },
   {
     id: "about",
@@ -228,7 +313,7 @@ export const chapters: Chapter[] = [
       linkedIn,
       huggingFace,
     ],
-    scene: { phase: "build", focus: "about", progress: 0.94, framing: { desktop: "wide", portrait: "wide" }, poster: "about" },
+    scene: { phase: "build", focus: "about", progress: 0.94, framing: { desktop: "world", portrait: "wide" }, poster: "about" },
   },
   {
     id: "contact",
@@ -244,7 +329,7 @@ export const chapters: Chapter[] = [
       huggingFace,
       cvAction("Download CV"),
     ],
-    scene: { phase: "bloom", focus: "contact", progress: 1, framing: { desktop: "wide", portrait: "wide" }, poster: "bloom" },
+    scene: { phase: "bloom", focus: "contact", progress: 1, framing: { desktop: "world", portrait: "wide" }, poster: "bloom" },
   },
 ];
 
@@ -278,81 +363,11 @@ export const timeline = [
   },
 ] as const;
 
-/** Observed v4 win rates against v3. Each row covers games with and without
- * card drafting, from the held-out evaluation in links.areobot. */
-export const areobotResults = [
-  { players: 2, draft: 57.3, noDraft: 56.2 },
-  { players: 3, draft: 38.2, noDraft: 38.9 },
-  { players: 4, draft: 34.4, noDraft: 31.8 },
-  { players: 5, draft: 24.0, noDraft: 27.9 },
-] as const;
-
-export const notebook = {
-  heading: "From my notebook",
-  featured: {
-    title: "Is winning one game in three any good?",
-    text: "At a table of four, I’ll take it. I trained Areobot, my Terraforming Mars opponent, over 11,200 games. Then I gave v4 one seat and v3 all the others for 1,536 new games.",
-    caption: "Areobot v4 win rate against v3. In a draft, players pick a card and pass the rest around the table.",
-    detail: "The model runs inside the game server. On my M5, a decision took 3.38 ms on average after warm-up using ONNX and WebAssembly.",
-    label: "Training notes and results",
-  },
-  entries: [
-    {
-      title: "What did the other player know?",
-      text: "I built Innovation Engine so I could replay a card game move by move. The tricky part was making the same turn look different from each seat. You can see the card you drew. I only get to see that you drew one.",
-      href: links.innovation,
-      label: "Innovation Engine",
-    },
-    {
-      title: "What if the book never says who spoke?",
-      text: "Hearing the wrong character deliver a line breaks the spell. I gave Whisperbook the option to say “I don’t know.” In one test on 97 passages, it got 50 attributions right and left 47 undecided.",
-      href: "https://github.com/whisperbook-app/whisperbook-speaker-model/blob/main/docs/phase-1.md#L103-L116",
-      label: "Whisperbook evaluation",
-    },
-    {
-      title: "Could I beat a simple baseline?",
-      text: "I tried to isolate the extra power a program draws on a busy machine. Across 15 steady-state measurements in one Wattch experiment, my estimator had a mean absolute error of 0.715 W. The simpler baseline did better at 0.621 W.",
-      href: links.wattch,
-      label: "Wattch source",
-    },
-    {
-      title: "Which tools should an agent see?",
-      text: "I proposed per-server filters for OpenAI’s mcpfs. An agent can search the tools it needs while the rest stay out of its directory and search results.",
-      href: links.mcpfs,
-      label: "My mcpfs pull request",
-    },
-  ],
-  archive: [
-    {
-      id: "bplog",
-      title: "BP Log",
-      text: "Offline browser OCR for blood-pressure monitors: a 54 KB plain-JS CNN (10,123 parameters) reaching 91% full reads on 55 development photos and 99.5% on 187 held-out digits.",
-      href: links.bpLogSource,
-      label: "Code & evaluation",
-    },
-    {
-      title: "Whispbook web studio",
-      text: "Self-hosted React and FastAPI studio for editing documents, casting voices, and rendering audiobook chapters locally.",
-      href: links.whispbookStudio,
-      label: "Source",
-    },
-    {
-      title: "Pocket TTS on Android",
-      text: "Published on-device INT8 speech generation benchmark running on an older OnePlus 6T phone.",
-      href: links.pocketTts,
-      label: "Source",
-    },
-    {
-      title: "Speculative decoding on Apple Silicon",
-      text: "Published negative result comparing draft-model decoding in MLX, documenting where short outputs made it slower.",
-      href: links.speculativeDecoding,
-      label: "Source",
-    },
-  ],
-} as const;
-
 /** Phase stills' alt text for accessible static and fallback views. */
 export const posterAlt = {
+  areobot: "A terracotta Mars globe on a brass stand across the bridge from the island.",
+  innovation: "Three ivory cards fan out over the green felt table on the game terrace.",
+  mcpfs: "A switchboard with looping patch cables beside the Leastward arch.",
   sketch: "Pencil-sketched floating island in a quiet twilight sky, ready to grow from blueprint to living garden.",
   "mcq-scan": "Luminous cyan architectural blueprint of the AI Operations Hub on the floating island.",
   leastward: "Leastward’s stone arch with three gold seals, each smaller than the last.",

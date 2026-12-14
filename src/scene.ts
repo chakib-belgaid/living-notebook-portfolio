@@ -1,6 +1,7 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { phase, yieldTask } from "./performance";
+import { buildProjectTerraces, gamePlots } from "./project-terraces";
 import { gardenSpan } from "./framing";
 import { MAX_TREES } from "./narrative/model";
 
@@ -132,11 +133,13 @@ export type Quality = "full" | "light";
 
 export type LabelFence = { top: number; right: number; bottom: number; left: number };
 
-/* The places' labels stand just above their buildings, kept inside the
-   fence and clear of one another: a label that would run off the stage or
-   under what covers it slides back in, and one that would cover a
-   neighbour moves just above or below it, whichever is the shorter move.
-   Hidden labels keep their anchor; they are placed again once shown. */
+// Preferred offsets from the projected landmarks in the default view.
+// Screen-space collision checks still apply after turning or zooming.
+const directions: Record<string, [number, number]> = {
+  areobot: [-64, -64], innovation: [-76, 62], wattch: [-56, -62],
+  about: [-96, -46], contact: [48, -56], whisperbook: [100, -58],
+  "mcq-scan": [55, -66], leastward: [-75, -45], mcpfs: [0, 76],
+};
 const LABEL_GAP = 6;
 type LabelSizeCache = Map<HTMLElement, { text: string; w: number; h: number }>;
 function placeLabels(
@@ -147,51 +150,50 @@ function placeLabels(
   fence: LabelFence,
   sizeCache: LabelSizeCache,
 ) {
-  const minX = fence.left + LABEL_GAP,
-    maxX = width - fence.right - LABEL_GAP,
-    minY = fence.top + LABEL_GAP,
-    maxY = height - fence.bottom - LABEL_GAP;
-  const boxes = labels.map((h) => {
+  const minX = fence.left + LABEL_GAP, maxX = width - fence.right - LABEL_GAP;
+  const minY = fence.top + LABEL_GAP, maxY = height - fence.bottom - LABEL_GAP;
+  const scale = T.MathUtils.clamp((maxX - minX) / 940, 0.62, 1.15);
+  const boxes = labels.filter(h => !h.hidden).map(h => {
     const [x, y] = anchors.get(h)!;
-    let w = 0,
-      ht = 0;
-    if (!h.hidden) {
-      const text = h.textContent ?? "";
-      const cached = sizeCache.get(h);
-      if (cached && cached.text === text && cached.w > 0) {
-        w = cached.w;
-        ht = cached.h;
-      } else {
-        w = h.offsetWidth;
-        ht = h.offsetHeight;
-        if (w > 0) sizeCache.set(h, { text, w, h: ht });
-      }
+    const text = h.textContent ?? "";
+    let size = sizeCache.get(h);
+    if (!size || size.text !== text || !size.w) {
+      size = { text, w: h.offsetWidth, h: h.offsetHeight };
+      sizeCache.set(h, size);
     }
-    return { h, w, ht, left: x - w / 2, top: y - LABEL_GAP - ht };
+    const [dx, dy] = directions[h.dataset.spot!];
+    const left = T.MathUtils.clamp(x + dx * scale - size.w / 2, minX, Math.max(minX, maxX - size.w));
+    const top = T.MathUtils.clamp(y + dy * scale - size.h / 2, minY, Math.max(minY, maxY - size.h));
+    return { h, x, y, left, top, w: size.w, ht: size.h };
   });
-  const shown = boxes.filter((b) => b.w > 0);
-  for (const b of shown) {
-    b.left = T.MathUtils.clamp(b.left, minX, Math.max(minX, maxX - b.w));
-    b.top = T.MathUtils.clamp(b.top, minY, Math.max(minY, maxY - b.ht));
-  }
-  const fits = (top: number, b: { ht: number }) => top >= minY && top + b.ht <= maxY;
-  const placed: typeof shown = [];
-  for (const b of shown.sort((a, c) => a.top - c.top)) {
-    for (let tries = 0; tries <= placed.length; tries++) {
-      const hit = placed.find(
-        (p) => b.left < p.left + p.w + 2 && p.left < b.left + b.w + 2 && b.top < p.top + p.ht + 2 && p.top < b.top + b.ht + 2,
-      );
-      if (!hit) break;
-      const up = hit.top - b.ht - 2,
-        down = hit.top + hit.ht + 2;
-      const [near, far] = b.top - up <= down - b.top ? [up, down] : [down, up];
-      b.top = fits(near, b) || !fits(far, b) ? near : far;
+  const placed: typeof boxes = [];
+  for (const b of boxes.sort((a, c) => a.top - c.top)) {
+    const fits = (left: number, top: number) => left >= minX && left + b.w <= maxX &&
+      top >= minY && top + b.ht <= maxY && !placed.some(p =>
+        left < p.left + p.w + 4 && left + b.w + 4 > p.left && top < p.top + p.ht + 4 && top + b.ht + 4 > p.top);
+    if (!fits(b.left, b.top)) {
+      // Try both sides of every occupied row. A dense cluster at the screen
+      // edge can require a second column, especially on a rotated phone.
+      const xs = [b.left, ...placed.flatMap(p => [p.left - b.w - 5, p.left + p.w + 5])];
+      const ys = [b.top, ...placed.flatMap(p => [p.top - b.ht - 5, p.top + p.ht + 5])];
+      let best = Infinity, nx = b.left, ny = b.top;
+      for (const x of xs) for (const y of ys) {
+        const d = (x - b.left) ** 2 + (y - b.top) ** 2;
+        if (d < best && fits(x, y)) { best = d; nx = x; ny = y; }
+      }
+      b.left = nx;
+      b.top = ny;
     }
     placed.push(b);
-  }
-  for (const b of boxes) {
-    const tf = `translate3d(${Math.round(b.left)}px,${Math.round(b.top)}px,0)`;
-    if (b.h.style.transform !== tf) b.h.style.transform = tf;
+    const dx = Math.round(b.x - b.left - b.w / 2), dy = Math.round(b.y - b.top - b.ht / 2);
+    const d = Math.hypot(dx, dy);
+    const style = b.h.style;
+    style.transform = `translate3d(${Math.round(b.left)}px,${Math.round(b.top)}px,0)`;
+    // A clamped button should never point at an unrelated building when its
+    // own landmark is offscreen.
+    const show = d < 165 && b.x > minX && b.x < maxX && b.y > minY && b.y < maxY;
+    style.setProperty("--leader", show ? `${d}px` : "0px");
+    style.setProperty("--angle", `${Math.atan2(dy, dx)}rad`);
   }
 }
 
@@ -293,6 +295,10 @@ async function buildGarden(
   scene.add(ground);
 
   const colors = {
+    iron: 0x263645,
+    mars: 0xc6532f,
+    felt: 0x206b53,
+    lamp: 0xffd074,
     stone: 0xe6ddc7,
     light: 0xf1e9d7,
     trim: 0xc9baa0,
@@ -574,6 +580,9 @@ async function buildGarden(
   // The top of the ground at a point, so loose props stand on it instead of floating.
   const levels: [number, number, number, number, number][] = [
     [-5.4, 5.4, -4.35, 4.35, 0.16],
+    [-5.22, -2.08, 5.13, 8.27, 0.16],
+    [-2.11, 0.95, 5.97, 9.13, 0.16],
+    [7.78, 9.56, 1.83, 4.27, 0.16],
     [-5.45, -2.25, -2.45, 2.85, 0.37],
     [1.9, 5.1, -2.9, 2.3, 0.55],
     [-1.55, 1.65, -4.05, -0.15, 0.47],
@@ -1619,6 +1628,9 @@ async function buildGarden(
   box(tileX + 0.56, gateFloor + 0.24, gateZ + 0.72, 0.36, 0.48, 0.36, "stone");
   add(new T.IcosahedronGeometry(0.22, lite ? 0 : 1).scale(1, 1.15, 1), tileX + 0.56, gateFloor + 0.66, gateZ + 0.72, "leaf", [0, 0.5, 0], false);
 
+  await checkpoint("game-terrace");
+  buildProjectTerraces({ box, add });
+
   await checkpoint("floating-island");
   // Watertight sculpted floating-island underside (~260 triangles, 0 extra draw calls):
   // every rock crag is a single closed manifold solid whose consecutive strata share
@@ -1722,6 +1734,13 @@ async function buildGarden(
     "stone",
     0.45,
   );
+  for (const [i, plot] of Object.values(gamePlots).entries()) {
+    const radius = plot === gamePlots.mcpfs ? 0.88 : 1.49;
+    rockCluster(plot.x, plot.z, -0.15,
+      [{ rx: radius, rz: radius, y: -0.88, color: "trim" },
+       { rx: radius * 0.72, rz: radius * 0.8, y: -1.5, color: "iron" }],
+      -2.35, "iron", 9, 23 + i, "stone", 0.65);
+  }
   // West crag spur beneath the Energy Observatory.
   rockCluster(
     -3.55,
@@ -1802,6 +1821,7 @@ async function buildGarden(
   for (const [color, geometries] of batches) {
     const material = new T.MeshStandardMaterial({
       color: colors[color],
+      emissive: color === "lamp" ? 0xffae41 : color === "mars" ? 0x471501 : 0x000000,
       roughness: 0.86,
       metalness: 0,
       transparent: true,
@@ -2658,12 +2678,15 @@ async function buildGarden(
     [2.02, 1.3, 3.11],
     [tileX, 1.75, siteZ],
     [tileX, 1.65, gateZ],
+    [-3.72, 0.52, 7.99], [0.65, 0.52, 8.78], [8.84, 1.8, 3.22],
   ];
-  // Every PBR material evaluates every PointLight per pixel, so desktop uses 2 warm
-  // cluster lights + 1 shared focusLight (3 total instead of 9); phones keep only the glow spheres.
+  // Every PBR material evaluates every PointLight per pixel, so desktop uses four warm
+  // cluster lights + 1 shared focusLight (five in total); phones keep only the glow spheres.
   const lanternClusters: [number, number, number][] = [
     [-0.1, 2.15, -0.35],
     [4.4, 2.15, 0.85],
+    [-1.62, 3.45, 8.9],
+    [9.4, 2.9, 5.2],
   ];
   const lanternLights = (lite ? [] : lanternClusters).map(([x, y, z]) => {
     const light = new T.PointLight(0xffb565, 0, 7.8, 1.35);
@@ -4030,16 +4053,23 @@ async function buildGarden(
   const projected = new T.Vector3();
   const anchors = new Map<HTMLElement, [number, number]>();
   let labelFence: LabelFence = { top: 0, right: 0, bottom: 0, left: 0 };
+  const { areobot, innovation, mcpfs } = gamePlots;
   const points: Record<string, T.Vector3> = {
-    "mcq-scan": new T.Vector3(tileX, 2.85, siteZ),
-    leastward: new T.Vector3(tileX, 2.75, gateZ),
-    whisperbook: new T.Vector3(3.35, 3.55, -0.65),
-    wattch: new T.Vector3(-3.55, 2.75, 0.2),
-    about: new T.Vector3(0.08, 6.25, -1.9),
-    contact: new T.Vector3(2.05, 2.65, 3.15),
+    areobot: new T.Vector3(areobot.x, 2.28, areobot.z),
+    innovation: new T.Vector3(innovation.x, 0.93, innovation.z + 0.44),
+    mcpfs: new T.Vector3(mcpfs.x + 0.36, 0.88, mcpfs.z + 0.36),
+    "mcq-scan": new T.Vector3(tileX, 1.95, siteZ),
+    leastward: new T.Vector3(tileX, 1.9, gateZ),
+    whisperbook: new T.Vector3(3.35, 3.06, -0.65),
+    wattch: new T.Vector3(-3.55, 2.22, 0.2),
+    about: new T.Vector3(0.08, 5.79, -1.9),
+    contact: new T.Vector3(2.05, 1.89, 3.15),
   };
   // Each project frames directly into its landmark architecture at clear spotlight scale.
   const rooms: Record<string, { at: T.Vector3; zoom: number }> = {
+    areobot: { at: new T.Vector3(areobot.x, 1.24, areobot.z), zoom: 2.21 },
+    innovation: { at: new T.Vector3(innovation.x, 1.05, innovation.z), zoom: 2.48 },
+    mcpfs: { at: new T.Vector3(mcpfs.x, 1.1, mcpfs.z), zoom: 2.46 },
     "mcq-scan": { at: new T.Vector3(tileX, 1.25, siteZ), zoom: 1.85 },
     leastward: { at: new T.Vector3(tileX, 1.2, gateZ), zoom: 1.85 },
     whisperbook: { at: new T.Vector3(3.35, 1.65, -0.65), zoom: 1.7 },
@@ -4050,6 +4080,9 @@ async function buildGarden(
   /* A building answers being active, pointed at, or focused: a luminous ground ring
      plus a soft spotlight overhead so the eye goes straight to that landmark. */
   const hoverRadius: Record<string, number> = {
+    areobot: 1.41,
+    innovation: 1.45,
+    mcpfs: 0.85,
     "mcq-scan": 1.32,
     leastward: 1.28,
     whisperbook: 1.58,
@@ -4085,7 +4118,7 @@ async function buildGarden(
   let hoverSpot: string | null = null,
     hoverGlow = 0;
   function placeHover(spot: string) {
-    const p = points[spot];
+    const p = rooms[spot]?.at ?? points[spot];
     const ground = hoverFloorY[spot] ?? groundAt(p.x, p.z);
     const y = (Number.isFinite(ground) ? ground : 0.16) + 0.03;
     hoverMark.position.set(p.x, y, p.z);
@@ -4093,7 +4126,7 @@ async function buildGarden(
     if (focusLight) focusLight.position.set(p.x, y + 2.35, p.z);
   }
   // Centred slightly lower to reveal the sculpted floating rock keel & shards above the dock.
-  const lookDefault = new T.Vector3(0.75, 0.72, -0.35);
+  const lookDefault = new T.Vector3(0.52, 0.72, 1.36);
   const sunColor = new T.Color();
   function applyLight() {
     // 6:00 sunrise, 13:00 high sun, 20:00 sunset.
@@ -4110,12 +4143,12 @@ async function buildGarden(
     sunColor.lerp(new T.Color(0x9fb4e8), night);
     sun.color.copy(sunColor);
     sun.intensity =
-      (0.9 + 2.4 * height) * (1 - night * 0.82) * (1 - overcast * 0.7);
+      (0.9 + 2.4 * height) * (1 - night * 0.59) * (1 - overcast * 0.7);
     sunColor.lerp(new T.Color(0xdfe5ec), overcast * 0.6);
     sun.color.copy(sunColor);
-    sky.intensity = (1.4 + 1.1 * height) * (1 - night * 0.55);
-    sky.color.setHex(0xf7fbff).lerp(new T.Color(0x6d84bd), night);
-    sky.groundColor.setHex(0x839073).lerp(new T.Color(0x2b3550), night);
+    sky.intensity = (1.4 + 1.1 * height) * (1 - night * 0.25);
+    sky.color.setHex(0xf7fbff).lerp(new T.Color(0xa6b8eb), night);
+    sky.groundColor.setHex(0x839073).lerp(new T.Color(0x485474), night);
     fillLight.intensity = 0.7 * (1 - night * 0.6);
     shadowDirty = true;
     invalidate();
@@ -4384,7 +4417,7 @@ async function buildGarden(
       waterMaterial.uniforms.uOpacity.value = smooth(0.46, 0.63, progress);
       waterMaterial.visible = waterMaterial.uniforms.uOpacity.value > 0.003;
       const glow = night * solid;
-      lanternLights.forEach((l) => (l.intensity = glow * 2.15));
+      lanternLights.forEach((l) => (l.intensity = glow * 5.2));
       glowMaterial.opacity = glow * 0.95;
       glowMaterial.visible = glow > 0.01;
       fireflyOpacity.value = night * life;
@@ -4468,11 +4501,15 @@ async function buildGarden(
     if (cameraMoved(drawn)) {
       const band = Math.max(0.05, view.y - view.x);
       const aspect = width / (height * band);
-      const span = gardenSpan(aspect, width);
+      // Fit the whole map beside the opaque reading column. User pan and zoom
+      // still act on the resulting frame. A portrait slot has no column.
+      const column = labelFence.left > 80 ? labelFence.left : 0;
+      const span = column ? Math.max(14.4, 19.8 * height / Math.max(1, width - column)) : gardenSpan(aspect, width);
+      const center = column ? column / (2 * width) : shift.x;
       const half = span / 2 / (1 + focusAmount * focusZoom) / userZoom / room;
       const full = half / band;
-      camera.left = -half * aspect - (shift.x * half + pan.x * half) * aspect * 2;
-      camera.right = half * aspect - (shift.x * half + pan.x * half) * aspect * 2;
+      camera.left = -half * aspect - (center * half + pan.x * half) * aspect * 2;
+      camera.right = half * aspect - (center * half + pan.x * half) * aspect * 2;
       camera.top = (view.x + view.y) * full - shift.y * half * 2 + pan.y * full * 2;
       camera.bottom = camera.top - 2 * full;
       // Leaves and petals keep the same size relative to the garden.

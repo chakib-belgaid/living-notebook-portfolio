@@ -38,6 +38,20 @@ async function asleep(p, tries = 40) {
   throw new Error('the garden kept drawing');
 }
 const view = p => p.evaluate(() => window.__notebookScene.view());
+test('the game terrace and the switchboard open their own chapters from the island', async () => {
+  const p = await live(desktop, '#wattch');
+  try {
+    for (const id of ['areobot', 'innovation', 'mcpfs', 'leastward']) {
+      await waitForSceneSettled(p);
+      const pin = p.locator(`.hotspot[data-spot="${id}"]`);
+      await pin.click();
+      await p.waitForFunction(id => document.activeElement?.id === id + '-title', id);
+      assert.equal(new URL(p.url()).hash, '#' + id);
+      assert.equal(await pin.getAttribute('aria-current'), 'location');
+    }
+    assert.deepEqual(p.errors, []);
+  } finally { await p.context().close(); }
+});
 async function enter(p) {
   await p.locator('[data-explore]').click();
   await p.waitForFunction(() => document.documentElement.dataset.explore === 'true');
@@ -67,7 +81,7 @@ for (const [label, options] of [['desktop', desktop], ['phone', phone]]) {
       const inside = await exploring(p);
       assert.deepEqual(inside, {
         flag: 'true', state: true, bar: true,
-        spots: ['mcq-scan', 'leastward', 'whisperbook', 'wattch', 'about', 'contact'],
+        spots: ['mcq-scan', 'leastward', 'whisperbook', 'wattch', 'areobot', 'innovation', 'mcpfs', 'about', 'contact'],
         focus: true, status: 'Exploring the island. Escape returns to reading.', stagePointer: 'auto',
       });
       if (label === 'phone') {
@@ -100,7 +114,7 @@ for (const [label, options] of [['desktop', desktop], ['phone', phone]]) {
       }));
       assert.deepEqual(
         { ...back, y: Math.abs(back.y - start.y) <= 2 },
-        { flag: null, state: false, focus: true, bar: true, visibleSpots: label === 'phone' ? 1 : 6, chapter: start.chapter, y: true, hash: start.hash, overflow: 'visible', host: label === 'phone' ? start.chapter : 'rail' },
+        { flag: null, state: false, focus: true, bar: true, visibleSpots: label === 'phone' ? 1 : 9, chapter: start.chapter, y: true, hash: start.hash, overflow: 'visible', host: label === 'phone' ? start.chapter : 'rail' },
       );
       // Returning to reading keeps visible ambient motion running.
       await waitForSceneSettled(p);

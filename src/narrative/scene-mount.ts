@@ -258,7 +258,9 @@ export function createSceneMount(controller: NarrativeController) {
       button.dataset.spot = spot;
       button.dataset.chapter = id;
       button.hidden = true;
-      button.textContent = chapterContent(id).short;
+      const label = document.createElement("span");
+      label.textContent = chapterContent(id).short;
+      button.append(label);
       const onHover = () => { if (state.live) garden?.hover(spot); };
       const onLeave = () => requestAnimationFrame(() => {
         if (!state.live || hotspots.some(h => h.matches(":hover, :focus"))) return;
@@ -279,7 +281,7 @@ export function createSceneMount(controller: NarrativeController) {
   }
 
   /** Keep always-visible project building pins synced with active chapter and layout.
-   * Desktop shows all 6 clickable pins around the island; portrait reading shows only
+   * Desktop shows all project pins around the island; portrait reading shows only
    * the active chapter's landmark pin so the compact inline preview stays clean. */
   function syncHotspots() {
     if (!stage || !state.live) {

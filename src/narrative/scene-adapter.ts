@@ -103,6 +103,12 @@ export const sceneCues: Readonly<Record<ChapterId, ScenePoseCue>> = {
     { shift: [0.02, -0.03], room: 0.66 },
     { shift: [0.02, -0.03], room: 0.56 },
   ),
+  areobot: cue("areobot", "build",
+    { progress: 0.89, focus: "areobot", shift: [0, 0], room: 1, mark: "areobot" }),
+  innovation: cue("innovation", "build",
+    { progress: 0.91, focus: "innovation", shift: [0, 0], room: 1, mark: "innovation" }),
+  mcpfs: cue("mcpfs", "build",
+    { progress: 0.93, focus: "mcpfs", shift: [0, 0], room: 1, mark: "mcpfs" }),
   // Journey: The 4-level Central Career Tower rising through lush greenery.
   about: cue(
     "about",
@@ -174,7 +180,10 @@ export function createSceneAdapter(garden: Garden, host: HostKind = "wide"): Sce
       return;
     }
     const pose = poseFor(ref, host);
-    garden.focus(pose.focus, pose.shift[0] + dx, pose.shift[1] + dy, pose.room);
+    // Keep every landmark in view on the wide map. In a narrow inline slot
+    // use a close-up of just the project whose text the visitor is reading.
+    if (host === "wide") garden.focus(null, dx, dy, pose.stage === "sketch" ? 1.17 : 1);
+    else garden.focus(pose.focus, pose.shift[0] + dx, pose.shift[1] + dy, pose.room);
     garden.hover(pose.mark ?? null);
   };
   const applyProgress = (p: number) => {

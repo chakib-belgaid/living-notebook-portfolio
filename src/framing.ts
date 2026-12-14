@@ -7,8 +7,8 @@
 export function gardenSpan(aspect: number, width: number) {
   const slot = width <= 760 && aspect >= 0.75;
   return slot
-    ? Math.max(13.8, 15.6 / aspect)
+    ? Math.max(13.8, 18.5 / aspect)
     : aspect < 0.9
-      ? 17.6 / aspect
+      ? 19.8 / aspect
       : 16.8;
 }

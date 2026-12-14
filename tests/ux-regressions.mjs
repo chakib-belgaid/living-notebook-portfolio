@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { captureScene } from '../scripts/scene-capture.mjs';
+import { chapterIds } from '../src/narrative/model.ts';
 
 export async function headerLayout(page) {
   return page.evaluate(() => {
@@ -75,7 +76,7 @@ export async function assertRuler(page, wide) {
       width: innerWidth, height: innerHeight,
       header: document.querySelector('.masthead').getBoundingClientRect().bottom,
       railShown: getComputedStyle(document.querySelector('.chapter-rail')).display !== 'none',
-      railCount: document.querySelectorAll('.rail-link').length,
+      railChapters: [...document.querySelectorAll('.rail-link')].map(link => link.dataset.railChapter),
       current,
       pauseShown: getComputedStyle(remote).display !== 'none',
       pauseMirrored: remote.getAttribute('aria-pressed') === document.querySelector('[data-scene-control="pause"]').getAttribute('aria-pressed'),
@@ -86,7 +87,7 @@ export async function assertRuler(page, wide) {
       figure: document.querySelector('[data-carbon-figure]').textContent,
     };
   });
-  assert.equal(layout.railCount, 7);
+  assert.deepEqual(layout.railChapters, [...chapterIds]);
   if (wide && layout.width >= 1440) assert.equal(layout.railShown, true, JSON.stringify(layout));
   assert.equal(layout.pauseShown, true, JSON.stringify(layout));
   assert.ok(layout.pauseMirrored, 'the dock pause button mirrors the controls state');

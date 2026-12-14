@@ -3,7 +3,7 @@
    - Strict 3 body sizes (--text-heading, --text-body, --text-sm >= 14px)
    - High-contrast matte-navy reading cards over reactive live sky + floating island
    - Natural 1:1 scrolling (no dwell traps), always-visible clickable 3D pins,
-     scroll-target-group scrollspy, and native top-layer popover controls. */
+     active chapter tracking, and native top-layer popover controls. */
 
 :root {
   --header-clearance: 0px;
@@ -129,6 +129,14 @@
   max-width: 52ch;
 }
 
+.chapter[data-spot] h2 { font-size: clamp(2.1rem, 3.55vw, 3.75rem); }
+.chapter-summary { font: 500 clamp(1.42rem, 1.65vw, 1.7rem)/1.2 var(--display); }
+.chapter-lead .action-case, .chapter-lead .action-source, .chapter-body a.action-source {
+  color: var(--blueprint); font-size: var(--text-body); text-underline-offset: 0.28em;
+}
+.chapter-lead .chapter-actions { margin-bottom: 1rem; }
+.chapter-areobot .chapter-body .win-rates { margin-top: 0.5rem; }
+.chapter[data-spot] .chapter-body a.action-primary { color: var(--action-ink); }
 /* Metrics row (tabular-nums sans, zero monospace, zero borders/cages) */
 .chapter-metrics {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
@@ -244,7 +252,7 @@
   margin-bottom: 0.6rem; color: var(--ink);
 }
 .lab-note p { margin-bottom: 0.25rem; }
-.lab-note .lab-caption { color: var(--muted); font-size: var(--text-sm); margin-block: 0.6rem 0.8rem; }
+.lab-caption { color: var(--muted); font-size: var(--text-sm); margin-block: 0.6rem 0.8rem; }
 .lab-note a { color: var(--blueprint); margin-bottom: 0.35rem; }
 
 /* Each radio reveals its own results, including with scripts disabled. */
@@ -342,13 +350,25 @@
     background: linear-gradient(155deg, color-mix(in oklab, var(--paper-deep) 93%, transparent), color-mix(in oklab, var(--paper-deep) 84%, transparent));
   }
   .chapter-card {
-    padding: 1.25rem 1.45rem 0.9rem;
+    padding: 1.65rem 1.7rem 1.15rem;
     background: var(--slip);
     border: 1px solid var(--glass-edge);
-    border-radius: 14px;
-    box-shadow: var(--glass-sheen), var(--lift);
+    border-radius: 3px;
+    box-shadow: var(--lift);
     contain: layout style;
   }
+  .chapter[data-spot] .chapter-card {
+    display: flex; flex-direction: column;
+    min-height: min(81svh, 54rem);
+    background: color-mix(in oklab, #07142c 89%, transparent);
+    border-color: #506886;
+  }
+  .chapter[data-spot] .chapter-body { margin-top: 1.1rem; flex: 1; display: flex; flex-direction: column; }
+  .chapter[data-spot] .chapter-foot { margin-top: auto; }
+  .chapter[data-spot] h2 { margin-bottom: 0.6rem; }
+  .chapter[data-spot] .chapter-prose { font-size: 1.065rem; line-height: 1.53; }
+  .chapter-lead .chapter-actions { gap: 0.5rem 1.6rem; }
+  .chapter-lead .action-case, .chapter-lead .action-source { font-size: 1.125rem; }
   .chapter .scene-host { display: none; }
   .scene-rail {
     display: block; position: fixed; inset: 0; z-index: 0;
@@ -379,44 +399,39 @@
 /* Building pins: visible during reading AND exploring, clicking jumps to that project! */
 .scene-stage > .scene-hotspots { z-index: 3; pointer-events: none; }
 .hotspot {
-  position: absolute; left: 0; top: 0;
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  min-height: 2.1rem; padding: 0.18rem 0.7rem; white-space: nowrap;
-  background: color-mix(in oklab, var(--paper-deep) 86%, transparent);
-  color: var(--ink);
-  border: 1px solid color-mix(in oklab, var(--ink) 20%, transparent);
-  border-radius: 999px;
-  box-shadow: 0 4px 16px color-mix(in oklab, black 34%, transparent);
-  font-family: var(--sans); font-size: var(--text-sm); font-weight: 500; line-height: 1.2;
-  opacity: 0.84;
-  cursor: pointer; pointer-events: auto;
-  transition: opacity 220ms var(--ease), background-color 220ms var(--ease), color 220ms var(--ease), border-color 220ms var(--ease);
+  --pin-color: #f2f4ff; --pin-bg: #0a162b;
+  --cut: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  position: absolute; left: 0; top: 0; isolation: isolate;
+  padding: 0; border: 0; background: transparent; color: var(--pin-color);
+  font: 500 1.13rem/1.1 var(--display); white-space: nowrap;
+  min-height: 2.45rem; cursor: pointer; pointer-events: auto;
+  filter: drop-shadow(0 2px 3px #02061760);
 }
-.hotspot::before {
-  content: ""; width: 0.42rem; height: 0.42rem; border-radius: 50%;
-  background: var(--accent); flex: none;
+.hotspot span {
+  display: block; position: relative; z-index: 1;
+  background: var(--pin-color); clip-path: var(--cut); padding: 0.48rem 0.78rem 0.35rem;
 }
+.hotspot span::before {
+  content: ""; position: absolute; inset: 1px; z-index: -1;
+  background: var(--pin-bg); clip-path: var(--cut);
+}
+.hotspot::before, .hotspot::after {
+  content: ""; position: absolute; pointer-events: none; top: 50%; left: 50%;
+  background: #f5f3e8; transform-origin: 0 center;
+}
+.hotspot::before { width: var(--leader); height: 1.5px; transform: rotate(var(--angle)); }
 .hotspot::after {
-  content: ""; position: absolute; left: 50%; top: 100%;
-  width: 1px; height: 0.55rem; background: color-mix(in oklab, var(--accent) 55%, transparent);
-  transform: translateX(-50%); pointer-events: none;
+  width: min(7px, var(--leader)); height: 7px; border-radius: 50%;
+  transform: rotate(var(--angle)) translateX(var(--leader)) translate(-50%, -50%);
 }
-.hotspot:hover, .hotspot:focus-visible {
-  opacity: 1;
-  border-color: color-mix(in oklab, var(--ink) 70%, transparent);
-  background: var(--paper-deep);
+.hotspot:is([data-active], :hover, :focus-visible) {
+  --pin-color: #111827; --pin-bg: #ffecb7; z-index: 2;
 }
-.hotspot[data-active] {
-  opacity: 1;
-  background: var(--action); color: var(--action-ink); border-color: var(--action);
-  font-weight: 600;
-  box-shadow: 0 6px 22px color-mix(in oklab, black 46%, transparent);
-}
-.hotspot[data-active]::before { background: var(--paper); }
-.hotspot[data-active]::after { height: 0.8rem; width: 2px; background: var(--action); }
+.hotspot:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 .hotspot[hidden] { display: none; }
-@media (max-width: 899.98px) {
-  .hotspot { min-height: 1.9rem; padding: 0.15rem 0.6rem; font-size: 0.8125rem; }
+@media (max-width: 1150px) {
+  .hotspot { font-size: 0.9rem; min-height: 2.2rem; }
+  .hotspot span { padding: 0.44rem 0.56rem 0.3rem; }
 }
 
 /* ---------- Bottom Dock: Named Scrollspy Rail + Consolidated Utility Popover ---------- */
@@ -434,11 +449,9 @@
   pointer-events: auto;
 }
 
-/* Named chapter scrollspy (desktop only: uses native scroll-target-group + fallback class) */
-.chapter-rail {
-  display: none;
-  scroll-target-group: auto;
-}
+/* Let the controller mark the current chapter even if its link is hidden.
+   Native :target-current would select the closest visible project instead. */
+.chapter-rail { display: none; }
 @media screen and (min-width: 900px) and (min-height: 500px) {
   .ruler-dock {
     inset-inline: calc(var(--card-edge) + 0.85rem) var(--gutter);
@@ -447,6 +460,7 @@
   .ruler { width: 100%; min-width: 0; justify-content: flex-end; gap: 0.3rem; }
   .chapter-rail {
     display: flex; align-items: center; gap: 0.02rem;
+    min-width: 0; overflow-x: auto; scrollbar-width: thin;
     margin-inline-end: auto;
     padding: 0.18rem 0.2rem;
     background: var(--slip);
@@ -460,7 +474,7 @@
     transition: background-color 160ms var(--ease), color 160ms var(--ease);
   }
   .rail-link:hover { color: var(--ink); text-decoration: none; }
-  .rail-link:is(:target-current, .target-current, [aria-current="true"]) {
+  .rail-link[aria-current="true"] {
     background: var(--action); color: var(--action-ink); font-weight: 600;
   }
 }
@@ -491,8 +505,12 @@
 .sky-note[aria-pressed="true"] { border-color: color-mix(in oklab, var(--accent) 55%, transparent); }
 .sky-note-figure, .tally-figure { font-variant-numeric: tabular-nums; font-weight: 600; }
 .sky-note-caption { color: var(--muted); }
-@media (max-width: 1559.98px) {
-  /* Keep the weather & controls pills compact so the 7-chapter rail + tools fit on one crisp row at 1440px (EN & FR) and on 390px mobile. */
+@media (min-width: 1440px) and (max-width: 1760px) {
+  /* The masthead already links to these destinations. Give the projects
+     the full width of the dock when the two sets cannot fit together. */
+  .rail-link:is([href="#intro"], [href="#about"], [href="#contact"]) { display: none; }
+}
+@media (max-width: 1760px) {
   .dock-tools { gap: 0.12rem; padding: 0.18rem 0.22rem; }
   .sky-note, .dock-btn { padding-inline: 0.44rem; gap: 0.24rem; }
   .sky-note-caption { display: none; }

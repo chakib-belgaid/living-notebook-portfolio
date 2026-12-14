@@ -1,6 +1,5 @@
 /** Bottom dock controller (markup in src/render.ts `islandDock()`):
- * - Named chapter scrollspy rail (`.chapter-rail`), syncing `aria-current="true"`
- *   and `.target-current` alongside native CSS `scroll-target-group: auto`.
+ * - Named chapter rail (`.chapter-rail`), syncing `aria-current="true"` with the scene.
  * - Header `.scroll-progress` JS fallback for engines without CSS
  *   `animation-timeline: scroll()`.
  * - Native `#campus-controls` `popover="auto"` state sync (with progressive
@@ -64,7 +63,6 @@ export function createRuler(controller: NarrativeController, scene: RulerScene, 
     for (const [id, link] of railLinks) {
       if (!link) continue;
       const current = id === chapter;
-      link.classList.toggle("target-current", current);
       if (current) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
     }
