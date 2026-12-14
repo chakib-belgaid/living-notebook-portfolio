@@ -578,10 +578,11 @@ export function createSky(
   }
   const night = () =>
     clamp(smooth(19.2, 21.5, hour) + (1 - smooth(5, 6.6, hour)));
+  const growing = () => Math.abs(growthGoal - growth) > 0.0005;
   // The weather and the clouds are still easing toward where they are going.
   function settling() {
     return (
-      Math.abs(growthGoal - growth) > 0.0005 ||
+      growing() ||
       Math.abs(target.cloud - now.cloud) > 0.002 ||
       Math.abs(target.precip - now.precip) > 0.002 ||
       Math.abs(target.wind - now.wind) > 0.05 ||
@@ -632,11 +633,11 @@ export function createSky(
       return;
     }
     wake();
-    // Ambient sky motion alone (slow star twinkles / drifting clouds) needs fewer
-    // repaints than the 3D scene; transitions and weather eases stay uncapped.
+    // Keep chapter transitions in sync with the island. Clouds can take several
+    // seconds to fade in, so weather easing still observes the reading cap.
     const activeFront = now.precip > 0.01 || now.fog > 0.01 || flash > 0.01;
-    const ambientSkyCap = activeFront ? (frameCap || 30) : Math.min(frameCap || 15, 15);
-    if (ambientSkyCap && !dirty && !easing && last >= 0 && ts - last < 1000 / ambientSkyCap - 4) return;
+    const ambientSkyCap = easing ? frameCap : activeFront ? (frameCap || 30) : Math.min(frameCap || 15, 15);
+    if (ambientSkyCap && !dirty && !growing() && last >= 0 && ts - last < 1000 / ambientSkyCap - 4) return;
     // The first frame after a sleep starts the clock again instead of jumping.
     const dt = last < 0 ? 0 : Math.min((ts - last) / 1000, 0.05);
     last = ts;
