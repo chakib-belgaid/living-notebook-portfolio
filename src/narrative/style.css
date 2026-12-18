@@ -190,6 +190,8 @@
 .action {
   display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem;
   font-size: var(--text-sm); font-weight: 500;
+  /* Long labels wrap inside the card at narrow widths and large text sizes. */
+  max-width: 100%; overflow-wrap: anywhere;
 }
 .action-primary {
   padding-inline: 1.15rem; background: var(--action); color: var(--action-ink);
@@ -525,6 +527,13 @@
 }
 .dock-controls-btn .tally-figure { color: var(--accent); padding-inline-start: 0.25rem; border-inline-start: 1px solid var(--hairline); }
 .dock-controls-btn .tally-figure:empty { display: none; }
+/* Wider system fonts (Linux, Android) and long tallies such as
+   "Moins de 0,01 mg CO₂e" truncate the figure instead of pushing
+   Controls past the screen edge. Only the visible text is clipped: the
+   button's accessible name keeps the full figure, and the Carbon footprint
+   panel shows its breakdown. */
+.dock-controls-btn { min-width: 0; flex-shrink: 1; }
+.dock-controls-btn .tally-figure { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 .dock-icon-btn { width: 2.1rem; padding: 0; color: var(--muted); }
 .dock-icon-btn:hover, .dock-icon-btn[aria-pressed="true"] { color: var(--ink); }
