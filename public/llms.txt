@@ -75,7 +75,7 @@ I trained a reinforcement learning opponent for Terraforming Mars over 11,200 ga
 
 I built a deterministic card-game engine with rule plugins, per-player views and replay. The server persists matches in SQLite and streams updates to each seat.
 
-[Engine, SDK and server](https://github.com/chakib-belgaid/innovation)
+[Engine, SDK and server](https://github.com/innovation-gift/innovation)
 
 ### Wattch experiment
 
