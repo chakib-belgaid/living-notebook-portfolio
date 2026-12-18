@@ -10,9 +10,14 @@ export const links = {
   leastward: "https://leastward.dev/",
   leastwardSource: "https://github.com/Mcqscan/leastward",
   areobot: "https://github.com/chakib-belgaid/terraforming-mars/blob/d7e1460a46b541a63550b1b87781baff4560c672/ml/NOTEBOOK.md#L25-L53",
+  areobotPlay: "https://areobot.onrender.com/",
+  areobotWeights: "https://huggingface.co/chakibmed/areobot",
   innovation: "https://github.com/chakib-belgaid/innovation",
+  innovationWeb: "https://github.com/chakib-belgaid/innovation-client",
+  innobot: "https://github.com/chakib-belgaid/innobot/blob/main/docs/TRAINING_REPORT.md",
   mcpfs: "https://github.com/openai/mcpfs/pull/39",
   wattch: "https://github.com/chakib-belgaid/wattch",
+  wattchDocs: "https://chakibbelgaid.com/wattch/",
   bpLogSource: "https://github.com/chakib-belgaid/bp-tracker",
   whisperbookSource: "https://github.com/whisperbook-app/whisperbook-android",
   whisperbookModel: "https://huggingface.co/chakibmed/literary-speaker-attribution-ettin-150m",
@@ -106,6 +111,12 @@ export const notebook = {
     label: "Training notes and results",
   },
   entries: [
+    {
+      title: "Why did my bot make moves that did nothing?",
+      text: "People playing my Innovation bot noticed it often activated cards for no effect. An audit confirmed it: about a quarter of its activations changed nothing. I let it test a move without seeing hidden cards and added a small penalty for wasted moves. On the same 40 starting deals, wasted activations fell from 25.6% to 5.4%. Against the old version, the new one won 62.5% of two-player games.",
+      href: links.innobot,
+      label: "innobot training report",
+    },
     {
       title: "What if the book never says who spoke?",
       text: "Hearing the wrong character deliver a line breaks the spell. I gave Whisperbook the option to say “I don’t know.” In one test on 97 passages, it got 50 attributions right and left 47 undecided.",
@@ -237,7 +248,7 @@ export const chapters: Chapter[] = [
       caption: "Playback and voice controls in the original Android prototype.",
     },
     evidence: {
-      text: "I timed speaker ranking for The Age of Innocence on a Nothing Phone (3). The current app runs offline with installed voices. Downloads, HTTPS imports and optional processing on a paired computer use the network. The modular app is available as source code.",
+      text: "I timed speaker ranking for The Age of Innocence on a Nothing Phone (3). The current app runs offline with installed voices. Since version 2.2, it installs voices and models as separate packs. Downloads, HTTPS imports and optional processing on a paired computer use the network. The modular app is available as source code.",
       kinds: ["public-code", "public-evaluation", "product-capture"],
     },
     titleLinks: [
@@ -263,14 +274,14 @@ export const chapters: Chapter[] = [
       caption: "Deterministic demo output in VS Code Energy Tests (synthetic workflow values).",
     },
     evidence: {
-      text: "Hardware counters include other work running at the same time. Wattch separates data collection from analysis so I can test different estimates against the same trace. I used AI coding assistants for the Rust implementation.",
+      text: "Hardware counters include other work running at the same time. Wattch separates data collection from analysis so I can test different estimates against the same trace. Version 0.6.2 also reads NVIDIA GPUs and Apple Silicon and adds Java, JavaScript and Go clients. I used AI coding assistants for the Rust implementation.",
       kinds: ["public-code", "synthetic-illustration"],
     },
     titleLinks: [
       { label: "Case study", type: "case", ...cases.wattch },
       { label: "Source", type: "source", href: links.wattch },
     ],
-    actions: [],
+    actions: [{ label: "Documentation", type: "source", href: links.wattchDocs }],
     scene: { phase: "build", focus: "wattch", progress: 0.87, framing: { desktop: "world", portrait: "focus" }, poster: "wattch" },
   },
   {
@@ -278,8 +289,12 @@ export const chapters: Chapter[] = [
     short: "Areobot",
     title: "Areobot",
     summary: notebook.featured.title,
-    body: [notebook.featured.text],
-    actions: [{ label: notebook.featured.label, type: "source", href: links.areobot }],
+    body: [notebook.featured.text, "You can play it in your browser at three levels, from a rule-based bot to v4. The free server can take a minute to wake up."],
+    actions: [
+      { label: "Play Areobot", type: "source", href: links.areobotPlay, primary: true },
+      { label: notebook.featured.label, type: "source", href: links.areobot },
+      { label: "Model weights", type: "source", href: links.areobotWeights },
+    ],
     scene: { phase: "build", focus: "areobot", progress: 0.89, framing: { desktop: "world", portrait: "focus" }, poster: "areobot" },
   },
   {
@@ -287,8 +302,12 @@ export const chapters: Chapter[] = [
     short: "Innovation",
     title: "Innovation Engine",
     summary: "What did the other player know?",
-    body: ["I built Innovation Engine so I could replay a card game move by move. The tricky part was making the same turn look different from each seat. You can see the card you drew. I only get to see that you drew one."],
-    actions: [{ label: "Source", type: "source", href: links.innovation }],
+    body: ["I built Innovation Engine to replay a card game move by move. Each seat sees its own version of a turn: you see the card you drew, I only see that you drew one. On top of it I built a web table for friends and bots, and trained innobot, a neural opponent."],
+    actions: [
+      { label: "Engine source", type: "source", href: links.innovation },
+      { label: "Web table source", type: "source", href: links.innovationWeb },
+      { label: "innobot training report", type: "source", href: links.innobot },
+    ],
     scene: { phase: "build", focus: "innovation", progress: 0.91, framing: { desktop: "world", portrait: "focus" }, poster: "innovation" },
   },
   {
