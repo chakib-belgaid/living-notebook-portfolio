@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#020b0e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Where the tokens go in verified code: Rattle's zlib, measured | Chakib Belgaid</title>
+    <meta name="description" content="In the verified zlib that ships with Anthropic's Rattle, proofs are 58% of the text and the executable code is 13.5%. What that means for the cost of verified AI-written code.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://chakibbelgaid.com/writing/rattle-zlib-tokens/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Chakib Belgaid">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Where the tokens go in verified code: Rattle's zlib, measured">
+    <meta property="og:description" content="Proofs are 58% of the text, the executable code 13.5%. Making verified code cheap to generate is a proof problem, not a code problem.">
+    <meta property="og:url" content="https://chakibbelgaid.com/writing/rattle-zlib-tokens/">
+    <meta property="og:image" content="https://chakibbelgaid.com/assets/social/rattle-zlib-en.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Where the tokens go in verified code: Rattle's zlib, measured">
+    <meta name="twitter:description" content="Proofs are 58% of the text, the executable code 13.5%. Making verified code cheap to generate is a proof problem, not a code problem.">
+    <meta name="twitter:image" content="https://chakibbelgaid.com/assets/social/rattle-zlib-en.png">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Where the tokens go in verified code: Rattle's zlib, measured","datePublished":"2026-12-19","inLanguage":"en","url":"https://chakibbelgaid.com/writing/rattle-zlib-tokens/","image":"https://chakibbelgaid.com/assets/social/rattle-zlib-en.png","author":{"@type":"Person","name":"Chakib Belgaid","url":"https://chakibbelgaid.com/","sameAs":["https://github.com/chakib-belgaid","https://www.linkedin.com/in/chakib-belgaid"]}}</script>
+    <link rel="stylesheet" href="/assets/legacy-evidence.css">
+    <script src="/assets/case-evidence.js" defer></script>
+    <style>
+      .evidence-nav{display:flex;flex-wrap:wrap;gap:1rem;padding-block:1.2rem}
+      .portfolio-header{position:static}
+      .post-meta{opacity:.8;margin-top:.6rem}
+      .post-content{max-width:46rem}
+      .post-content pre{overflow-x:auto;padding:1rem;border:1px solid currentColor;border-radius:4px;font-size:.85rem;line-height:1.5;white-space:pre}
+      .post-content figure{margin:1.6rem 0}
+      .post-content figure img{width:100%;height:auto;background:#fff;border-radius:4px}
+      .post-content figcaption{font-size:.85rem;opacity:.8;margin-top:.5rem}
+      .post-content code{font-family:var(--font-mono)}
+    </style>
+  </head>
+  <body class="recruiter-route">
+    <div id="root"><div class="portfolio-site" data-locale="en">
+      <a class="portfolio-skip-link" href="#portfolio-main">Skip to content</a>
+      <header class="portfolio-header"><nav class="portfolio-shell evidence-nav"><a href="/">Chakib Belgaid</a><a href="/#work">Projects</a><a href="/resume/chakib-belgaid-product-engineer-en.pdf">CV</a></nav></header>
+      <main id="portfolio-main"><div class="portfolio-shell">
+        <section class="portfolio-case-hero"><div>
+          <span class="portfolio-section-label">Notes · verified code</span>
+          <h1>Where the tokens go in verified code: Rattle's zlib, measured</h1>
+          <p class="portfolio-case-hero__summary">In the verified zlib that ships with Anthropic's Rattle, proofs are 58% of the text and the executable code is 13.5%. Making verified AI-written code cheap to generate is a proof problem, not a code problem.</p>
+          <p class="post-meta">Chakib Belgaid · 19 December 2026</p>
+        </div></section>
+
+
+        <div class="portfolio-case-content post-content">
+          <figure class="case-figure"><a class="case-figure__open" href="/assets/posts/rattle-zlib/text-by-part.png" data-case-zoom><img src="/assets/posts/rattle-zlib/text-by-part.png" alt="Stacked bar: proofs 57.9%, specs 23.7%, implementation 13.5%, contracts 4.9% of the characters in Rattle's zlib example" width="1344" height="420" loading="eager" decoding="async"><span class="case-figure__hint">View full size</span></a><figcaption>anthropics/rattle at commit 3237c14 · rattle/examples/zlib · characters in non-blank, non-comment lines.</figcaption></figure>
+          <section class="portfolio-case-section" id="tldr"><span class="portfolio-case-section__number">01</span><h2>TL;DR</h2>
+            <ul class="portfolio-case-list">
+              <li>Making the implementation shorter can save at most about 13% of what has to be generated.</li>
+              <li>About 28% of the proof text is mechanical boilerplate (imports, generated goal names), which a tool could fill in.</li>
+              <li>The remaining proof content is where the cost is, and there fewer tokens and cheaper checking pull against each other.</li>
+            </ul>
+          </section>
+
+          <section class="portfolio-case-section" id="context"><span class="portfolio-case-section__number">02</span><h2>Context</h2>
+            <p>Anthropic published <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">Rattle</a> on 17 December 2026 as a research preview. It is a Rust-like, dependently typed language aimed at code written by LLMs.</p>
+            <p>Every function carries <code>requires</code>/<code>ensures</code> contracts. Proofs written in the AnTT proof assistant show that the compiled x86-64 binary meets them. Humans read the contracts, and a machine checks everything else.</p>
+            <figure class="case-figure"><a class="case-figure__open" href="/assets/posts/rattle-zlib/how-rattle-works.png" data-case-zoom><img src="/assets/posts/rattle-zlib/how-rattle-works.png" alt="Flow: Rattle source goes through an unproved front end to MIR, then verified backends to an x86-64 binary; contracts become proof obligations, discharged by the compiler, a tactic or a hand-written proof, and checked by the AnTT proof assistant on MIR" width="1344" height="670" loading="lazy" decoding="async"><span class="case-figure__hint">View full size</span></a><figcaption>How Rattle works, as its README describes it. Dashed: trusted, not proved.</figcaption></figure>
+            <p>If models write most of this, the cost of generating it matters. That depends on which parts of the text are large, so I measured them.</p>
+          </section>
+
+          <section class="portfolio-case-section" id="method"><span class="portfolio-case-section__number">03</span><h2>Method</h2>
+            <p>I counted every <code>.rt</code> and <code>.antt</code> file under <a href="https://github.com/anthropics/rattle/blob/main/rattle/examples/zlib/README.md" target="_blank" rel="noopener noreferrer"><code>rattle/examples/zlib</code></a> at commit <code>3237c14</code> (17 December 2026), following its symlinks into <code>third_party</code>. Blank lines and comments were skipped.</p>
+            <ul class="portfolio-case-list">
+              <li><strong>Implementation:</strong> <code>.rt</code> code, including small CLI and benchmark drivers.</li>
+              <li><strong>Contracts:</strong> <code>requires</code>, <code>ensures</code> and <code>ghost</code> clauses inside <code>.rt</code> files, separated by a keyword rule.</li>
+              <li><strong>Specs:</strong> <code>.antt</code> files under <code>specs/</code>.</li>
+              <li><strong>Proofs:</strong> <code>.antt</code> files under <code>proofs/</code>.</li>
+            </ul>
+            <p>The example holds several implementations that share one specification, plus variants ported from other zlib codebases.</p>
+          </section>
+
+          <section class="portfolio-case-section" id="results"><span class="portfolio-case-section__number">04</span><h2>Results</h2>
+            <p>Proofs are 57.9% of the 926,545 characters, specs 23.7%, inline contracts 4.9%, and the implementation 13.5% (the chart above). In lines, that is 11,352 lines of proofs, 4,938 of specs, 849 of contracts and 5,409 of implementation.</p>
+            <p>By lines the implementation looks bigger, at 24%, because proof lines are about twice as long as code lines.</p>
+          </section>
+
+          <section class="portfolio-case-section" id="proofs"><span class="portfolio-case-section__number">05</span><h2>Inside the proofs</h2>
+            <p>About 28% of the proof text is mechanical. A typical obligation repeats a compiler-generated name three times before the one line that proves it:</p>
+<pre><code>pub symbols-fast-whole-p-then-total-requires-clause-room :
+    needs.symbols-fast-whole-p-then-total-requires-clause-room-goal
+symbols-fast-whole-p-then-total-requires-clause-room known =
+    let v = first_move known.at-cast-then-total in omega (v.bits, v.end, v.reads.few)</code></pre>
+            <figure class="case-figure"><a class="case-figure__open" href="/assets/posts/rattle-zlib/proof-breakdown.png" data-case-zoom><img src="/assets/posts/rattle-zlib/proof-breakdown.png" alt="Stacked bar of proof characters: proof content 72.0%, imports and headers 16.1%, goal signatures 8.2%, repeated names 3.6%" width="1344" height="472" loading="lazy" decoding="async"><span class="case-figure__hint">View full size</span></a><figcaption>proofs/ files of rattle/examples/zlib · parts split by line patterns.</figcaption></figure>
+            <p>Exact duplication is negligible: identical proof bodies account for 0.2% of the text.</p>
+          </section>
+
+          <section class="portfolio-case-section" id="meaning"><span class="portfolio-case-section__number">06</span><h2>What it means</h2>
+            <p>The place to save tokens in verified code is the proofs, not the code. Humans need to read the contracts, but nobody needs to read the proofs.</p>
+            <figure class="case-figure"><a class="case-figure__open" href="/assets/posts/rattle-zlib/pareto-tradeoff.png" data-case-zoom><img src="/assets/posts/rattle-zlib/pareto-tradeoff.png" alt="Illustrative Pareto frontier: tactic-heavy proofs use fewer tokens and more checking, explicit proofs more tokens and cheap checking; the best point moves with prices" width="1344" height="668" loading="lazy" decoding="async"><span class="case-figure__hint">View full size</span></a><figcaption>Illustration of the trade-off, not measured.</figcaption></figure>
+            <ol class="portfolio-case-list">
+              <li><strong>The boilerplate is the easy win.</strong> The compiler already generates the goal names. A model could write only the proof content and let a tool add headers and imports, which would cut about 16% of the whole example. This is a proposal: I have not checked that imports can be worked out reliably.</li>
+              <li><strong>The proof content is a trade-off.</strong> Shorter proofs lean on automatic tactics like <code>omega</code>, which make the checker work harder. Explicit proofs are cheap to check but cost more tokens.</li>
+              <li><strong>The best point sits on a Pareto frontier.</strong> Where to land depends on the price of tokens against the price of checking. A proof is generated once, plus retries, but re-checked on every build, so a codebase that rebuilds often favors explicit proofs. What matters is the cost per accepted proof, since a tactic proof that fails to check means another attempt.</li>
+            </ol>
+          </section>
+
+          <section class="portfolio-case-section" id="caveats"><span class="portfolio-case-section__number">07</span><h2>Caveats and next experiment</h2>
+            <p>These numbers describe the finished files of one example, measured in characters.</p>
+            <ul class="portfolio-case-list">
+              <li><strong>Characters, not tokens.</strong> Proofs use many Unicode symbols (≡, ×, λ), which tend to cost more tokens per character. The proofs' share of tokens is likely higher, but unmeasured.</li>
+              <li><strong>Heuristic categories.</strong> Contracts were separated by keywords, and proof parts by line patterns.</li>
+              <li><strong>Final files only.</strong> Failed proof attempts don't appear, and the repository doesn't say who or what wrote the proofs.</li>
+              <li><strong>One example.</strong> The compiler and ray tracer demos may split differently.</li>
+            </ul>
+            <p>The next step is to draw the frontier: take obligations from this example, prove each one tactic-heavy and explicit, and measure tokens, check time and failure rate. Expressing both axes in joules would put generation and checking on the same scale.</p>
+          </section>
+
+          <section class="portfolio-case-section" id="sources"><span class="portfolio-case-section__number">08</span><h2>Sources</h2>
+            <div class="portfolio-proof-links">
+              <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">anthropics/rattle README</a>
+              <a href="https://github.com/anthropics/rattle/blob/main/rattle/README.md" target="_blank" rel="noopener noreferrer">Rattle compiler README</a>
+              <a href="https://github.com/anthropics/rattle/blob/main/rattle/examples/zlib/README.md" target="_blank" rel="noopener noreferrer">Rattle zlib example README</a>
+            </div>
+          </section>
+        </div>
+      </div></main>
+      <footer class="portfolio-footer"><div class="portfolio-shell evidence-nav"><span>Published 19 December 2026</span><a href="mailto:chakib.belgaid@gmail.com">Contact</a><a href="/">Return to the portfolio</a></div></footer>
+    </div></div>
+  </body>
+</html>
