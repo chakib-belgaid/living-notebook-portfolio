@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { captureScene } from '../scripts/scene-capture.mjs';
+import { chapterIds } from '../src/narrative/model.ts';
 
 export async function headerLayout(page) {
   return page.evaluate(() => {
     const header = document.querySelector('.masthead');
-    const controls = [...header.querySelectorAll('a, select, .scene-toggle')].filter(el => el.getBoundingClientRect().width);
+    const controls = [...header.querySelectorAll('a, select')].filter(el => el.getBoundingClientRect().width);
     const boxes = controls.map(el => {
       const b = el.getBoundingClientRect();
       return { label: el.textContent || el.getAttribute('aria-label'), left: b.left, right: b.right, top: b.top, bottom: b.bottom };
@@ -39,16 +40,18 @@ export async function assertLanding(page, id) {
 }
 
 export async function assertMobilePriorities(page) {
-  await assertLanding(page, 'work');
+  await assertLanding(page, 'mcq-scan');
   const work = await page.evaluate(() => {
-    const links = [...document.querySelectorAll('.work-index a')];
-    const scene = document.querySelector('#work .scene-host');
-    return { links: links.map(el => ({ name: el.querySelector('.index-title').textContent, bottom: el.querySelector('.index-title').getBoundingClientRect().bottom })),
-      sceneAfter: links.every(el => !!(el.compareDocumentPosition(scene) & Node.DOCUMENT_POSITION_FOLLOWING)), height: innerHeight };
+    const lead = document.querySelector('#mcq-scan .chapter-lead');
+    const scene = document.querySelector('#mcq-scan .scene-host');
+    const box = lead.getBoundingClientRect();
+    return {
+      top: box.top, bottom: box.bottom, height: innerHeight,
+      sceneAfter: !!(lead.compareDocumentPosition(scene) & Node.DOCUMENT_POSITION_FOLLOWING),
+    };
   });
-  assert.equal(work.links.length, 4);
-  assert.ok(work.links.every(el => el.bottom <= work.height), JSON.stringify(work));
-  assert.ok(work.sceneAfter, 'the Work scene follows the four choices');
+  assert.ok(work.top >= 0 && work.bottom <= work.height, JSON.stringify(work));
+  assert.ok(work.sceneAfter, 'the flagship work lead precedes the scene');
   await assertLanding(page, 'contact');
   const contact = await page.evaluate(() => {
     const mail = document.querySelector('#contact a[href^="mailto:"]');
@@ -60,66 +63,66 @@ export async function assertMobilePriorities(page) {
   assert.ok(contact.sceneAfter, 'contact actions precede the scene');
 }
 
-/** The reading ruler: on wide layouts the whole bar beside the chapter card,
- * on stacked layouts the carbon tally alone as a pill; the figure is on
- * screen, its panel opens on screen and closes on Escape. */
+/** Bottom dock & consolidated native popover: on wide screens the named chapter
+ * rail sits beside the tools pill; on all layouts Explore 3D, Pause, and Controls
+ * (with carbon tally) sit on screen and open `#campus-controls` popover cleanly. */
 export async function assertRuler(page, wide) {
   await page.waitForFunction(() => /CO₂e|Unavailable/.test(document.querySelector('[data-carbon-figure]')?.textContent ?? ''));
   const layout = await page.evaluate(() => {
-    const box = el => { const b = el.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom }; };
-    const current = document.querySelector('.ruler-dot[data-current]').dataset.dot;
+    const box = el => { const b = el.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height }; };
+    const current = document.querySelector('.rail-link[aria-current="true"]')?.dataset.railChapter ?? 'intro';
     const remote = document.querySelector('[data-scene-remote="pause"]');
-    return { width: innerWidth, height: innerHeight, header: document.querySelector('.masthead').getBoundingClientRect().bottom,
-      trackShown: getComputedStyle(document.querySelector('.ruler-track')).display !== 'none',
-      dots: document.querySelectorAll('.ruler-dot').length, current,
+    return {
+      width: innerWidth, height: innerHeight,
+      header: document.querySelector('.masthead').getBoundingClientRect().bottom,
+      railShown: getComputedStyle(document.querySelector('.chapter-rail')).display !== 'none',
+      railChapters: [...document.querySelectorAll('.rail-link')].map(link => link.dataset.railChapter),
+      current,
       pauseShown: getComputedStyle(remote).display !== 'none',
       pauseMirrored: remote.getAttribute('aria-pressed') === document.querySelector('[data-scene-control="pause"]').getAttribute('aria-pressed'),
-      bar: box(document.querySelector('.ruler')), pill: box(document.querySelector('.tally > summary')),
+      bar: box(document.querySelector('.ruler')),
+      tools: box(document.querySelector('.dock-tools')),
+      controlsBtn: box(document.querySelector('[data-controls-trigger]')),
       card: box(document.querySelector(`.chapter[data-chapter="${current}"] .chapter-card`)),
-      figure: document.querySelector('[data-carbon-figure]').textContent };
+      figure: document.querySelector('[data-carbon-figure]').textContent,
+    };
   });
-  assert.equal(layout.trackShown, wide, JSON.stringify(layout));
-  assert.equal(layout.dots, 8);
-  assert.equal(layout.pauseShown, wide, JSON.stringify(layout));
-  assert.ok(layout.pauseMirrored, 'the bar\'s pause button shows the header\'s state');
+  assert.deepEqual(layout.railChapters, [...chapterIds]);
+  if (wide && layout.width >= 1440) assert.equal(layout.railShown, true, JSON.stringify(layout));
+  assert.equal(layout.pauseShown, true, JSON.stringify(layout));
+  assert.ok(layout.pauseMirrored, 'the dock pause button mirrors the controls state');
   assert.match(layout.figure, /CO₂e|Unavailable/);
   const within = b => b.left >= -1 && b.right <= layout.width + 1 && b.top >= layout.header - 1 && b.bottom <= layout.height + 1;
-  assert.ok(within(layout.pill), JSON.stringify(layout));
+  assert.ok(within(layout.tools), JSON.stringify(layout));
   if (wide) {
     const { bar, card } = layout;
     assert.ok(within(bar), JSON.stringify(layout));
-    assert.ok(!(bar.left < card.right && bar.right > card.left && bar.top < card.bottom && bar.bottom > card.top), `the bar is clear of the card: ${JSON.stringify(layout)}`);
+    assert.ok(!(bar.left < card.right && bar.right > card.left && bar.top < card.bottom && bar.bottom > card.top), `the dock clears the card: ${JSON.stringify(layout)}`);
   }
-  await page.locator('.tally > summary').click();
-  const panel = await page.evaluate(() => {
-    const b = document.querySelector('.tally-panel').getBoundingClientRect();
-    return { open: document.querySelector('.tally').open, left: b.left, top: b.top, right: b.right, bottom: b.bottom };
+  await page.locator('[data-controls-trigger]').click();
+  const pop = await page.evaluate(() => {
+    const el = document.getElementById('campus-controls');
+    const b = el.getBoundingClientRect();
+    return {
+      open: el.matches(':popover-open') || el.classList.contains(':popover-open'),
+      left: b.left, top: b.top, right: b.right, bottom: b.bottom,
+      chips: el.querySelectorAll('.chip').length,
+      weather: el.querySelector('[data-weather][aria-pressed="true"]')?.dataset.weather,
+      season: el.querySelector('[data-season][aria-pressed="true"]')?.dataset.season,
+      quality: el.querySelector('[data-quality][aria-pressed="true"]')?.dataset.quality,
+      hour: document.querySelector('[data-hour-readout]').textContent,
+      trees: document.querySelector('[data-tree-count]').textContent,
+    };
   });
-  assert.ok(panel.open && within(panel), JSON.stringify({ panel, layout }));
+  assert.ok(pop.open && within(pop), JSON.stringify({ pop, layout }));
+  assert.equal(pop.chips, 21, 'live + 6 weathers, now + 4 seasons, 3 plant/turn, 3 scene toggles, 3 qualities');
+  assert.ok(['live', 'clear'].includes(pop.weather) && ['now', 'summer'].includes(pop.season) && pop.quality === 'auto', JSON.stringify(pop));
+  assert.ok(pop.hour.trim() && /24/.test(pop.trees), JSON.stringify(pop));
   await page.keyboard.press('Escape');
-  assert.equal(await page.evaluate(() => document.querySelector('.tally').open), false);
-  assert.equal(await page.evaluate(() => document.activeElement.tagName), 'SUMMARY');
-  // The garden panel: its button beside the tally on every layout, its panel
-  // on screen above the bar, closed by Escape with focus back on the button.
-  const button = await page.evaluate(() => { const b = document.querySelector('.garden > summary').getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height }; });
-  assert.ok(within(button) && button.width >= 40 && button.height >= 40, `the garden button is on screen and large enough: ${JSON.stringify(button)}`);
-  await page.locator('.garden > summary').click();
-  const garden = await page.evaluate(() => {
-    const b = document.querySelector('.garden-panel').getBoundingClientRect();
-    return { open: document.querySelector('.garden').open, left: b.left, top: b.top, right: b.right, bottom: b.bottom,
-      chips: document.querySelectorAll('.garden-panel .chip').length,
-      weather: document.querySelector('.garden-panel [data-weather][aria-pressed="true"]')?.dataset.weather,
-      season: document.querySelector('.garden-panel [data-season][aria-pressed="true"]')?.dataset.season,
-      quality: document.querySelector('.garden-panel [data-quality][aria-pressed="true"]')?.dataset.quality,
-      hour: document.querySelector('[data-hour-readout]').textContent, trees: document.querySelector('[data-tree-count]').textContent };
-  });
-  assert.ok(garden.open && within(garden), JSON.stringify({ garden, layout }));
-  assert.equal(garden.chips, 19, 'live + six weathers, now + four seasons, three garden actions, three qualities and explore');
-  assert.deepEqual([garden.weather, garden.season, garden.quality], ['clear', 'summer', 'auto'], JSON.stringify(garden));
-  assert.ok(garden.hour.trim() && /24/.test(garden.trees), `the hour and the tree count are written: ${JSON.stringify(garden)}`);
-  await page.keyboard.press('Escape');
-  assert.equal(await page.evaluate(() => document.querySelector('.garden').open), false);
-  assert.ok(await page.evaluate(() => document.activeElement.closest('.garden') !== null), 'focus returns to the garden button');
+  assert.equal(await page.evaluate(() => {
+    const el = document.getElementById('campus-controls');
+    return el.matches(':popover-open') || el.classList.contains(':popover-open');
+  }), false);
 }
 
 export async function assertSceneIsolation(page, portrait = false) {

@@ -31,12 +31,18 @@ async function asleep(p, tries = 60) {
   }
   throw new Error('the garden kept drawing');
 }
-/* The garden opens at night (the navy night set). Fennecs are night animals:
-   they are out then too, so a visit needs no change of hour. One test also
-   plants by day, through the panel's hour slider as a visitor would. */
-async function daytime(p) {
-  await p.locator('[data-hour]').evaluate(input => { input.value = '13'; input.dispatchEvent(new Event('input', { bubbles: true })); });
+/* Live weather is reactive by default, and tests/browser-fixture.mjs answers
+   with light rain in Paris (where fennecs shelter out of the rain). Switch to
+   a clear sky through the controls popover as a visitor would, then verify
+   visits both by night (22:00) and by day (13:00). */
+async function setClearSky(p, hour) {
+  await p.locator('#campus-controls [data-weather="clear"]').click();
+  await p.locator('[data-hour]').evaluate((input, h) => {
+    input.value = String(h);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, hour);
   await waitForSceneSettled(p);
+  await p.waitForTimeout(250);
 }
 // SwiftShader draws slowly and the scene's step is capped at 50 ms a frame,
 // so a visit of about ten simulated seconds can take minutes of wall time.
@@ -44,13 +50,14 @@ const VISIT_TIMEOUT = 240000;
 const DESKTOP = { width: 1440, height: 900 };
 const ambientClock = p => p.evaluate(() => document.querySelector('[data-animation-time]').dataset.animationTime);
 
-test('desktop: planting in the default night brings a fennec to the new tree while ambient animation continues', { timeout: 420000 }, async () => {
+test('desktop: planting in a clear night brings a fennec to the new tree while ambient animation continues', { timeout: 420000 }, async () => {
   const p = await live(DESKTOP, '#contact');
   try {
     await waitForSceneSettled(p);
     assert.equal((await garden(p)).visiting, false, 'no visit before planting');
-    await p.locator('.garden > summary').click();
-    assert.ok(Number(await p.locator('[data-hour]').inputValue()) >= 21, 'the garden opens at night');
+    await p.locator('[data-controls-trigger]').click();
+    await setClearSky(p, 22);
+    assert.ok(Number(await p.locator('[data-hour]').inputValue()) >= 21, 'the sky is set to clear night');
     const clock = await ambientClock(p);
     await p.locator('[data-plant-one]').click();
     await p.waitForFunction(() => window.__notebookStats().garden.visiting === true, null, { timeout: 20000 });
@@ -74,8 +81,8 @@ test('desktop: with motion paused, planting brings no visit', { timeout: 240000 
     await waitForSceneSettled(p);
     await p.locator('[data-scene-remote="pause"]').click();
     await p.waitForFunction(() => window.__notebookScene.state().motion === 'user-paused');
-    await p.locator('.garden > summary').click();
-    await daytime(p);
+    await p.locator('[data-controls-trigger]').click();
+    await setClearSky(p, 13);
     await p.locator('[data-plant-one]').click();
     await p.waitForFunction(() => /^1 of 24 trees$/.test(document.querySelector('[data-tree-count]').textContent));
     for (let i = 0; i < 6; i++) {
@@ -91,8 +98,8 @@ test('desktop: pausing mid-visit ends the visit where the fennec stands, and the
   const p = await live(DESKTOP, '#contact');
   try {
     await waitForSceneSettled(p);
-    await p.locator('.garden > summary').click();
-    await daytime(p);
+    await p.locator('[data-controls-trigger]').click();
+    await setClearSky(p, 13);
     await p.locator('[data-plant-one]').click();
     await p.waitForFunction(() => window.__notebookStats().garden.visiting === true, null, { timeout: 20000 });
     await p.locator('[data-scene-remote="pause"]').click();

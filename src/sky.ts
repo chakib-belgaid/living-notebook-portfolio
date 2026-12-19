@@ -110,6 +110,7 @@ export function createSky(
     frame = 0,
     disposed = false,
     dirty = true,
+    frontHasContent = true,
     flash = 0,
     nextFlash = 4;
   let target: Weather = presets.clear;
@@ -224,13 +225,16 @@ export function createSky(
   }
 
   function resize() {
-    dpr = Math.min(devicePixelRatio || 1, 1.5);
+    // Soft sky gradients, drifting clouds, and subtle stars render cleanly at 1× CSS pixels,
+    // cutting 2D canvas fill and GPU texture upload bandwidth by 2.25× on Retina displays.
+    dpr = 1;
     W = back.clientWidth || innerWidth;
     H = back.clientHeight || innerHeight;
     for (const c of [back, front]) {
       c.width = Math.round(W * dpr);
       c.height = Math.round(H * dpr);
     }
+    frontHasContent = true;
     clouds.forEach(buildCloud);
     invalidate();
   }
@@ -254,7 +258,7 @@ export function createSky(
     );
     const storm = target.kind === "storm";
     const snowing = target.kind === "snow";
-    const ease = Math.min(dt * 0.8, 1);
+    const ease = dt <= 0 ? 0 : 1 - Math.exp(-0.85 * dt);
     now.cloud += (target.cloud - now.cloud) * ease;
     now.precip += (target.precip - now.precip) * ease;
     now.wind += (target.wind - now.wind) * ease;
@@ -262,9 +266,13 @@ export function createSky(
 
     const S = dpr;
     bctx.setTransform(S, 0, 0, S, 0, 0);
-    fctx.setTransform(S, 0, 0, S, 0, 0);
     bctx.clearRect(0, 0, W, H);
-    fctx.clearRect(0, 0, W, H);
+    const needsFront = now.precip > 0.01 || now.fog > 0.01 || flash > 0.01;
+    if (needsFront || frontHasContent) {
+      fctx.setTransform(S, 0, 0, S, 0, 0);
+      fctx.clearRect(0, 0, W, H);
+      frontHasContent = needsFront;
+    }
 
     /* Sky wash. */
     let top = mix(mix(pal.day, pal.golden, golden), pal.night, night);
@@ -553,6 +561,7 @@ export function createSky(
       }
     }
     if (flash > 0.01) {
+      frontHasContent = true;
       fctx.fillStyle = `rgba(255,255,250,${flash * 0.45})`;
       fctx.fillRect(0, 0, W, H);
       flash *= Math.pow(0.02, dt);
@@ -569,10 +578,11 @@ export function createSky(
   }
   const night = () =>
     clamp(smooth(19.2, 21.5, hour) + (1 - smooth(5, 6.6, hour)));
+  const growing = () => Math.abs(growthGoal - growth) > 0.0005;
   // The weather and the clouds are still easing toward where they are going.
   function settling() {
     return (
-      Math.abs(growthGoal - growth) > 0.0005 ||
+      growing() ||
       Math.abs(target.cloud - now.cloud) > 0.002 ||
       Math.abs(target.precip - now.precip) > 0.002 ||
       Math.abs(target.wind - now.wind) > 0.05 ||
@@ -623,16 +633,19 @@ export function createSky(
       return;
     }
     wake();
-    // Its own motion alone keeps to the cap (see setFrameCap).
-    if (frameCap && !dirty && !easing && last >= 0 && ts - last < 1000 / frameCap - 4) return;
+    // Keep chapter transitions in sync with the island. Clouds can take several
+    // seconds to fade in, so weather easing still observes the reading cap.
+    const activeFront = now.precip > 0.01 || now.fog > 0.01 || flash > 0.01;
+    const ambientSkyCap = easing ? frameCap : activeFront ? (frameCap || 30) : Math.min(frameCap || 15, 15);
+    if (ambientSkyCap && !dirty && !growing() && last >= 0 && ts - last < 1000 / ambientSkyCap - 4) return;
     // The first frame after a sleep starts the clock again instead of jumping.
     const dt = last < 0 ? 0 : Math.min((ts - last) / 1000, 0.05);
     last = ts;
     dirty = false;
     time += dt;
-    // Growth eases at the garden's rate, so the sky and the garden fill in
-    // together rather than the sky stepping with each notch of a wheel.
-    growth += (growthGoal - growth) * Math.min(dt * 7, 1);
+    // Growth uses frame-rate-independent damping matched to scene.ts so sky and island move in lockstep.
+    growth += (growthGoal - growth) * (dt <= 0 ? 0 : 1 - Math.exp(-7.2 * dt));
+    if (Math.abs(growthGoal - growth) <= 0.0005) growth = growthGoal;
     timed(dt);
   }
   let workMs = 0,

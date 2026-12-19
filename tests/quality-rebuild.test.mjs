@@ -47,12 +47,12 @@ test('phone: Full rebuilds the lighter garden at full detail with the trees and 
       }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-live'] });
     });
     assert.deepEqual(await facts(p).then(f => [f.detail, f.quality, f.rebuilds]), ['low', 'light', 0]);
-    await p.locator('.garden > summary').click();
+    await p.locator('[data-controls-trigger]').click();
     await p.locator('[data-plant-one]').click();
     await p.locator('[data-plant-one]').click();
     await p.waitForFunction(() => /^2 of 24 trees$/.test(document.querySelector('[data-tree-count]').textContent));
     const turned = await p.evaluate(() => window.__notebookScene.view().rotation);
-    await p.locator('.garden-panel [data-quality="full"]').click();
+    await p.locator('#campus-controls [data-quality="full"]').click();
     await p.waitForFunction(() => window.__notebookStats().rebuilds === 1 && !window.__notebookScene.state().rebuilding, null, { timeout: 90000 });
     await p.waitForFunction(ready);
     const full = await facts(p);
@@ -61,7 +61,7 @@ test('phone: Full rebuilds the lighter garden at full detail with the trees and 
     assert.equal(await p.evaluate(() => window.__empty), 0, 'the stage is never empty');
     // The rebuilt garden finishes its one-off actions.
     await waitForSceneSettled(p);
-    await p.locator('.garden-panel [data-quality="light"]').click();
+    await p.locator('#campus-controls [data-quality="light"]').click();
     await p.waitForFunction(() => window.__notebookStats().rebuilds === 2 && !window.__notebookScene.state().rebuilding, null, { timeout: 90000 });
     const light = await facts(p);
     assert.deepEqual([light.detail, light.quality, light.canvases, light.trees, light.chapter], ['low', 'light', 1, '2 of 24 trees', 'whisperbook']);
@@ -71,20 +71,19 @@ test('phone: Full rebuilds the lighter garden at full detail with the trees and 
 });
 
 test('phone: a rebuild while exploring stays exploring with the same view', async () => {
-  const p = await live(phone, '#bplog');
+  const p = await live(phone, '#mcq-scan');
   try {
-    await p.locator('.garden > summary').click();
     await p.locator('[data-explore]').click();
     await p.waitForFunction(() => document.documentElement.dataset.explore === 'true');
     await p.locator('[data-explore-zoom="in"]').click();
     const zoom = await p.evaluate(() => window.__notebookScene.view().zoom);
-    // The panel is closed while exploring; the scene's own API changes the quality.
-    await p.evaluate(() => document.querySelector('.garden-panel [data-quality="full"]').click());
+    // The controls popover is closed while exploring; trigger quality directly.
+    await p.evaluate(() => document.querySelector('#campus-controls [data-quality="full"]').click());
     await p.waitForFunction(() => window.__notebookStats().rebuilds === 1 && !window.__notebookScene.state().rebuilding, null, { timeout: 90000 });
     const after = await p.evaluate(() => ({ exploring: window.__notebookScene.state().exploring, flag: document.documentElement.dataset.explore, zoom: window.__notebookScene.view().zoom, host: window.__notebookScene.state().host, detail: document.querySelector('.scene-garden').dataset.detail }));
     assert.deepEqual(after, { exploring: true, flag: 'true', zoom, host: 'explore', detail: 'full' });
     await p.keyboard.press('Escape');
-    assert.equal(await p.evaluate(() => window.__notebookScene.state().host), 'bplog');
+    assert.equal(await p.evaluate(() => window.__notebookScene.state().host), 'mcq-scan');
     await waitForSceneSettled(p);
   } finally { await p.context().close(); }
 });
@@ -92,8 +91,8 @@ test('phone: a rebuild while exploring stays exploring with the same view', asyn
 test('desktop: Light keeps the full build, so nothing is rebuilt', async () => {
   const p = await live({ viewport: { width: 1440, height: 900 } }, '#about');
   try {
-    await p.locator('.garden > summary').click();
-    await p.locator('.garden-panel [data-quality="light"]').click();
+    await p.locator('[data-controls-trigger]').click();
+    await p.locator('#campus-controls [data-quality="light"]').click();
     await p.waitForTimeout(1000);
     const f = await facts(p);
     assert.deepEqual([f.rebuilds, f.detail, f.quality, f.canvases], [0, 'full', 'light', 1]);

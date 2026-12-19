@@ -8,8 +8,8 @@
 import type { GardenScene } from "./scene-mount";
 
 const LABEL = {
-  both: "Turn the sound on and walk around the garden",
-  walk: "Walk around the garden",
+  both: "Turn the sound on and explore the island",
+  walk: "Explore the island in 3D",
 } as const;
 
 export function createGardenInvite(scene: GardenScene, root: Document = document) {

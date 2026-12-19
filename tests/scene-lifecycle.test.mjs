@@ -108,7 +108,8 @@ function assertAnimating(counts) {
     `the visible garden and sky keep animating: ${JSON.stringify(counts)}`);
 }
 const openControls = async p => {
-  if (await p.locator('#scene-panel').isHidden()) await p.locator('.scene-toggle').click();
+  const open = await p.evaluate(() => document.getElementById('campus-controls')?.matches(':popover-open') ?? false);
+  if (!open) await p.locator('[data-controls-trigger]').click();
 };
 const control = (p, name) => p.locator(`[data-scene-control="${name}"]`);
 
@@ -118,7 +119,7 @@ test('desktop: one renderer and one canvas across chapter and layout changes', a
     await live(p);
     const first = await p.evaluate(() => { const c = document.querySelector('.scene-garden canvas'); c.__marked = true; return document.querySelectorAll('canvas').length; });
     assert.equal(first, 3, 'the garden canvas and the two sky layers');
-    for (const href of ['#work', '#about', '#contact']) {
+    for (const href of ['#mcq-scan', '#about', '#contact']) {
       await p.locator(`.nav-sections a[href="${href}"]`).click();
       await settledOn(p, href.slice(1));
     }
@@ -147,9 +148,10 @@ test('phone: the stage moves between chapter slots, one canvas, and the slice ro
     assert.equal((await scene(p)).host, 'intro');
     // Read on with the finger: the wheel stands in for touch scrolling.
     for (let i = 0; i < 30 && (await scene(p)).chapter === 'intro'; i++) { await p.mouse.wheel(0, 300); await p.waitForTimeout(120); }
-    await p.waitForFunction(() => window.__notebookScene.state().host === 'work', null, { timeout: 20000 });
-    await p.locator('.nav-sections a[href="#work"]').click();
-    await p.locator('.work-index a[href="#whisperbook"]').click();
+    await p.waitForFunction(() => window.__notebookScene.state().host === 'mcq-scan', null, { timeout: 20000 });
+    await p.locator('.nav-sections a[href="#mcq-scan"]').click();
+    await p.locator('#mcq-scan .next-link').click();
+    await p.locator('#leastward .next-link').click();
     await settledOn(p, 'whisperbook');
     assert.equal((await scene(p)).host, 'whisperbook');
     // The Android case round trip lands back on Whisperbook with the scene there.
@@ -165,7 +167,7 @@ test('phone: the stage moves between chapter slots, one canvas, and the slice ro
   } finally { await close(p); }
 });
 
-for (const [path, chapter, poster, progress] of [['/#whisperbook', 'whisperbook', 'whisperbook', 0.66], ['/', 'intro', 'sketch', 0]]) {
+for (const [path, chapter, poster, progress] of [['/#whisperbook', 'whisperbook', 'whisperbook', 0.78], ['/', 'intro', 'sketch', 0]]) {
   test(`${path}: the poster stays until the complete ${chapter} pose is drawn`, async () => {
     let release;
     const gate = new Promise(r => { release = r; });
@@ -273,7 +275,7 @@ test('turning still images on and off again while the scene loads ends with a li
   } finally { release(); await close(p); }
 });
 
-for (const [path, poster, progress] of [['/#contact', 'bloom', 1], ['/?lang=fr#whisperbook', 'whisperbook', 0.66], ['/#wattch', 'wattch', 0.76]]) {
+for (const [path, poster, progress] of [['/#contact', 'bloom', 1], ['/?lang=fr#whisperbook', 'whisperbook', 0.78], ['/#wattch', 'wattch', 0.87]]) {
   test(`deep link ${path}: the first paint shows the ${poster} poster and the scene never draws the sketch`, async () => {
     const p = await open(path);
     try {
@@ -292,12 +294,12 @@ for (const [path, poster, progress] of [['/#contact', 'bloom', 1], ['/?lang=fr#w
 }
 
 test('desktop keeps animating after a deep link and a settled transition to Contact', async t => {
-  const p = await open('/#mcq-scan');
+  const p = await open('/#leastward');
   try {
-    await settledOn(p, 'mcq-scan');
+    await settledOn(p, 'leastward');
     assertAnimating(await over(p, 1500));
     // A passive transition: the visitor reads on into About and Contact.
-    await p.locator('#mcq-scan').hover();
+    await p.locator('#leastward').hover();
     for (let i = 0; i < 60 && (await scene(p)).chapter !== 'contact'; i++) { await p.mouse.wheel(0, 400); await p.waitForTimeout(80); }
     await settledOn(p, 'contact');
     const active = await over(p, 5000);
@@ -326,7 +328,6 @@ test('reading draws ambient life at 30 frames a second at most; exploring draws 
     t.diagnostic(`reading at Contact: ${JSON.stringify(reading)}`);
     assert.ok(reading.garden > 0 && reading.sky > 0, `ambient life goes on while reading: ${JSON.stringify(reading)}`);
     assert.ok(reading.garden <= 33 && reading.sky <= 33, `no more than 30 frames a second while reading: ${JSON.stringify(reading)}`);
-    await p.locator('.garden > summary').click();
     await p.locator('[data-explore]').click();
     await p.waitForFunction(() => document.documentElement.dataset.explore === 'true');
     await p.waitForTimeout(1500);
@@ -349,9 +350,9 @@ test('reading draws ambient life at 30 frames a second at most; exploring draws 
 });
 
 test('phone keeps animating after the transition to Whisperbook settles', async t => {
-  const p = await open('/#bplog', { options: phoneOptions });
+  const p = await open('/#leastward', { options: phoneOptions });
   try {
-    await settledOn(p, 'bplog');
+    await settledOn(p, 'leastward');
     for (let i = 0; i < 60 && (await scene(p)).chapter !== 'whisperbook'; i++) { await p.mouse.wheel(0, 250); await p.waitForTimeout(80); }
     await settledOn(p, 'whisperbook');
     await p.locator('#whisperbook .scene-host').scrollIntoViewIfNeeded();
@@ -364,35 +365,35 @@ test('phone keeps animating after the transition to Whisperbook settles', async 
 });
 
 test('rapid and reverse scrolling resolve directly to the latest chapter, nothing queued', async t => {
-  const p = await open('/#work');
+  const p = await open('/#mcq-scan');
   try {
-    await settledOn(p, 'work');
+    await settledOn(p, 'mcq-scan');
     const before = (await scene(p)).settles;
-    // Five chapters in well under a settle's time.
-    await p.locator('#work').hover();
+    // Four chapters in well under a settle's time.
+    await p.locator('#mcq-scan').hover();
     for (let i = 0; i < 40 && (await scene(p)).chapter !== 'about'; i++) await p.mouse.wheel(0, 500);
     await settledOn(p, 'about');
     const forward = (await scene(p)).settles - before;
-    t.diagnostic(`settles for work → about: ${forward}`);
+    t.diagnostic(`settles for mcq-scan → about: ${forward}`);
     assert.equal(forward, 1, 'one settle, at the destination');
-    // Reverse: back up to BP Log; the build only goes down, it never replays the chapters between.
+    // Reverse: back up to Leastward; the build only goes down, never replaying chapters between.
     await p.evaluate(() => { window.__probe.progress = []; });
-    for (let i = 0; i < 40 && (await scene(p)).chapter !== 'bplog'; i++) await p.mouse.wheel(0, -500);
-    await settledOn(p, 'bplog');
+    for (let i = 0; i < 40 && (await scene(p)).chapter !== 'leastward'; i++) await p.mouse.wheel(0, -500);
+    await settledOn(p, 'leastward');
     const drawn = (await probe(p)).progress;
     assert.ok(drawn.every((v, i) => i === 0 || v <= drawn[i - 1] + 0.0005), `monotonic: ${drawn.slice(0, 12).join(', ')}…`);
-    assert.ok(Math.abs(drawn.at(-1) - 0.52) < 0.005);
+    assert.ok(Math.abs(drawn.at(-1) - 0.6) < 0.005);
     assert.deepEqual(p.errors, []);
   } finally { await close(p); }
 });
 
 test('a hidden tab stops all drawing; on return the latest chapter is posed at once', async t => {
-  const p = await open('/#bplog');
+  const p = await open('/#leastward');
   try {
-    await settledOn(p, 'bplog');
+    await settledOn(p, 'leastward');
     // Read on: a passive transition toward Whisperbook starts, then the tab is hidden.
-    await p.locator('#bplog').hover();
-    for (let i = 0; i < 60 && (await scene(p)).chapter === 'bplog'; i++) { await p.mouse.wheel(0, 200); await p.waitForTimeout(60); }
+    await p.locator('#leastward').hover();
+    for (let i = 0; i < 60 && (await scene(p)).chapter === 'leastward'; i++) { await p.mouse.wheel(0, 200); await p.waitForTimeout(60); }
     await p.evaluate(() => window.__setHidden(true));
     await p.waitForTimeout(300);
     const hidden = await over(p, 2000);
@@ -490,7 +491,7 @@ test('stills on a wide layout: the rail poster follows the chapter', async () =>
   try {
     await p.locator('.nav-sections a[href="#contact"]').click();
     await p.waitForFunction(() => /bloom\.webp$/.test(document.querySelector('[data-scene-host="rail"] img').getAttribute('src')));
-    await p.locator('.work-index a[href="#energy-tools"]').evaluate(a => a.click());
+    await p.locator('.rail-link[data-rail-chapter="energy-tools"]').evaluate(a => a.click());
     await p.waitForFunction(() => /wattch\.webp$/.test(document.querySelector('[data-scene-host="rail"] img').getAttribute('src')));
     assert.deepEqual(p.errors, []);
   } finally { await close(p); }
@@ -502,7 +503,7 @@ test('sound starts only from its own control (F21)', async () => {
     await live(p);
     // Work, CV and Contact clicks, ordinary keys and scrolling.
     await p.evaluate(() => document.addEventListener('click', e => { if (e.target.closest('a[href$=".pdf"], a[href^="mailto:"]')) e.preventDefault(); }));
-    await p.locator('.nav-sections a[href="#work"]').click();
+    await p.locator('.nav-sections a[href="#mcq-scan"]').click();
     await p.locator('.cv-link').click();
     await p.locator('.nav-sections a[href="#contact"]').click();
     await p.locator('#contact a[href^="mailto:"]').first().click();
@@ -542,12 +543,12 @@ test('sound: the click itself makes the audio context; a failed sound module unp
     await p.waitForFunction(() => document.querySelector('[data-scene-control="sound"]').getAttribute('aria-pressed') === 'false');
     assert.equal((await scene(p)).sound, false);
     assert.match(await p.locator('[data-scene-status]').textContent(), /Sound couldn’t start/);
-    // The live region is outside the panel: it is still there when the panel closes (A10).
+    // The live region is outside the popover: it is still there when the popover closes (A10).
     await p.keyboard.press('Escape');
-    assert.equal(await p.locator('#scene-panel').isHidden(), true);
+    assert.equal(await p.evaluate(() => document.getElementById('campus-controls').matches(':popover-open')), false);
     const region = await p.evaluate(() => {
       const el = document.querySelector('[data-scene-status]');
-      return { inPanel: !!el.closest('#scene-panel'), live: el.getAttribute('aria-live'), text: el.textContent };
+      return { inPanel: !!el.closest('#campus-controls'), live: el.getAttribute('aria-live'), text: el.textContent };
     });
     assert.deepEqual({ inPanel: region.inPanel, live: region.live }, { inPanel: false, live: 'polite' });
     assert.match(region.text, /Sound couldn’t start/);
@@ -556,9 +557,9 @@ test('sound: the click itself makes the audio context; a failed sound module unp
 });
 
 test('pause is independent of sound consent and of pose selection (F22)', async () => {
-  const p = await open('/#work');
+  const p = await open('/#mcq-scan');
   try {
-    await settledOn(p, 'work');
+    await settledOn(p, 'mcq-scan');
     await openControls(p);
     await control(p, 'sound').click();
     await control(p, 'pause').click();

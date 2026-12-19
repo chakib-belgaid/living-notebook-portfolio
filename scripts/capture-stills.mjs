@@ -58,6 +58,8 @@ for (const [name, h] of Object.entries(hosts)) {
   await mkdir(out, { recursive: true });
   const page = await browser.newPage(h.page);
   page.on('pageerror', e => errors.push(`${name}: ${e}`));
+  // Keep static fallback posters deterministic (hour 22 twilight, clear, summer).
+  await page.route('**/*open-meteo.com/**', route => route.abort());
   // No sound, no stored preferences: a first visit.
   await page.goto(base + '/');
   await page.waitForFunction(() => window.__notebookScene?.state().live, null, { timeout: 120000 });

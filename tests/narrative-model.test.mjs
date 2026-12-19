@@ -23,10 +23,12 @@ test('resolveFragment: every canonical chapter, with or without #', () => {
 });
 
 test('resolveFragment: legacy aliases land on their chapters and their own anchors', () => {
+  assert.deepEqual(resolveFragment('#work'), { chapter: 'mcq-scan', target: 'mcq-scan' });
   assert.deepEqual(resolveFragment('#wattch'), { chapter: 'energy-tools', target: 'wattch' });
-  // #workshop is the notebook near About, never MCQ Scan.
-  assert.deepEqual(resolveFragment('#workshop'), { chapter: 'about', target: 'workshop' });
-  assert.deepEqual(Object.keys(fragmentAliases).sort(), ['wattch', 'workshop']);
+  assert.deepEqual(resolveFragment('#bplog'), { chapter: 'about', target: 'bplog' });
+  // #workshop opens the notebook at the Areobot experiment.
+  assert.deepEqual(resolveFragment('#workshop'), { chapter: 'areobot', target: 'workshop' });
+  assert.deepEqual(Object.keys(fragmentAliases).sort(), ['agentdiet', 'bplog', 'wattch', 'work', 'workshop']);
 });
 
 test('resolveFragment: unknown, case-only and prototype names resolve to nothing', () => {
@@ -40,25 +42,26 @@ test('resolveFragment: unknown, case-only and prototype names resolve to nothing
 });
 
 test('chapter order and nextChapterId', () => {
-  assert.deepEqual([...chapterIds], ['intro', 'work', 'bplog', 'whisperbook', 'energy-tools', 'mcq-scan', 'about', 'contact']);
+  assert.deepEqual([...chapterIds], ['intro', 'mcq-scan', 'leastward', 'whisperbook', 'energy-tools', 'areobot', 'innovation', 'mcpfs', 'about', 'contact']);
   assert.deepEqual(chapters.map(c => c.id), [...chapterIds]);
-  assert.equal(nextChapterId('intro'), 'work');
+  assert.equal(nextChapterId('intro'), 'mcq-scan');
+  assert.equal(nextChapterId('mcq-scan'), 'leastward');
   assert.equal(nextChapterId('whisperbook'), 'energy-tools');
   assert.equal(nextChapterId('about'), 'contact');
   assert.equal(nextChapterId('contact'), null);
-  assert.equal(chapterOrder('mcq-scan'), 5);
+  assert.equal(chapterOrder('mcq-scan'), 1);
 });
 
-test('activeNavHref: Work covers the index and the four work chapters', () => {
+test('activeNavHref: Work covers all project chapters', () => {
   assert.equal(activeNavHref('intro'), null);
-  for (const id of ['work', 'bplog', 'whisperbook', 'energy-tools', 'mcq-scan']) assert.equal(activeNavHref(id), '#work', id);
+  for (const id of ['mcq-scan', 'leastward', 'whisperbook', 'energy-tools', 'areobot', 'innovation', 'mcpfs']) assert.equal(activeNavHref(id), '#mcq-scan', id);
   assert.equal(activeNavHref('about'), '#about');
   assert.equal(activeNavHref('contact'), '#contact');
 });
 
-test('scene progress follows the P1-tuned values and increases through the story', () => {
+test('scene progress advances monotonically from Sketch through Blueprint and Build to Bloom', () => {
   const progress = Object.fromEntries(chapters.map(c => [c.id, c.scene.progress]));
-  assert.deepEqual(progress, { intro: 0, work: 0.4, bplog: 0.52, whisperbook: 0.66, 'energy-tools': 0.76, 'mcq-scan': 0.84, about: 0.93, contact: 1 });
+  assert.deepEqual(progress, { intro: 0, 'mcq-scan': 0.3, leastward: 0.6, whisperbook: 0.78, 'energy-tools': 0.87, areobot: 0.89, innovation: 0.91, mcpfs: 0.93, about: 0.94, contact: 1 });
 });
 
 test('hrefForTarget keeps every query parameter and drops the hash for the opening', () => {
@@ -70,7 +73,7 @@ test('hrefForTarget keeps every query parameter and drops the hash for the openi
 test('inPageDestination takes over same-document chapter links only', () => {
   const here = 'https://example.test/?lang=ar#intro';
   assert.deepEqual(inPageDestination('#whisperbook', here), { chapter: 'whisperbook', target: 'whisperbook' });
-  assert.deepEqual(inPageDestination('/?lang=ar#workshop', here), { chapter: 'about', target: 'workshop' });
+  assert.deepEqual(inPageDestination('/?lang=ar#workshop', here), { chapter: 'areobot', target: 'workshop' });
   assert.equal(inPageDestination('/?lang=fr#work', here), null, 'another query is another document');
   assert.equal(inPageDestination('/work/whispbook/', here), null);
   assert.equal(inPageDestination('https://github.com/x#work', here), null);

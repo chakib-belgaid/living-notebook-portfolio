@@ -1,20 +1,11 @@
-/** The reading ruler (markup in src/render.ts `ruler()`): the previous
- * page's bottom bar reduced to its scale, on wide layouts only. One row: a
- * scale from the opening to the end that scrolls the page when dragged, with
- * a dot where each chapter begins (its value text names the chapter being
- * read), the carbon tally, and the sound and pause controls, which mirror
- * the header's disclosure (src/narrative/scene-controls.ts binds them).
- * Stacked layouts keep only the tally, a pill in the bottom corner, so the
- * figure stays on screen without a bar over the text.
- *
- * The tally is an odometer of the visit's estimated footprint: reported
- * transfer (src/transfer.ts, Resource Timing through co2.js) plus the
- * measured drawing time of the live scene (src/compute.ts), read from the
- * scene mount. Its panel holds the split, the sources and the method, opens
- * above the figure and closes on Escape or a press elsewhere. The same total
- * goes to the garden's own register on the observatory post. The figure is
- * redrawn on a timer, never while the tab is hidden, and the DOM is written
- * only when a text changes, so translation work and repaints stay rare. */
+/** Bottom dock controller (markup in src/render.ts `islandDock()`):
+ * - Named chapter rail (`.chapter-rail`), syncing `aria-current="true"` with the scene.
+ * - Header `.scroll-progress` JS fallback for engines without CSS
+ *   `animation-timeline: scroll()`.
+ * - Native `#campus-controls` `popover="auto"` state sync (with progressive
+ *   fallback when `HTMLElement.prototype.popover` is unavailable).
+ * - Live visit carbon footprint odometer (co2.js transfer + measured CPU/GPU
+ *   drawing time) and lazy rendering detail meter. */
 import { estimateCompute, type ComputeWork } from "../compute";
 import { createTransferEstimate, formatGrams } from "../transfer";
 import type { MeterStats } from "./render-meter";
@@ -22,7 +13,6 @@ import { chapter as chapterContent } from "./content";
 import type { NarrativeController } from "./controller";
 import { chapterIds, type ChapterId } from "./model";
 
-/** What the ruler needs from the scene mount. */
 export interface RulerScene {
   /** Drawing done so far by every renderer of this visit; null when none ran. */
   work(): ComputeWork | null;
@@ -38,18 +28,18 @@ export interface Ruler {
 
 /** How often the odometer is read. */
 export const TALLY_INTERVAL_MS = 500;
-/** The scale's resolution. */
-const SCALE = 1000;
 
 export function createRuler(controller: NarrativeController, scene: RulerScene, root: Document = document): Ruler | null {
   const dock = root.querySelector<HTMLElement>(".ruler-dock");
   if (!dock) return null;
-  // The dock always carries its bar (render.ts); the markers inside it are optional.
   const bar = dock.querySelector<HTMLElement>(".ruler")!;
-  const dots = new Map(chapterIds.map(id => [id, bar.querySelector<HTMLElement>(`.ruler-dot[data-dot="${id}"]`)]));
-  const sections = new Map(chapterIds.map(id => [id, root.getElementById(id)]));
-  const scrub = bar.querySelector<HTMLInputElement>(".ruler-scrub");
-  const tally = bar.querySelector<HTMLDetailsElement>(".tally");
+  const railLinks = new Map(
+    chapterIds.map(id => [id, bar.querySelector<HTMLAnchorElement>(`.rail-link[data-rail-chapter="${id}"]`)]),
+  );
+  const progressBar = root.querySelector<HTMLElement>(".scroll-progress");
+  const controlsPopover = root.getElementById("campus-controls");
+  const controlsTrigger = bar.querySelector<HTMLButtonElement>("[data-controls-trigger]");
+
   const fields = {
     figure: bar.querySelector<HTMLElement>("[data-carbon-figure]"),
     transfer: bar.querySelector<HTMLElement>("[data-carbon-transfer]"),
@@ -58,8 +48,7 @@ export function createRuler(controller: NarrativeController, scene: RulerScene, 
     computeSource: bar.querySelector<HTMLElement>("[data-compute-source]"),
   };
 
-  // The last English written to each field. Localization rewrites the text
-  // nodes, so the DOM cannot be compared with the next reading directly.
+  // Track last English written so i18n text rewrites do not force redundant DOM updates.
   const written = new WeakMap<HTMLElement, string>();
   const write = (el: HTMLElement | null, text: string) => {
     if (!el || written.get(el) === text) return;
@@ -67,48 +56,39 @@ export function createRuler(controller: NarrativeController, scene: RulerScene, 
     el.textContent = text;
   };
 
-  /* ---------- The chapter being read ---------- */
+  /* ---------- Named chapter scrollspy rail ---------- */
   function mark(chapter: ChapterId) {
     const cue = chapterContent(chapter);
-    for (const [id, dot] of dots) dot?.toggleAttribute("data-current", id === chapter);
     bar.dataset.phase = cue.scene.phase;
-    if (scrub && scrub.getAttribute("aria-valuetext") !== cue.short) scrub.setAttribute("aria-valuetext", cue.short);
+    for (const [id, link] of railLinks) {
+      if (!link) continue;
+      const current = id === chapter;
+      if (current) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }
   }
   const offChange = controller.onChapterChange(chapter => mark(chapter));
   mark(controller.activeChapter());
 
-  /* ---------- The scale ---------- */
-  // Where each chapter begins, as a share of the page's scroll; measured
-  // again whenever the document's height changes (fonts, posters, locale).
-  let measuredHeight = 0;
-  const maxScroll = () => Math.max(1, root.documentElement.scrollHeight - innerHeight);
-  function measure() {
-    measuredHeight = root.documentElement.scrollHeight;
-    const max = maxScroll();
-    for (const [id, dot] of dots) {
-      const section = sections.get(id);
-      if (!dot || !section) continue;
-      const at = Math.min(1, Math.max(0, (section.getBoundingClientRect().top + scrollY) / max));
-      dot.style.setProperty("--at", at.toFixed(4));
-    }
+  /* ---------- Scroll-progress fallback (when animation-timeline: scroll() is absent) ---------- */
+  const nativeScrollTimeline =
+    typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("animation-timeline", "scroll()");
+  let progressFrame = 0;
+  function syncProgress() {
+    progressFrame = 0;
+    if (!progressBar) return;
+    const max = Math.max(1, root.documentElement.scrollHeight - innerHeight);
+    const ratio = Math.min(1, Math.max(0, scrollY / max));
+    progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
   }
-  let frame = 0;
-  function sync() {
-    frame = 0;
-    if (root.documentElement.scrollHeight !== measuredHeight) measure();
-    // The visitor's own drag is not overwritten.
-    if (scrub && root.activeElement !== scrub) scrub.value = String(Math.round((scrollY / maxScroll()) * SCALE));
+  const scheduleProgress = () => { if (!progressFrame) progressFrame = requestAnimationFrame(syncProgress); };
+  if (progressBar && !nativeScrollTimeline) {
+    addEventListener("scroll", scheduleProgress, { passive: true });
+    addEventListener("resize", scheduleProgress);
+    syncProgress();
   }
-  const schedule = () => { if (!frame) frame = requestAnimationFrame(sync); };
-  const onInput = () => { scrollTo({ top: (Number(scrub!.value) / SCALE) * maxScroll(), behavior: "instant" }); };
-  const onResize = () => { measure(); schedule(); };
-  scrub?.addEventListener("input", onInput);
-  addEventListener("scroll", schedule, { passive: true });
-  addEventListener("resize", onResize);
-  measure();
-  sync();
 
-  /* ---------- The tally ---------- */
+  /* ---------- Carbon tally ---------- */
   const transfer = createTransferEstimate();
   function draw() {
     const moved = transfer.read();
@@ -127,21 +107,7 @@ export function createRuler(controller: NarrativeController, scene: RulerScene, 
   const onVisibility = () => { if (!root.hidden) draw(); };
   root.addEventListener("visibilitychange", onVisibility);
 
-  // The panel closes like a popover: on Escape, or a press anywhere else.
-  const onKey = (event: KeyboardEvent) => {
-    if (!tally || event.key !== "Escape" || !tally.open) return;
-    tally.open = false;
-    tally.querySelector<HTMLElement>("summary")?.focus();
-  };
-  const onPress = (event: Event) => {
-    if (tally?.open && !tally.contains(event.target as Node)) tally.open = false;
-  };
-  tally?.addEventListener("keydown", onKey);
-  root.addEventListener("pointerdown", onPress);
-
-  /* ---------- The rendering detail ---------- */
-  // Optional and lazy: the meter's code loads on the first press, and it
-  // samples only while shown. Closing the panel stops it as well.
+  /* ---------- Lazy rendering detail meter ---------- */
   const meterButton = bar.querySelector<HTMLButtonElement>("[data-meter-open]");
   const meterBox = bar.querySelector<HTMLElement>("[data-render-meter]");
   let meter: { destroy(): void } | null = null;
@@ -160,7 +126,6 @@ export function createRuler(controller: NarrativeController, scene: RulerScene, 
     if (!meterBox || !meterButton) return;
     meterOpening = true;
     const { mountRenderMeter } = await import("./render-meter");
-    // Closed or destroyed while the code was loading.
     if (!meterOpening) return;
     meterOpening = false;
     meter = mountRenderMeter(meterBox, scene);
@@ -169,25 +134,63 @@ export function createRuler(controller: NarrativeController, scene: RulerScene, 
     meterButton.textContent = "Hide rendering detail";
   }
   const onMeterButton = () => { if (meter || meterOpening) hideMeter(); else void showMeter(); };
-  const onTallyToggle = () => { if (!tally?.open) hideMeter(); };
   meterButton?.addEventListener("click", onMeterButton);
-  tally?.addEventListener("toggle", onTallyToggle);
+
+  /* ---------- Consolidated Controls popover (native + fallback) ---------- */
+  const nativePopover = !!controlsPopover && Object.hasOwn(HTMLElement.prototype, "popover");
+  let fallbackOpen = false;
+  const onPopoverToggle = (event: Event) => {
+    const open = (event as ToggleEvent).newState === "open";
+    controlsTrigger?.setAttribute("aria-expanded", String(open));
+    if (!open) hideMeter();
+  };
+  const setFallbackOpen = (open: boolean) => {
+    if (!controlsPopover) return;
+    fallbackOpen = open;
+    controlsPopover.classList.toggle(":popover-open", open);
+    controlsTrigger?.setAttribute("aria-expanded", String(open));
+    if (!open) hideMeter();
+  };
+  const onFallbackClick = () => setFallbackOpen(!fallbackOpen);
+  const onFallbackKey = (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || !fallbackOpen) return;
+    setFallbackOpen(false);
+    controlsTrigger?.focus();
+  };
+  const onFallbackOutside = (event: Event) => {
+    if (!fallbackOpen || !controlsPopover) return;
+    const target = event.target as Node;
+    if (!controlsPopover.contains(target) && !controlsTrigger?.contains(target)) setFallbackOpen(false);
+  };
+
+  if (controlsPopover && nativePopover) {
+    controlsPopover.addEventListener("toggle", onPopoverToggle);
+  } else if (controlsPopover && controlsTrigger) {
+    controlsTrigger.addEventListener("click", onFallbackClick);
+    root.addEventListener("keydown", onFallbackKey);
+    root.addEventListener("pointerdown", onFallbackOutside, true);
+  }
 
   dock.hidden = false;
 
   return {
     destroy() {
       clearInterval(timer);
-      cancelAnimationFrame(frame);
+      cancelAnimationFrame(progressFrame);
       root.removeEventListener("visibilitychange", onVisibility);
-      root.removeEventListener("pointerdown", onPress);
-      tally?.removeEventListener("keydown", onKey);
-      tally?.removeEventListener("toggle", onTallyToggle);
+      if (progressBar && !nativeScrollTimeline) {
+        removeEventListener("scroll", scheduleProgress);
+        removeEventListener("resize", scheduleProgress);
+      }
+      if (controlsPopover && nativePopover) {
+        controlsPopover.removeEventListener("toggle", onPopoverToggle);
+      } else if (controlsPopover && controlsTrigger) {
+        controlsTrigger.removeEventListener("click", onFallbackClick);
+        root.removeEventListener("keydown", onFallbackKey);
+        root.removeEventListener("pointerdown", onFallbackOutside, true);
+      }
       meterButton?.removeEventListener("click", onMeterButton);
       hideMeter();
-      scrub?.removeEventListener("input", onInput);
-      removeEventListener("scroll", schedule);
-      removeEventListener("resize", onResize);
       offChange();
       transfer.dispose();
       dock.hidden = true;

@@ -1,32 +1,13 @@
-/* The narrative document: one sticky header, eight chapters in ordinary
-   flow, and reserved scene geometry. Every host reserves its size here,
-   before any script, font, poster or canvas arrives.
+/* Living Island Narrative Stylesheet
+   - Strict 2 font families (--display Newsreader, --sans body/UI)
+   - Strict 3 body sizes (--text-heading, --text-body, --text-sm >= 14px)
+   - High-contrast matte-navy reading cards over reactive live sky + floating island
+   - Natural 1:1 scrolling (no dwell traps), always-visible clickable 3D pins,
+     active chapter tracking, and native top-layer popover controls. */
 
-   Responsive contract (IMPLEMENTATION_PLAN §4.2), one rule set per range:
-   - < 700px (portrait/small): 20px gutters, 17px body, 38–44px opening
-     heading; each chapter's own scene slot (~45svh, 220–400px) sits inline
-     between its lead and body; header rows follow available space.
-   - 700–899px: the same stacked narrative with a wrapping header (a split
-     would leave the text column under 420px).
-   - >= 900px and >= 500px tall (WIDE_LAYOUT_QUERY in model.ts): the scene
-     rail fills the viewport behind the page and each chapter reads in a
-     420–520px translucent card at the left gutter (the user's G2 decision,
-     2 November 2026, restoring the previous page's layout; moved from the
-     centred 82rem column to the viewport's edge on the user's request the
-     same day, so the garden has the rest of the width); the per-chapter
-     hosts are not displayed.
-   - Short landscape (< 500px tall): stacked, compact scene slot, the header
-     scrolls away instead of covering a third of the screen.
-   Explicit jumps and fragment landings clear the header through
-   --header-clearance (0 when the header is not sticky). */
 :root {
   --header-clearance: 0px;
   --gutter: 1.25rem;
-  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  /* The instrument voice: figures that were measured (a chapter's readings,
-     its place in the count, the carbon tally). A system face, so it costs
-     the visit no bytes. */
-  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 @media (min-width: 700px) {
   :root { --gutter: 2rem; }
@@ -35,671 +16,673 @@
   :root { --header-clearance: 0px; }
 }
 
-/* Header rows follow their contents, including enlarged and translated text.
-   Before enhancement it stays in flow, so native fragment landings need no
-   estimated offset. header.ts publishes the measured sticky clearance. */
+/* ---------- Header (single compact row, borderless over hero, scroll progress) ---------- */
 .masthead {
-  position: relative; z-index: 10;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem;
-  min-height: 4.5rem; padding-block: 0.35rem;
-  padding-inline: max(var(--gutter), calc((100% - 82rem) / 2));
-  /* Glass over the sky: thin enough that the header takes the sky's colour,
-     with a faint sheen and a light lower edge. */
-  background:
-    linear-gradient(to bottom, color-mix(in srgb, white 5%, transparent), transparent),
-    color-mix(in srgb, var(--paper) 38%, transparent);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+  position: relative; z-index: 15;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem;
+  min-height: 4.25rem; padding-block: 0.45rem;
+  padding-inline: var(--gutter);
+  background: var(--paper-deep);
   border-bottom: 1px solid var(--glass-edge);
-  box-shadow: inset 0 -1px 0 color-mix(in srgb, black 14%, transparent), 0 10px 30px -22px color-mix(in srgb, black 70%, transparent);
 }
 .enhanced .masthead { position: sticky; top: 0; }
 .enhanced .masthead[data-flow] { position: relative; }
 @media (max-height: 499.98px) and (orientation: landscape) {
   .enhanced .masthead { position: relative; }
 }
+
 .owner {
   display: inline-flex; align-items: center; min-height: 2.75rem;
   margin-inline-end: auto; max-width: 100%; overflow-wrap: anywhere;
-  font-size: 1.125rem; line-height: 1.15; text-decoration: none;
+  font-family: var(--display); font-size: 1.3rem; font-weight: 550; letter-spacing: -0.015em;
+  line-height: 1.15; text-decoration: none;
 }
-.primary-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; min-width: 0; }
-.nav-sections { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; }
+.primary-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; min-width: 0; }
+.nav-sections { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem; min-width: 0; }
 .nav-sections a {
-  display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.5rem;
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.55rem;
   max-width: 100%; overflow-wrap: anywhere;
-  font-family: var(--sans); font-size: 0.9375rem; text-decoration: none;
+  font-size: var(--text-sm); font-weight: 450; text-decoration: none; color: var(--muted);
+  transition: color 160ms var(--ease);
 }
-.nav-sections a:hover, .nav-sections a[aria-current] { text-decoration: underline; text-underline-offset: 0.45em; }
+.nav-sections a:hover, .nav-sections a[aria-current] {
+  color: var(--ink);
+  text-decoration: underline; text-underline-offset: 0.45em; text-decoration-thickness: 2px;
+}
 .cv-link {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 2.5rem; min-width: 2.75rem; max-width: 100%; padding: 0.2rem 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent); border-radius: 2px;
-  font-family: var(--sans); font-size: 0.875rem; line-height: 1.2; text-align: center; text-decoration: none;
-  overflow-wrap: anywhere;
+  min-height: 2.35rem; min-width: 2.75rem; max-width: 100%; padding: 0.2rem 0.8rem;
+  border: 1px solid color-mix(in oklab, var(--ink) 40%, transparent); border-radius: 6px;
+  font-size: var(--text-sm); font-weight: 500; line-height: 1.2; text-decoration: none;
+  transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
 }
-.cv-link:hover { border-color: var(--ink); }
-.masthead .language-picker select { font-family: var(--sans); font-size: 0.8125rem; }
-@media (max-width: 699.98px) {
-  .owner { flex: 1 1 calc(100% - 5rem); }
-  .masthead .language-picker { order: 1; }
-  .primary-nav { order: 2; flex: 1 1 calc(100% - 4rem); }
-  .scene-controls { order: 3; margin-inline-start: auto; }
-  .nav-sections { flex: 1 1 auto; justify-content: space-between; }
+.cv-link:hover { border-color: var(--ink); background: color-mix(in oklab, var(--ink) 8%, transparent); }
+
+/* Thin CSS scroll-driven progress bar along the bottom edge of the header. */
+.scroll-progress {
+  position: absolute; inset-inline: 0; bottom: -1px; height: 2px;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes grow-reading-progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    .scroll-progress {
+      animation: grow-reading-progress auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
 }
 
-/* Chapters. */
+@media (max-width: 699.98px) {
+  .owner { flex: 1 1 calc(100% - 5.5rem); }
+  .masthead .language-picker { order: 1; }
+  .primary-nav { order: 2; flex: 1 1 100%; }
+  .nav-sections { flex: 1 1 auto; justify-content: flex-start; gap: 0.4rem; }
+}
+
+/* ---------- Narrative flow & reading cards ---------- */
 .narrative { max-width: 82rem; margin-inline: auto; padding-inline: var(--gutter); }
-.chapter { position: relative; display: flex; flex-direction: column; padding-block: 2.25rem 1.5rem; border-bottom: 1px solid var(--hairline); }
+.chapter {
+  position: relative; display: flex; flex-direction: column;
+  padding-block: 2rem 1.75rem;
+  border-bottom: 1px solid var(--hairline);
+}
 .chapter-contact { border-bottom: 0; }
 .chapter-lead, .chapter-body { min-width: 0; overflow-wrap: break-word; }
-/* Alias targets (#wattch) sit at the chapter top, outside the flow. */
 .fragment-alias { position: absolute; top: 0; inset-inline-start: 0; width: 1px; height: 1px; }
-/* Every fragment and focus target clears the sticky header, with a little
-   air: chapters, alias anchors, the notebook and headings with ids. */
-.chapter, .fragment-alias, .notebook, .chapter :is(h1, h2, h3)[id], .chapter :is(a, button, select) { scroll-margin-top: calc(var(--header-clearance) + 0.75rem); }
-
-.chapter-label {
-  margin-bottom: 0.9rem;
-  font-family: var(--sans); font-size: 0.75rem; line-height: 1.5; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--muted);
+.chapter, .fragment-alias, .lab-notebook, #bplog, .chapter :is(h1, h2, h3)[id], .chapter :is(a, button, select, summary) {
+  scroll-margin-top: calc(var(--header-clearance) + 1rem);
 }
-.chapter h1, .chapter h2 { letter-spacing: -0.01em; text-wrap: balance; }
-/* The opening claim is a full sentence: sized to set in three lines. */
-.chapter h1 { font-size: clamp(2.1rem, 1.2rem + 3.6vw, 3rem); line-height: 1.06; font-weight: 450; margin-bottom: 1.1rem; }
-.chapter h2 { font-size: clamp(2.125rem, 1.5rem + 2.2vw, 3.25rem); line-height: 1.08; font-weight: 450; margin-bottom: 0.75rem; }
-/* A project chapter leads with its question. Its name is the heading, set
-   small on one line with the kind of work; the question has the display size. */
-.chapter-kicker { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.8rem; margin-bottom: 0.7rem; }
-.chapter .chapter-kicker h2 { margin: 0; font-size: 1.3125rem; line-height: 1.3; font-weight: 550; letter-spacing: 0; }
-.chapter-kicker .chapter-label { margin: 0; }
-/* The place in the house sits close above the line it names. */
-.chapter-place-label:has(+ .chapter-kicker, + .chapter-label) { margin-bottom: 0.35rem; }
-.chapter-subtitle {
-  margin-bottom: 1rem;
-  font-size: clamp(1.9rem, 1.45rem + 1.5vw, 2.6rem); line-height: 1.1; font-weight: 450; letter-spacing: -0.01em;
+
+/* Display typography (exempt hero H1 + clean Newsreader section H2) */
+.chapter h1 {
+  font-family: var(--display);
+  font-size: clamp(2.35rem, 1.5rem + 3vw, 3.75rem);
+  line-height: 1.04; font-weight: 450; letter-spacing: -0.028em;
+  margin-bottom: 0.9rem;
+}
+.chapter h2 {
+  font-family: var(--display);
+  font-size: clamp(1.85rem, 1.45rem + 1.2vw, 2.35rem);
+  line-height: 1.12; font-weight: 480; letter-spacing: -0.02em;
+  margin-bottom: 0.25rem;
+}
+
+.chapter-meta {
+  margin-bottom: 0.75rem;
+  font-family: var(--display); font-style: italic; font-weight: 400;
+  font-size: var(--text-body); color: var(--accent);
+}
+.chapter-summary {
+  margin-bottom: 0.7rem;
+  font-size: var(--text-heading); line-height: 1.32; font-weight: 500; color: var(--ink);
   text-wrap: balance;
 }
-.chapter-motivation, .chapter-decision p, .timeline p { font-size: 1.0625rem; line-height: 1.6; }
-.chapter-intro .chapter-motivation { font-size: 1.125rem; max-width: 34rem; }
-.chapter-annotation {
-  margin-block: 0.75rem 0; max-width: 27rem;
-  font-size: 0.9375rem; line-height: 1.45; font-style: italic; color: var(--muted);
+.chapter-prose {
+  font-size: var(--text-body); line-height: 1.58; color: color-mix(in oklab, var(--ink) 90%, var(--muted));
+  max-width: 52ch;
 }
-/* The tally is an enhancement, so the sentence that points at it is too. */
-:root:not(.enhanced) .tally-cue { display: none; }
-.chapter-contact .chapter-annotation { margin-bottom: 0.9rem; }
 
-.chapter-decision { margin-block: 0.25rem 1.25rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--accent); }
-.chapter-decision h3, .chapter-measured h3, .notebook h3 {
-  margin-bottom: 0.4rem;
-  font-family: var(--sans); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+.chapter[data-spot] h2 { font-size: clamp(2.1rem, 3.55vw, 3.75rem); }
+.chapter-summary { font: 500 clamp(1.42rem, 1.65vw, 1.7rem)/1.2 var(--display); }
+.chapter-lead .action-case, .chapter-lead .action-source, .chapter-body a.action-source {
+  color: var(--blueprint); font-size: var(--text-body); text-underline-offset: 0.28em;
 }
-.chapter-decision h3 { color: var(--accent); }
-
-/* Measured: the figures the linked evidence reports, each beside what it
-   counts. The figure leads visually; in the markup the term names it. */
-.chapter-measured { margin-block: 0.25rem 1.1rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--blueprint); }
-.chapter-measured h3 { color: var(--blueprint); }
-.chapter-measured dl { display: grid; gap: 0.3rem; margin: 0; }
-/* A row while both fit; with enlarged text on a narrow screen the caption
-   drops under its figure instead of pushing the page wider. */
-.chapter-measured dl > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; }
-.chapter-measured dd {
-  order: -1; flex: 0 0 7.25rem; max-width: 100%; margin: 0; white-space: nowrap; unicode-bidi: isolate;
-  font-family: var(--mono); font-size: 1rem; line-height: 1.4; font-variant-numeric: tabular-nums;
+.chapter-lead .chapter-actions { margin-bottom: 1rem; }
+.chapter-areobot .chapter-body .win-rates { margin-top: 0.5rem; }
+.chapter[data-spot] .chapter-body a.action-primary { color: var(--action-ink); }
+/* Metrics row (tabular-nums sans, zero monospace, zero borders/cages) */
+.chapter-metrics {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.55rem 0.85rem;
+  margin: 0.2rem 0 0.8rem; padding-block: 0.65rem;
+  border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
 }
-.chapter-measured dt { flex: 1 1 9rem; min-width: 0; font-family: var(--sans); font-size: 0.8125rem; line-height: 1.45; color: var(--muted); }
+.chapter-metrics > div { display: flex; flex-direction: column; gap: 0.12rem; }
+.chapter-metrics dd {
+  margin: 0; font-size: var(--text-heading); font-weight: 600; line-height: 1.15;
+  color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.chapter-metrics dt {
+  font-size: var(--text-sm); line-height: 1.3; color: var(--muted);
+}
 
-.chapter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin-block: 0.5rem 1rem; }
-.action { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem; font-family: var(--sans); font-size: 0.9375rem; }
-.action-icon { font-size: 0.9em; }
+/* Product screenshots & minimalist architecture diagrams bridging 3D -> software */
+.chapter-preview { margin: 0 0 0.8rem; }
+.chapter-preview figcaption {
+  margin-top: 0.35rem; font-size: var(--text-sm); line-height: 1.38; color: var(--muted);
+}
+.preview-trigger {
+  position: relative; display: block; overflow: hidden; border-radius: 8px;
+  border: 1px solid var(--hairline); background: var(--paper); text-decoration: none;
+}
+.preview-trigger img {
+  display: block; width: 100%; max-height: 9.75rem; object-fit: cover; object-position: top center;
+  transition: transform 220ms var(--ease);
+}
+.preview-trigger:hover img { transform: scale(1.02); }
+.preview-zoom {
+  position: absolute; inset-inline-end: 0.55rem; bottom: 0.55rem;
+  padding: 0.25rem 0.6rem; border-radius: 6px;
+  background: color-mix(in oklab, var(--paper-deep) 88%, transparent);
+  border: 1px solid var(--hairline); font-size: var(--text-sm); color: var(--ink);
+}
+
+.arch-flow {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.4rem;
+  padding: 0.75rem 0.85rem; border-radius: 8px;
+  background: color-mix(in oklab, var(--paper) 65%, transparent);
+  border: 1px solid var(--hairline);
+}
+.arch-node {
+  font-size: var(--text-sm); font-weight: 500; color: var(--ink);
+}
+.arch-arrow { color: var(--accent); font-size: var(--text-sm); }
+
+/* Actions (at most 1 primary CTA + quiet secondary links) */
+.chapter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.1rem; margin-block: 0.25rem 0.65rem; }
+.action {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.75rem;
+  font-size: var(--text-sm); font-weight: 500;
+  /* Long labels wrap inside the card at narrow widths and large text sizes. */
+  max-width: 100%; overflow-wrap: anywhere;
+}
 .action-primary {
-  padding-inline: 1.1rem; background: var(--action); color: var(--action-ink);
-  border-radius: 2px; text-decoration: none;
+  padding-inline: 1.15rem; background: var(--action); color: var(--action-ink);
+  border-radius: 6px; text-decoration: none; font-weight: 600;
+  transition: background-color 160ms var(--ease), transform 140ms var(--ease);
 }
-.action-primary:hover { background: color-mix(in srgb, var(--action) 88%, white); }
-.evidence-note, .contact-email { font-family: var(--sans); font-size: 0.875rem; line-height: 1.55; color: var(--muted); }
-.evidence-note { padding-top: 0.75rem; border-top: 1px solid var(--hairline); }
+.action-primary:hover { background: color-mix(in oklab, var(--action) 90%, white); text-decoration: none; }
+.action-primary:active { transform: scale(0.98); }
 
-/* The Work index: three projects, then the professional entry apart. */
-.work-index ul { list-style: none; margin: 1rem 0 1.5rem; padding: 0; }
-.work-index li { border-top: 1px solid var(--hairline); }
-.work-index li:last-child { border-bottom: 1px solid var(--hairline); }
-.work-index li.index-professional { margin-top: 1.5rem; }
-.work-index a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.1rem 1rem; padding-block: 0.8rem; text-decoration: none; }
-.work-index a::after { content: "↓"; content: "↓" / ""; grid-column: 2; grid-row: 1 / span 2; align-self: center; font-family: var(--sans); color: var(--muted); }
-.index-title { font-size: 1.375rem; line-height: 1.25; }
-.index-summary { font-family: var(--sans); font-size: 0.8125rem; color: var(--muted); }
-.work-index a:hover .index-title { text-decoration: underline; text-underline-offset: 0.2em; }
-/* Keep the four choices above the corner controls on short phones. */
-@media (max-width: 699.98px) and (max-height: 700px) {
-  .work-index a { padding-block: 0.65rem; }
-  .work-index li.index-professional { margin-top: 1rem; }
+/* Native <details> progressive disclosure for Scope & Evidence and Lab Experiments */
+.chapter-scope {
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--hairline);
+  font-size: var(--text-sm); color: var(--muted);
 }
+.chapter-scope > summary {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 2.5rem; padding-block: 0.35rem;
+  cursor: pointer; list-style: none; font-weight: 500; color: var(--muted);
+  transition: color 160ms var(--ease);
+}
+.chapter-scope > summary::-webkit-details-marker { display: none; }
+.chapter-scope > summary::after {
+  content: "+"; font-size: 1.1rem; line-height: 1; color: var(--accent);
+}
+.chapter-scope[open] > summary { color: var(--ink); }
+.chapter-scope[open] > summary::after { content: "−"; }
+.chapter-scope > p { margin: 0.15rem 0 0.65rem; font-size: var(--text-sm); line-height: 1.5; }
 
-/* About: the career timeline, then the secondary notebook. */
-.timeline { list-style: none; margin: 1.5rem 0; padding: 0; padding-inline-start: 1rem; border-inline-start: 1px solid var(--hairline); }
-.timeline li + li { margin-top: 1rem; }
-.timeline-years { margin-bottom: 0.1rem; font-family: var(--sans); font-size: 0.8125rem; color: var(--muted); }
-.timeline h3 { font-size: 1.125rem; line-height: 1.3; margin-bottom: 0.2rem; }
-.timeline p:last-child { margin-bottom: 0; font-size: 0.9375rem; }
-.notebook { margin-block: 1.5rem 0.5rem; padding-top: 1rem; border-top: 1px solid var(--hairline); color: var(--muted); }
-.notebook ul { list-style: none; margin: 0; padding: 0; }
-.notebook li + li { margin-top: 0.6rem; }
-.notebook h4 { font-size: 1rem; color: var(--ink); }
-.notebook p { margin-bottom: 0; font-size: 0.9375rem; line-height: 1.5; }
-.notebook a { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 2.25rem; font-family: var(--sans); font-size: 0.8125rem; }
+/* Journey interactive career timeline (lights up the 4 floors of the 3D tower!) */
+.timeline {
+  list-style: none; margin: 0.75rem 0 1rem; padding: 0;
+  display: grid; gap: 0.45rem;
+}
+.timeline-step {
+  padding: 0.6rem 0.75rem; border-radius: 8px;
+  border-inline-start: 2px solid var(--hairline);
+  background: color-mix(in oklab, var(--paper) 36%, transparent);
+  cursor: pointer;
+  transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
+}
+.timeline-step:hover, .timeline-step:focus-visible, .timeline-step[data-active] {
+  border-inline-start-color: var(--accent);
+  background: color-mix(in oklab, var(--paper) 75%, transparent);
+}
+.timeline-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.25rem 0.75rem; margin-bottom: 0.2rem; }
+.timeline-step h3 { font-size: var(--text-body); font-weight: 600; color: var(--ink); }
+.timeline-years { font-size: var(--text-sm); color: var(--accent); }
+.timeline-step p { margin: 0; font-size: var(--text-sm); line-height: 1.48; color: var(--muted); }
 
-/* Footer: the chapter's count, then the next one. */
-.chapter-foot {
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 1rem;
-  margin-top: 1.75rem; padding-top: 0.6rem; border-top: 1px solid var(--hairline);
-  font-family: var(--sans); font-size: 0.8125rem;
+/* The open notebook and its older, folded entries. */
+.lab-notebook { margin-top: 1.5rem; border-top: 1px solid var(--hairline); padding-top: 1.25rem; }
+.lab-notebook h3 {
+  font: italic 400 var(--text-body)/1.4 var(--display);
+  color: var(--accent); margin-bottom: 0.65rem;
 }
-.chapter-count { margin: 0; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.04em; color: var(--ink); unicode-bidi: isolate; }
-.chapter-turn {
-  flex-basis: 100%; margin: 0.15rem 0 0.45rem;
-  font-family: "Newsreader", Georgia, serif; font-size: 1rem; line-height: 1.4;
-  font-style: italic; color: var(--muted);
+.lab-note + .lab-note { border-top: 1px solid var(--hairline); padding-top: 1rem; }
+.lab-note h4 {
+  font: 500 1.75rem/1.12 var(--display); letter-spacing: -0.015em;
+  margin-bottom: 0.6rem; color: var(--ink);
 }
-.next-link { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 2.75rem; }
+.lab-note p { margin-bottom: 0.25rem; }
+.lab-caption { color: var(--muted); font-size: var(--text-sm); margin-block: 0.6rem 0.8rem; }
+.lab-note a { color: var(--blueprint); margin-bottom: 0.35rem; }
 
-/* Scene hosts. The poster is the no-JS and failure content; P4 mounts the
-   single decorative canvas into the active host. */
-.scene-host {
-  position: relative; overflow: hidden; contain: layout paint;
-  height: clamp(220px, 45vh, 400px);
-  height: clamp(220px, 45svh, 400px);
-  margin-block: 0.5rem 1.5rem;
-  background: var(--scene-bg);
-  border-radius: 3px;
+/* Each radio reveals its own results, including with scripts disabled. */
+.win-rates {
+  min-width: 0; border: 0; padding: 0; margin: 0.9rem 0 0;
+  font-size: var(--text-sm); font-variant-numeric: tabular-nums;
 }
-.scene-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
-/* Reserved for P4: on stacked layouts the active slot is sticky below the
-   header only while a scroll-driven transition runs (the controller sets
-   data-scene-transition), then returns to the flow. */
-.chapter .scene-host[data-scene-transition] { position: sticky; top: var(--header-clearance); z-index: 1; }
-/* Short landscape: a compact, content-led slot. */
-@media (max-height: 499.98px) and (orientation: landscape) {
-  .scene-host { height: clamp(10rem, 55svh, 15rem); max-width: 36rem; }
+.win-rates legend { padding: 0; margin-bottom: 0.4rem; color: var(--muted); }
+.table-sizes {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem;
+  position: relative;
 }
+.table-sizes label {
+  cursor: pointer; display: grid; place-items: center;
+  min-height: 2.75rem; font-weight: 600; font-size: var(--text-body);
+  border: 1px solid var(--glass-edge); border-radius: 6px;
+}
+.table-sizes label:hover { border-color: var(--accent); }
+.table-sizes input:focus-visible + label { outline: 2px solid var(--ink); outline-offset: 3px; }
+.table-sizes input:checked + label { background: var(--accent); color: var(--action-ink); }
+.table-sizes dl { display: none; grid-area: 2 / 1 / 3 / -1; margin: 0.35rem 0 0; }
+.table-sizes input:checked + label + dl { display: grid; gap: 0.55rem; }
+.table-sizes dl div {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.5rem;
+  padding-bottom: 0.25rem;
+  background: linear-gradient(to right, var(--blueprint) var(--rate), var(--hairline) var(--rate)) bottom / 100% 3px no-repeat;
+}
+.table-sizes dl div:last-child { --blueprint: var(--accent); color: var(--accent); }
+.table-sizes dd { margin: 0; font-weight: 600; }
+@media (forced-colors: active) {
+  .table-sizes input:checked + label { border: 3px solid Highlight; }
+}
+.lab-list { list-style: none; margin: 0.35rem 0 0.5rem; padding: 0; display: grid; gap: 0.75rem; }
+.lab-entry-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.25rem 0.75rem; }
+.lab-list h4 { font-size: var(--text-body); font-weight: 600; color: var(--ink); }
+.lab-list p { margin: 0.15rem 0 0; font-size: var(--text-sm); line-height: 1.48; color: var(--muted); }
+.lab-list a { font-size: var(--text-sm); color: var(--ink); }
 
-/* The rail exists only on wide layouts. */
-.scene-rail { display: none; }
-
-/* Wide: the rail is fixed behind the whole page and the live scene fills
-   the viewport; each chapter is a 420–520px card (never narrower on this
-   layout; capped at 55% so enlarged text cannot cover the scene) on the
-   left, translucent over the night. Each chapter keeps a viewport of scroll
-   so the reading paces the scene as before; the card is only as tall as its
-   text and starts under the header, so a landing shows the chapter label
-   first. The scene adapter shifts the garden right of the card. */
-@media screen and (min-width: 900px) and (min-height: 500px) {
-  :root {
-    /* The chapter card's far edge, in viewport terms: the gutter and the
-       card's own width (the .chapter rule below, 55% of the page's content
-       box). The ruler sits beyond it. */
-    --card-width: min(clamp(26.25rem, 36vw, 32.5rem), calc((100vw - 2 * var(--gutter)) * 0.55));
-    --card-edge: calc(var(--gutter) + var(--card-width));
-  }
-  /* The page spans the viewport: the cards sit at the left gutter and the
-     garden has the rest of the width; the header's name aligns with them. */
-  .narrative { position: relative; max-width: none; }
-  .masthead { padding-inline: var(--gutter); }
-  .enhanced .narrative { padding-bottom: 0; }
-  /* The fixed rail is a positioned sibling of the chapters, so they are
-     positioned too, above it. */
-  .chapter {
-    position: relative; z-index: 1;
-    width: min(clamp(26.25rem, 36vw, 32.5rem), 55%);
-    min-height: calc(100vh - var(--header-clearance));
-    min-height: calc(100svh - var(--header-clearance));
-    padding-block: 2.5rem; border-bottom: 0;
-  }
-  .chapter-intro { justify-content: center; }
-  /* Keep the closing card low in the final viewport, clear of the header. */
-  .chapter-contact { justify-content: flex-end; }
-  .chapter-card {
-    padding: 1.4rem 1.6rem 1.1rem;
-    background:
-      linear-gradient(160deg, color-mix(in srgb, white 7%, transparent), transparent 45%),
-      var(--slip);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-edge); border-radius: 14px;
-    box-shadow: var(--glass-sheen), var(--lift);
-  }
-  .chapter .scene-host { display: none; }
-  .scene-rail {
-    display: block; position: fixed; inset: 0; z-index: 0;
-    overflow: hidden; contain: layout paint;
-    background: var(--scene-bg);
-  }
-  .chapter-motivation, .chapter-decision p { font-size: 1.125rem; }
-  .chapter h1 { font-size: clamp(2.15rem, 1rem + 2.05vw, 2.9rem); }
-}
-
-/* Card motion (src/narrative/card-motion.ts), only under :root.card-motion,
-   which the module sets when motion is allowed. The module writes each
-   card's fade and rise inline; a card that holds keyboard focus is always
-   fully shown, and print ignores both.
-   The landmark stop, wide layouts: a stopping card ([data-dwell], with its
-   height in --card-h) is sticky at --stop, and its chapter is taller by
-   --dwell, so the card lingers for that much scroll before the chapter's end
-   carries it away; the module draws it drifting through that stretch and
-   easing in and out of it, so the stop is never a dead one. A card that fits the viewport stops where it lands,
-   under the header; a taller one is read through first and stops once its
-   last line is on screen (a stop above the viewport's top). The opening
-   card keeps its centred place: its stop is where centring put it. */
-.card-motion :is(.chapter-card, .chapter-lead):has(:focus-visible) { opacity: 1 !important; transform: none !important; }
-@media screen and (min-width: 900px) and (min-height: 500px) {
-  .card-motion { --dwell: 75vh; --dwell: 75svh; }
-  .card-motion .chapter { --stop: min(calc(var(--header-clearance) + 2.5rem), calc(100vh - var(--card-h, 0px) - 2.5rem)); }
-  .card-motion .chapter-intro {
-    --stop: calc(var(--header-clearance) + 2.5rem + max(0px, (100vh - var(--header-clearance) - 5rem - var(--card-h, 0px)) / 2));
-    justify-content: flex-start; padding-top: calc(var(--stop) - var(--header-clearance));
-  }
-  .card-motion .chapter[data-dwell] {
-    min-height: max(calc(100vh - var(--header-clearance)), calc(5rem + var(--card-h) + var(--dwell)));
-  }
-  .card-motion .chapter-intro[data-dwell] {
-    min-height: max(calc(100vh - var(--header-clearance)), calc(var(--stop) - var(--header-clearance) + var(--card-h) + 2.5rem + var(--dwell)));
-  }
-  .card-motion .chapter[data-dwell] .chapter-card { position: sticky; top: var(--stop); }
-}
-@media print {
-  .chapter-card, .chapter-lead { opacity: 1 !important; transform: none !important; }
-}
-
-/* The reading ruler (src/narrative/ruler.ts; markup in src/render.ts
-   ruler()): the previous page's bottom bar reduced to its scale. Enhancement
-   only: hidden until the module shows it. Stacked layouts show only the
-   carbon tally, a pill in the bottom corner, so the figure is on screen the
-   whole way without a bar over the text; the page ends with room for it.
-   Wide layouts show one row at the foot of the scene, right of the chapter
-   card (below): the scale, the tally, the sound and pause buttons. The
-   current chapter's construction phase tints the scale's handle, the current
-   dot and the tally's edge. */
-.enhanced .narrative { padding-bottom: 4rem; }
-.ruler-dock {
-  position: fixed; z-index: 5;
-  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)); inset-inline-end: 0.75rem;
-  display: flex; justify-content: flex-end; pointer-events: none;
-}
-.ruler {
-  --stage: var(--graphite);
-  display: flex; align-items: center; gap: 0.6rem; pointer-events: auto;
-}
-.ruler[data-phase="blueprint"] { --stage: var(--blueprint); }
-.ruler[data-phase="build"] { --stage: var(--stone); }
-.ruler[data-phase="bloom"] { --stage: var(--leaf); }
-.ruler-track, .ruler-motion { display: none; }
-
-/* The tally: an odometer with its panel above it. */
-.tally { position: relative; flex: none; }
-.tally > summary {
-  display: flex; flex-direction: column; justify-content: center;
-  min-height: 2.75rem; padding: 0.25rem 0.7rem 0.25rem 0.6rem;
-  background: var(--slip); backdrop-filter: blur(10px);
-  border: 1px solid var(--hairline); border-inline-start: 3px solid var(--stage); border-radius: 0.5rem;
-  box-shadow: var(--lift);
-  list-style: none; cursor: pointer; line-height: 1.15; white-space: nowrap;
-  transition: border-color 0.6s ease, background-color 0.2s ease;
-}
-.tally > summary::-webkit-details-marker { display: none; }
-.tally > summary:hover, .tally[open] > summary { background: color-mix(in srgb, var(--paper) 92%, var(--ink)); }
-.tally-figure { font-family: var(--mono); font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; unicode-bidi: isolate; }
-.tally-figure:empty::before { content: "…"; color: var(--muted); }
-.tally-note { font-size: 0.8125rem; font-style: italic; color: var(--muted); }
-.tally-panel {
-  position: absolute; z-index: 1; inset-inline-end: 0; bottom: calc(100% + 0.5rem);
-  width: min(19rem, calc(100vw - 1.5rem));
-  max-height: calc(100svh - var(--header-clearance) - 6rem);
-  overflow-y: auto; overscroll-behavior: contain;
-  padding: 0.8rem 1rem 0.85rem;
-  background: var(--paper); border: 1px solid var(--hairline); border-radius: 0.75rem;
-  box-shadow: 0 6px 18px color-mix(in srgb, black 35%, transparent);
-  font-size: 0.875rem; line-height: 1.45;
-}
-.carbon-label { margin: 0; font-size: 1rem; line-height: 1.3; }
-.carbon-split { display: grid; gap: 0.1rem; margin: 0.5rem 0 0; font-variant-numeric: tabular-nums; }
-.carbon-split div { display: flex; justify-content: space-between; gap: 0.75rem; }
-.carbon-split dt { color: var(--muted); }
-.carbon-split dd { margin: 0; white-space: nowrap; unicode-bidi: isolate; }
-.carbon-source { margin: 0.35rem 0 0; font-size: 0.8125rem; color: var(--muted); }
-.carbon-details { margin-top: 0.5rem; font-size: 0.8125rem; }
-.carbon-details > summary { display: flex; align-items: center; min-height: 2rem; cursor: pointer; }
-.carbon-details p { margin: 0.4rem 0; }
-.carbon-details a { display: inline-flex; align-items: center; min-height: 2rem; margin-inline-end: 0.5rem; }
-
-/* The sky note (src/narrative/garden-panel.ts; markup in src/render.ts
-   skyNote()): the temperature where the visitor is, read like the tally, an
-   instrument beside it. Pressed, it shows that sky in the garden. It fades
-   in when the weather arrives, so it is noticed without moving the page. */
-.sky-note {
-  display: flex; flex-direction: column; justify-content: center; align-items: flex-start; flex: none;
-  min-height: 2.75rem; padding: 0.25rem 0.7rem;
-  background: var(--slip); backdrop-filter: blur(10px);
-  border: 1px solid var(--hairline); border-radius: 0.5rem; box-shadow: var(--lift);
-  color: inherit; font: inherit; line-height: 1.15; white-space: nowrap; cursor: pointer;
-  animation: sky-note-in 0.8s ease both;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-.sky-note[hidden] { display: none; }
-.sky-note:hover { background: color-mix(in srgb, var(--paper) 92%, var(--ink)); }
-.sky-note[aria-pressed="true"] { border-color: var(--stage); }
-.sky-note-figure { font-family: var(--mono); font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; unicode-bidi: isolate; }
-.sky-note-caption { font-size: 0.8125rem; font-style: italic; color: var(--muted); }
-.sky-note[aria-pressed="true"] .sky-note-caption { color: var(--ink); }
-@keyframes sky-note-in { from { opacity: 0; } }
-/* When the visitor's sky arrives in the garden on its own, the note glows
-   three times, so the change has a source and a way back. */
-.sky-note[data-arrived] { animation: sky-note-in 0.8s ease both, sky-note-glow 1.6s ease-in-out 0.6s 3; }
-@keyframes sky-note-glow {
-  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--blueprint) 35%, transparent), 0 0 18px 2px color-mix(in srgb, var(--blueprint) 45%, transparent); border-color: var(--blueprint); }
-}
-
-/* The closing invitation (src/narrative/garden-invite.ts): a quiet text
-   button under Contact's actions, after the story. */
-.garden-invite { margin: 0.25rem 0 0; }
+.contact-email { margin-top: 0.4rem; font-size: var(--text-sm); color: var(--muted); }
+.garden-invite { margin: 0.25rem 0 0.5rem; }
 .garden-invite-button {
-  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; padding: 0;
-  border: 0; background: none; color: var(--ink); font: inherit; font-size: 0.9375rem;
-  text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.5rem; padding: 0;
+  border: 0; background: none; color: var(--accent); font-size: var(--text-sm); font-weight: 500;
+  text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer;
 }
 .garden-invite-button svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .garden-invite-button:disabled { color: var(--muted); cursor: default; }
 
-/* The garden panel (src/narrative/garden-panel.ts; markup in src/render.ts
-   gardenPanel()): the previous page's "Make the garden yours" dock behind a
-   round button beside the tally, on every layout. Its panel opens above the
-   bar like the tally's: the sky (hour, weather, season) and the garden
-   (planting, turning, drawing quality) as rows of chips. */
-.garden { position: relative; flex: none; }
-.garden > summary {
-  display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0;
-  background: var(--slip); backdrop-filter: blur(10px);
-  border: 1px solid var(--hairline); border-radius: 50%; box-shadow: var(--lift);
-  color: var(--muted); cursor: pointer; list-style: none;
-  transition: color 0.2s ease, background-color 0.2s ease;
+/* Minimal chapter footer */
+.chapter-foot {
+  display: flex; justify-content: flex-end; align-items: center;
+  margin-top: 0.55rem; padding-top: 0.3rem; border-top: 1px solid var(--hairline);
 }
-.garden > summary::-webkit-details-marker { display: none; }
-.garden > summary:hover, .garden[open] > summary { color: var(--ink); }
-.garden > summary svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.garden-panel {
-  position: absolute; z-index: 1; inset-inline-end: 0; bottom: calc(100% + 0.5rem);
-  width: min(21rem, calc(100vw - 1.5rem));
-  max-height: calc(100svh - var(--header-clearance) - 6rem);
-  overflow-y: auto; overscroll-behavior: contain;
-  padding: 0.8rem 1rem 0.85rem;
-  background: var(--paper); border: 1px solid var(--hairline); border-radius: 0.75rem;
-  box-shadow: 0 6px 18px color-mix(in srgb, black 35%, transparent);
-  font-size: 0.875rem; line-height: 1.45;
+.next-link {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.5rem;
+  font-size: var(--text-sm); font-weight: 500; text-decoration: none; color: var(--muted);
 }
-.garden-label { margin: 0 0 0.6rem; font-size: 1rem; line-height: 1.3; }
-.widget + .widget { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--hairline); }
-.widget-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.25rem; }
-.widget h3 { margin: 0; font-size: 0.9375rem; font-weight: 600; }
-.widget output { font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; unicode-bidi: isolate; }
-.widget-report { margin: 0 0 0.2rem; font-size: 0.8125rem; font-style: italic; color: var(--muted); }
-.widget-report:empty { display: none; }
-.garden-hour { display: block; width: 100%; height: 2rem; margin: 0.2rem 0 0.25rem; accent-color: var(--stage); }
-.chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.35rem 0 0.4rem; }
-.chip {
-  min-height: 2.25rem; padding: 0.15rem 0.7rem;
-  border: 1px solid var(--hairline); border-radius: 999px; background: transparent;
-  color: inherit; font: inherit; font-size: 0.8125rem; line-height: 1.2; cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-.chip:hover { border-color: var(--stage); }
-.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.chip:disabled { opacity: 0.5; cursor: default; }
-.widget-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.75rem; margin: 0; }
-.widget-foot.credit { margin-top: 0.15rem; font-size: 0.75rem; color: var(--muted); }
-.link-button { min-height: 2rem; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 0.8125rem; text-decoration: underline; cursor: pointer; }
-.quality-label { margin: 0.5rem 0 0; font-size: 0.8125rem; color: var(--muted); }
-/* Planting by clicking: the stage, decorative otherwise, takes the click. */
-.planting .scene-stage { pointer-events: auto; cursor: crosshair; }
+.next-link:hover { color: var(--ink); text-decoration: underline; }
+.next-label { color: var(--accent); }
 
-/* Wide: the bar, centred in the scene beyond the card. Where that space
-   falls under 20rem (enlarged text on a narrow window) the bar gives way to
-   the pill rather than run over the card. */
+/* ---------- Scene hosts (inline portrait on mobile, fixed full-bleed on desktop) ---------- */
+.scene-host {
+  position: relative; overflow: hidden; contain: layout paint;
+  height: clamp(230px, 44svh, 390px);
+  margin-block: 0.75rem 1.25rem;
+  background: var(--scene-bg);
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+}
+.scene-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+@media (max-height: 499.98px) and (orientation: landscape) {
+  .scene-host { height: clamp(10rem, 52svh, 15rem); max-width: 36rem; }
+}
+.scene-rail { display: none; }
+
+/* ---------- Wide layout (>= 900px): full-bleed floating island + crisp matte-navy cards ---------- */
 @media screen and (min-width: 900px) and (min-height: 500px) {
-  .ruler-dock {
-    bottom: 1.25rem; inset-inline-end: var(--gutter);
-    inset-inline-start: calc(var(--card-edge) + var(--gutter));
+  :root {
+    --gutter: 1.5rem;
+    --card-width: min(clamp(26.25rem, 29.5vw, 27rem), calc((100vw - 2 * var(--gutter)) * 0.52));
+    --card-edge: calc(var(--gutter) + var(--card-width));
+  }
+  .narrative { position: relative; max-width: none; padding-bottom: 5rem; }
+  .chapter {
+    position: relative; z-index: 2;
+    width: var(--card-width);
+    min-height: calc(100svh - var(--header-clearance));
+    padding-block: 1.5rem;
     justify-content: center;
-    container: ruler-dock / inline-size;
+    border-bottom: 0;
   }
-  .ruler {
-    width: min(30rem, 100%); padding: 0.4rem 0.5rem 0.4rem 0.9rem;
-    background: var(--slip); backdrop-filter: blur(10px);
-    border: 1px solid var(--hairline); border-radius: 999px; box-shadow: var(--lift);
+  /* Hero breathes cleanly over the opening floating island view. */
+  .chapter-intro .chapter-card {
+    padding: 1.5rem 1.65rem 1.15rem;
+    background: linear-gradient(155deg, color-mix(in oklab, var(--paper-deep) 93%, transparent), color-mix(in oklab, var(--paper-deep) 84%, transparent));
   }
-  /* The scale: the opening at the left, the end at the right, whatever the
-     page's direction; dragging the handle scrolls the page. A dot marks
-     where each chapter begins. */
-  .ruler-track { display: block; flex: 1 1 auto; min-width: 6rem; direction: ltr; }
-  .ruler-scrub {
-    -webkit-appearance: none; appearance: none;
-    display: block; width: 100%; height: 1.25rem; margin: 0;
-    background: transparent; cursor: ew-resize;
+  .chapter-card {
+    padding: 1.65rem 1.7rem 1.15rem;
+    background: var(--slip);
+    border: 1px solid var(--glass-edge);
+    border-radius: 3px;
+    box-shadow: var(--lift);
+    contain: layout style;
   }
-  .ruler-scrub::-webkit-slider-runnable-track {
-    height: 1.25rem;
-    background:
-      linear-gradient(var(--ink), var(--ink)) 0 50% / 100% 1px no-repeat,
-      repeating-linear-gradient(90deg, var(--muted) 0 1px, transparent 1px 10%) 0 30% / 100% 40% no-repeat,
-      repeating-linear-gradient(90deg, var(--hairline) 0 1px, transparent 1px 2%) 0 40% / 100% 20% no-repeat;
+  .chapter[data-spot] .chapter-card {
+    display: flex; flex-direction: column;
+    min-height: min(81svh, 54rem);
+    background: color-mix(in oklab, #07142c 89%, transparent);
+    border-color: #506886;
   }
-  .ruler-scrub::-moz-range-track {
-    height: 1.25rem;
-    background:
-      linear-gradient(var(--ink), var(--ink)) 0 50% / 100% 1px no-repeat,
-      repeating-linear-gradient(90deg, var(--muted) 0 1px, transparent 1px 10%) 0 30% / 100% 40% no-repeat;
+  .chapter[data-spot] .chapter-body { margin-top: 1.1rem; flex: 1; display: flex; flex-direction: column; }
+  .chapter[data-spot] .chapter-foot { margin-top: auto; }
+  .chapter[data-spot] h2 { margin-bottom: 0.6rem; }
+  .chapter[data-spot] .chapter-prose { font-size: 1.065rem; line-height: 1.53; }
+  .chapter-lead .chapter-actions { gap: 0.5rem 1.6rem; }
+  .chapter-lead .action-case, .chapter-lead .action-source { font-size: 1.125rem; }
+  .chapter .scene-host { display: none; }
+  .scene-rail {
+    display: block; position: fixed; inset: 0; z-index: 0;
+    overflow: hidden; contain: strict;
+    background: var(--scene-bg);
   }
-  .ruler-scrub::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 0.9rem; height: 1.25rem; border-radius: 3px;
-    background: var(--stage); border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--stage);
-    transition: background-color 0.6s ease;
-  }
-  .ruler-scrub::-moz-range-thumb {
-    width: 0.7rem; height: 1.1rem; border-radius: 3px;
-    background: var(--stage); border: 2px solid var(--paper);
-  }
-  .ruler-scrub:focus-visible { outline-offset: 2px; }
-  .ruler-ticks { position: relative; height: 0.5rem; margin: 0.1rem 0.45rem 0; }
-  .ruler-dot {
-    position: absolute; top: 0; left: calc(var(--at, 0) * 100%);
-    width: 4px; height: 4px; margin-left: -2px; border-radius: 50%;
-    background: var(--muted); opacity: 0.55;
-    transition: background-color 0.3s ease, opacity 0.3s ease;
-  }
-  .ruler-dot[data-current] { top: -1px; width: 6px; height: 6px; margin-left: -3px; background: var(--stage); opacity: 1; }
-  .ruler-motion {
-    display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0;
-    border: 1px solid var(--hairline); border-radius: 50%; background: none; color: var(--muted); cursor: pointer;
-  }
-  .ruler-motion:hover, .ruler-motion[aria-pressed="true"] { color: var(--ink); }
-  .ruler-motion[aria-disabled="true"] { color: var(--muted); cursor: default; }
-  .ruler-motion svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .ruler-motion .icon-play, .ruler-motion[aria-pressed="true"] .icon-pause { display: none; }
-  .ruler-motion[aria-pressed="true"] .icon-play { display: inline; }
-  .ruler-sound[aria-pressed="false"] .icon-waves, .ruler-sound[aria-pressed="true"] .icon-mute { display: none; }
-  /* Inside the bar the tally wears no slip of its own and sits tighter. */
-  .tally > summary { min-height: 2.5rem; padding-block: 0.15rem; background: transparent; backdrop-filter: none; box-shadow: none; }
-  .tally > summary:hover, .tally[open] > summary { background: var(--hairline); }
-  .tally-figure { font-size: 0.875rem; }
-  .tally-note { font-size: 0.75rem; }
-  .sky-note { min-height: 2.5rem; padding-block: 0.15rem; background: transparent; backdrop-filter: none; box-shadow: none; border-color: transparent; }
-  .sky-note:hover { background: var(--hairline); }
-  .sky-note[aria-pressed="true"] { border-color: var(--stage); }
-  .sky-note-figure { font-size: 0.875rem; }
-  .sky-note-caption { font-size: 0.75rem; }
-  .ruler-motion { width: 2.5rem; height: 2.5rem; }
-  .garden > summary { width: 2.5rem; height: 2.5rem; background: none; backdrop-filter: none; box-shadow: none; }
-  .garden > summary:hover, .garden[open] > summary { background: var(--hairline); }
-  @container ruler-dock (width < 20rem) {
-    .ruler { width: auto; margin-inline-start: auto; padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; }
-    .ruler-track, .ruler-motion { display: none; }
-    .ruler .tally > summary { background: var(--slip); backdrop-filter: blur(10px); box-shadow: var(--lift); }
-    .ruler .tally > summary:hover, .ruler .tally[open] > summary { background: color-mix(in srgb, var(--paper) 92%, var(--ink)); }
-    .ruler .garden > summary { width: 2.75rem; height: 2.75rem; background: var(--slip); backdrop-filter: blur(10px); box-shadow: var(--lift); }
-    .ruler .sky-note { background: var(--slip); backdrop-filter: blur(10px); box-shadow: var(--lift); border-color: var(--hairline); }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ruler-dot, .ruler-scrub::-webkit-slider-thumb, .tally > summary, .garden > summary, .chip, .sky-note { transition: none; }
-  .sky-note, .sky-note[data-arrived] { animation: none; }
 }
 
-@media print {
-  .masthead, .enhanced .masthead, .enhanced .masthead[data-flow] { position: static; height: auto; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding-block: 0.5rem; }
-  .scene-host, .scene-rail, .scene-controls, .chapter-foot, .skip-link, .ruler-dock { display: none !important; }
-  .primary-nav, .nav-sections { display: flex; flex-wrap: wrap; gap: 0 1rem; }
-  .chapter { display: block; min-height: 0; padding-block: 1rem; break-inside: avoid-page; }
-  .action-primary { background: none; color: inherit; padding: 0; text-decoration: underline; }
-}
-
-/* Motion, stills and sound (src/narrative/scene-controls.ts): one disclosure
-   in the header. The panel opens below it, above the page (the header's
-   stacking context), and closes on Escape or a click elsewhere. */
-.scene-controls { position: relative; z-index: 1; display: flex; }
-.scene-toggle {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 2.75rem; height: 2.75rem; padding: 0;
-  border: 1px solid transparent; border-radius: 2px; background: none; cursor: pointer;
-}
-.scene-toggle:hover, .scene-toggle[aria-expanded="true"] { border-color: color-mix(in srgb, var(--ink) 45%, transparent); }
-.scene-panel {
-  position: absolute; top: calc(100% + 0.35rem); inset-inline-end: 0;
-  width: max-content; min-width: 13rem; max-width: min(18rem, calc(100vw - 2 * var(--gutter)));
-  display: grid; gap: 0.15rem; padding: 0.45rem;
-  background: var(--paper); border: 1px solid var(--hairline); border-radius: 3px;
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 14%, transparent);
-  font-family: var(--sans); font-size: 0.875rem;
-}
-.scene-option {
-  display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.3rem 0.6rem;
-  border: 0; border-radius: 2px; background: none; text-align: start; cursor: pointer;
-}
-.scene-option:hover { background: var(--paper-deep); }
-.scene-option[aria-disabled="true"] { color: var(--muted); cursor: default; }
-.scene-option-mark {
-  flex: none; width: 1.75rem; height: 1rem; border-radius: 0.5rem; position: relative;
-  border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent);
-}
-.scene-option-mark::after {
-  content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 0.6rem; height: 0.6rem; border-radius: 50%;
-  background: color-mix(in srgb, var(--ink) 55%, transparent);
-}
-.scene-option[aria-pressed="true"] .scene-option-mark { background: var(--action); border-color: var(--action); }
-.scene-option[aria-pressed="true"] .scene-option-mark::after { inset-inline-start: auto; inset-inline-end: 2px; background: var(--action-ink); }
-.scene-status { margin: 0.2rem 0.6rem 0.1rem; color: var(--muted); font-size: 0.8125rem; line-height: 1.35; }
-.scene-status:empty { display: none; }
-
-/* The live scene (src/narrative/scene-mount.ts): one stage, moved between
-   the rail and the portrait slots, laid over the host's poster. The poster
-   stays visible underneath until the stage has drawn the matching pose, then
-   the stage fades in; a lost or failed renderer hides the stage again. The
-   stage is decorative and never takes pointer input. */
+/* ---------- Live scene stage & ALWAYS-VISIBLE clickable 3D building pins ---------- */
 .scene-stage {
   position: absolute; inset: 0; z-index: 1; overflow: hidden;
   background: var(--paper); pointer-events: none;
   opacity: 0; visibility: hidden;
-  transition: opacity 320ms var(--ease), visibility 0s linear 320ms;
+  transition: opacity 280ms var(--ease), visibility 0s linear 280ms;
 }
-.scene-stage[data-live] { opacity: 1; visibility: visible; transition: opacity 320ms var(--ease), visibility 0s; }
+.scene-stage[data-live] { opacity: 1; visibility: visible; transition: opacity 280ms var(--ease), visibility 0s; }
 .scene-stage[data-instant] { transition: none; }
 .scene-stage > * { position: absolute; inset: 0; width: 100%; height: 100%; }
-.scene-stage .scene-garden canvas { display: block; }
-.chapter .scene-host[data-scene-releasing] { transition: transform 260ms var(--ease); }
-@media (prefers-reduced-motion: reduce) {
-  .scene-stage, .scene-stage[data-live] { transition: none; }
-}
-/* Under a live stage the host's own backdrop is paper too, so no poster
-   colour shows at the rounded corners. */
+.scene-stage .scene-garden canvas { display: block; position: absolute; left: 0; top: 0; }
 [data-scene-host]:has(> .scene-stage[data-live]) { background: var(--paper); }
 .scene-snapshot { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 
-/* The rendering detail in the tally's panel (src/narrative/render-meter.ts;
-   markup in src/render.ts `tally()`): a sparkline of the CPU time per frame
-   (solid) and GPU time (dashed), a readout, and fine print. Loaded and drawn
-   only while it is open. */
-.tally-panel > .link-button { display: inline-flex; align-items: center; min-height: 2rem; margin-top: 0.35rem; }
-.render-meter { margin-top: 0.4rem; }
-.render-meter[hidden], .render-meter [hidden] { display: none; }
-.render-meter-spark { display: block; width: 100%; height: auto; aspect-ratio: 6 / 1; }
-.render-meter-readout { margin: 0.3rem 0 0; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
-.render-meter-fine { margin: 0.4rem 0 0; font-size: 0.75rem; font-style: italic; line-height: 1.4; color: var(--muted); }
-
-/* Explore the garden (src/narrative/explore.ts; markup in src/render.ts
-   `exploreBar()`, places made by src/narrative/scene-mount.ts). Nothing here
-   shows while reading: the stage takes the pointer, its labelled places and
-   the toolbar appear only under :root[data-explore="true"]. On wide layouts
-   the toolbar sits above the ruler, right of the chapter card, which stays
-   where it is; on stacked layouts the stage and the toolbar move into a
-   full-viewport dialog and the page behind it stops scrolling. A rebuilt
-   garden's canvas is laid over the old one's until it has drawn. The garden
-   places each label by its top left corner (src/scene.ts `placeLabels`),
-   inside what the toolbar, the card and the masthead leave clear. */
-.scene-stage .scene-garden canvas { position: absolute; left: 0; top: 0; }
+.planting .scene-stage { pointer-events: auto; cursor: crosshair; }
 :root[data-explore="true"] .scene-stage { pointer-events: auto; touch-action: none; cursor: grab; }
 :root[data-explore="true"].turning .scene-stage { cursor: grabbing; }
 :root[data-explore="true"].planting .scene-stage { cursor: crosshair; }
-.scene-stage > .scene-hotspots { z-index: 2; pointer-events: none; }
+
+/* Building pins: visible during reading AND exploring, clicking jumps to that project! */
+.scene-stage > .scene-hotspots { z-index: 3; pointer-events: none; }
 .hotspot {
-  position: absolute;
-  min-height: 2rem; padding: 0.2rem 0.75rem; white-space: nowrap;
-  background: color-mix(in srgb, var(--paper) 88%, transparent); color: var(--ink);
-  border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 999px;
-  box-shadow: 0 2px 10px color-mix(in srgb, black 35%, transparent);
-  font-family: var(--sans); font-size: 0.8125rem; line-height: 1.2; cursor: pointer; pointer-events: auto;
+  --pin-color: #f2f4ff; --pin-bg: #0a162b;
+  --cut: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  position: absolute; left: 0; top: 0; isolation: isolate;
+  padding: 0; border: 0; background: transparent; color: var(--pin-color);
+  font: 500 1.13rem/1.1 var(--display); white-space: nowrap;
+  min-height: 2.45rem; cursor: pointer; pointer-events: auto;
+  filter: drop-shadow(0 2px 3px #02061760);
 }
-.hotspot:hover { border-color: var(--ink); }
-.hotspot[hidden], :root:not([data-explore="true"]) .hotspot { display: none; }
+.hotspot span {
+  display: block; position: relative; z-index: 1;
+  background: var(--pin-color); clip-path: var(--cut); padding: 0.48rem 0.78rem 0.35rem;
+}
+.hotspot span::before {
+  content: ""; position: absolute; inset: 1px; z-index: -1;
+  background: var(--pin-bg); clip-path: var(--cut);
+}
+.hotspot::before, .hotspot::after {
+  content: ""; position: absolute; pointer-events: none; top: 50%; left: 50%;
+  background: #f5f3e8; transform-origin: 0 center;
+}
+.hotspot::before { width: var(--leader); height: 1.5px; transform: rotate(var(--angle)); }
+.hotspot::after {
+  width: min(7px, var(--leader)); height: 7px; border-radius: 50%;
+  transform: rotate(var(--angle)) translateX(var(--leader)) translate(-50%, -50%);
+}
+.hotspot:is([data-active], :hover, :focus-visible) {
+  --pin-color: #111827; --pin-bg: #ffecb7; z-index: 2;
+}
+.hotspot:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.hotspot[hidden] { display: none; }
+@media (max-width: 1150px) {
+  .hotspot { font-size: 0.9rem; min-height: 2.2rem; }
+  .hotspot span { padding: 0.44rem 0.56rem 0.3rem; }
+}
+
+/* ---------- Bottom Dock: Named Scrollspy Rail + Consolidated Utility Popover ---------- */
+.enhanced .narrative { padding-bottom: 5.5rem; }
+.ruler-dock {
+  position: fixed; z-index: 12;
+  bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
+  inset-inline: 0.65rem;
+  display: flex; justify-content: center; pointer-events: none;
+}
+.ruler {
+  --stage: var(--accent);
+  display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 0.45rem;
+  max-width: 100%;
+  pointer-events: auto;
+}
+
+/* Let the controller mark the current chapter even if its link is hidden.
+   Native :target-current would select the closest visible project instead. */
+.chapter-rail { display: none; }
+@media screen and (min-width: 900px) and (min-height: 500px) {
+  .ruler-dock {
+    inset-inline: calc(var(--card-edge) + 0.85rem) var(--gutter);
+    justify-content: flex-end;
+  }
+  .ruler { width: 100%; min-width: 0; justify-content: flex-end; gap: 0.3rem; }
+  .chapter-rail {
+    display: flex; align-items: center; gap: 0.02rem;
+    min-width: 0; overflow-x: auto; scrollbar-width: thin;
+    margin-inline-end: auto;
+    padding: 0.18rem 0.2rem;
+    background: var(--slip);
+    border: 1px solid var(--glass-edge); border-radius: 999px; box-shadow: var(--glass-sheen), var(--lift);
+    contain: layout style;
+  }
+  .rail-link {
+    display: inline-flex; align-items: center; min-height: 2.1rem; padding: 0.12rem 0.28rem;
+    border-radius: 999px; text-decoration: none;
+    font-size: var(--text-sm); font-weight: 450; color: var(--muted); white-space: nowrap;
+    transition: background-color 160ms var(--ease), color 160ms var(--ease);
+  }
+  .rail-link:hover { color: var(--ink); text-decoration: none; }
+  .rail-link[aria-current="true"] {
+    background: var(--action); color: var(--action-ink); font-weight: 600;
+  }
+}
+@media screen and (max-width: 1439.98px) {
+  /* Hide horizontal chapter rail below 1440px so the dock stays a single crisp row without wrapping. */
+  .chapter-rail { display: none; }
+}
+/* While exploring in 3D, hide the chapter rail so the Explore toolbar sits cleanly above the dock with zero overlap. */
+:root[data-explore="true"] .chapter-rail { display: none; }
+
+.dock-tools {
+  display: flex; flex: none; align-items: center; gap: 0.18rem;
+  max-width: 100%;
+  padding: 0.18rem 0.28rem;
+  background: var(--slip);
+  border: 1px solid var(--glass-edge); border-radius: 999px; box-shadow: var(--glass-sheen), var(--lift);
+  contain: layout style;
+}
+
+.sky-note, .dock-btn, .dock-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem;
+  min-height: 2.2rem; padding: 0.15rem 0.55rem;
+  border: 1px solid transparent; border-radius: 999px; background: transparent;
+  color: var(--ink); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; cursor: pointer;
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
+}
+.sky-note:hover, .dock-btn:hover, .dock-icon-btn:hover { background: color-mix(in oklab, var(--ink) 10%, transparent); }
+.sky-note[aria-pressed="true"] { border-color: color-mix(in oklab, var(--accent) 55%, transparent); }
+.sky-note-figure, .tally-figure { font-variant-numeric: tabular-nums; font-weight: 600; }
+.sky-note-caption { color: var(--muted); }
+@media (min-width: 1440px) and (max-width: 1760px) {
+  /* The masthead already links to these destinations. Give the projects
+     the full width of the dock when the two sets cannot fit together. */
+  .rail-link:is([href="#intro"], [href="#about"], [href="#contact"]) { display: none; }
+}
+@media (max-width: 1760px) {
+  .dock-tools { gap: 0.12rem; padding: 0.18rem 0.22rem; }
+  .sky-note, .dock-btn { padding-inline: 0.44rem; gap: 0.24rem; }
+  .sky-note-caption { display: none; }
+  .dock-btn-label {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+  .dock-controls-btn .tally-figure { border-inline-start: 0; padding-inline-start: 0; }
+}
+@media (max-width: 440px) {
+  .dock-btn, .sky-note { padding-inline: 0.45rem; gap: 0.22rem; }
+}
+.dock-controls-btn .tally-figure { color: var(--accent); padding-inline-start: 0.25rem; border-inline-start: 1px solid var(--hairline); }
+.dock-controls-btn .tally-figure:empty { display: none; }
+/* Wider system fonts (Linux, Android) and long tallies such as
+   "Moins de 0,01 mg CO₂e" truncate the figure instead of pushing
+   Controls past the screen edge. Only the visible text is clipped: the
+   button's accessible name keeps the full figure, and the Carbon footprint
+   panel shows its breakdown. */
+.dock-controls-btn { min-width: 0; flex-shrink: 1; }
+.dock-controls-btn .tally-figure { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.dock-icon-btn { width: 2.1rem; padding: 0; color: var(--muted); }
+.dock-icon-btn:hover, .dock-icon-btn[aria-pressed="true"] { color: var(--ink); }
+.dock-icon-btn[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+.dock-icon-btn svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ruler-motion .icon-play, .ruler-motion[aria-pressed="true"] .icon-pause { display: none; }
+.ruler-motion[aria-pressed="true"] .icon-play { display: inline; }
+.ruler-sound .icon-sound-on, .ruler-sound[aria-pressed="true"] .icon-sound-off { display: none; }
+.ruler-sound[aria-pressed="true"] .icon-sound-on { display: inline; }
+.ruler-sound[aria-pressed="true"] { color: var(--accent); }
+
+/* Single consolidated native Popover (anchored above Controls button with safe fallback) */
+.dock-controls-btn { anchor-name: --controls-trigger; }
+.controls-popover {
+  width: min(22rem, calc(100vw - 1.5rem));
+  max-height: min(76dvh, calc(100dvh - var(--header-clearance) - 5.25rem));
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 0.85rem 0.95rem;
+  background: var(--paper-deep); color: var(--ink);
+  border: 1px solid var(--glass-edge); border-radius: 12px;
+  box-shadow: 0 18px 48px color-mix(in oklab, black 62%, transparent);
+  font-size: var(--text-sm); line-height: 1.42;
+}
+/* Fallback placement without CSS Anchor Positioning (bottom-end fixed sheet). */
+@supports not (position-area: block-start) {
+  .controls-popover {
+    position: fixed;
+    inset: auto 0.75rem calc(4.15rem + env(safe-area-inset-bottom, 0px)) auto;
+    margin: 0;
+  }
+}
+@supports (position-area: block-start) {
+  .controls-popover {
+    position-anchor: --controls-trigger;
+    position-area: block-start span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    inset: auto;
+    margin: 0 0 0.65rem 0;
+  }
+}
+/* Polyfill safety for older browsers lacking :popover-open */
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) { display: none; }
+}
+.controls-popover:is(:popover-open, .\:popover-open) {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .controls-popover {
+    opacity: 0; transform: translateY(6px);
+    transition: opacity 180ms var(--ease), transform 180ms var(--ease), display 180ms, overlay 180ms;
+    transition-behavior: allow-discrete;
+  }
+  .controls-popover:is(:popover-open, .\:popover-open) {
+    opacity: 1; transform: translateY(0);
+  }
+  @starting-style {
+    .controls-popover:is(:popover-open, .\:popover-open) {
+      opacity: 0; transform: translateY(6px);
+    }
+  }
+}
+
+.widget + .widget { margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid var(--hairline); }
+.widget-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.25rem; }
+.widget h3 { font-size: var(--text-body); font-weight: 600; color: var(--ink); }
+.widget-sub, .widget output { font-size: var(--text-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
+.widget-report { margin: 0 0 0.2rem; font-size: var(--text-sm); color: var(--muted); }
+.widget-report:empty { display: none; }
+.garden-hour { display: block; width: 100%; height: 1.75rem; margin: 0.15rem 0 0.25rem; accent-color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.25rem 0 0.35rem; }
+.chip {
+  min-height: 2rem; padding: 0.15rem 0.6rem;
+  border: 1px solid var(--hairline); border-radius: 6px; background: transparent;
+  color: var(--ink); font: inherit; font-size: var(--text-sm); line-height: 1.2; cursor: pointer;
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
+}
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--action); border-color: var(--action); color: var(--action-ink); font-weight: 600; }
+.chip:disabled, .chip[aria-disabled="true"] { opacity: 0.48; cursor: default; }
+.widget-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.75rem; margin: 0; }
+.widget-foot.credit { margin-top: 0.25rem; font-size: var(--text-sm); color: var(--muted); }
+.link-button { min-height: 2.25rem; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--text-sm); text-decoration: underline; cursor: pointer; }
+.quality-label { margin: 0.5rem 0 0; font-size: var(--text-sm); color: var(--muted); }
+.scene-status { margin: 0.25rem 0 0; color: var(--muted); font-size: var(--text-sm); }
+.scene-status:empty { display: none; }
+
+.carbon-split { display: grid; gap: 0.15rem; margin: 0.35rem 0; font-variant-numeric: tabular-nums; }
+.carbon-split div { display: flex; justify-content: space-between; gap: 0.75rem; }
+.carbon-split dt { color: var(--muted); }
+.carbon-split dd { margin: 0; white-space: nowrap; }
+.carbon-source { margin: 0.25rem 0 0; font-size: var(--text-sm); color: var(--muted); }
+.carbon-details { margin-top: 0.5rem; font-size: var(--text-sm); }
+.carbon-details > summary { display: flex; align-items: center; min-height: 2.25rem; cursor: pointer; color: var(--muted); }
+.carbon-details p { margin: 0.4rem 0; color: var(--muted); }
+.carbon-details a { display: inline-flex; align-items: center; min-height: 2.25rem; margin-inline-end: 0.65rem; }
+.render-meter { margin-top: 0.4rem; }
+.render-meter-spark { display: block; width: 100%; height: auto; aspect-ratio: 6 / 1; }
+.render-meter-readout { margin: 0.3rem 0 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.render-meter-fine { margin: 0.35rem 0 0; font-size: var(--text-sm); color: var(--muted); }
+
+/* ---------- Explore Mode Toolbar & Mobile Native <dialog> ---------- */
 .explore-bar {
-  --stage: var(--muted);
-  position: fixed; z-index: 6;
-  inset-inline: 0.75rem; bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+  position: fixed; z-index: 20;
+  inset-inline: 0.75rem; bottom: calc(4.4rem + env(safe-area-inset-bottom, 0px));
   display: grid; justify-items: center; gap: 0.35rem;
-  width: max-content; max-width: calc(100vw - 1.5rem); margin-inline: auto; padding: 0.5rem 0.75rem;
-  background: var(--slip); backdrop-filter: blur(10px);
-  border: 1px solid var(--hairline); border-radius: 0.75rem; box-shadow: var(--lift);
-  font-family: var(--sans); font-size: 0.875rem;
+  width: max-content; max-width: calc(100vw - 1.5rem); margin-inline: auto; padding: 0.6rem 0.85rem;
+  background: var(--slip);
+  border: 1px solid var(--glass-edge); border-radius: 12px; box-shadow: var(--glass-sheen), var(--lift);
+  font-size: var(--text-sm);
 }
 .explore-bar[hidden] { display: none; }
-.explore-help { margin: 0; font-size: 0.8125rem; color: var(--muted); text-align: center; }
-/* Touch screens without a keyboard: the gestures alone. */
+.explore-help { margin: 0; font-size: var(--text-sm); color: var(--muted); text-align: center; }
 @media (hover: none) and (pointer: coarse) { .explore-keys { display: none; } }
-.explore-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem; }
-.explore-actions [data-explore-exit] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.explore-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; }
+.explore-actions [data-explore-exit] { background: var(--action); border-color: var(--action); color: var(--action-ink); font-weight: 600; }
 .explore-pad { display: inline-flex; gap: 0.3rem; }
-.explore-move { min-width: 2.25rem; padding-inline: 0; font-size: 1rem; }
-.explore-host {
-  position: fixed; inset: 0; z-index: 40;
-  background: var(--paper); overscroll-behavior: contain;
+.explore-move { min-width: 2.25rem; padding-inline: 0; font-size: var(--text-body); }
+
+/* Native modal <dialog> for mobile 3D exploration */
+:root.explore-locked, :root.explore-locked body { overflow: hidden; }
+dialog.explore-host {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0;
+  background: var(--paper); color: var(--ink);
+  overscroll-behavior: contain;
 }
-.explore-host[hidden] { display: none; }
-.explore-host .explore-bar {
-  position: absolute; bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+dialog.explore-host::backdrop { background: var(--paper); }
+dialog.explore-host:not([open]) { display: none; }
+dialog.explore-host .explore-bar {
+  position: absolute; bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
 }
-html.explore-locked, html.explore-locked body { overflow: hidden; }
 @media screen and (min-width: 900px) and (min-height: 500px) {
   .explore-bar {
-    bottom: 4.75rem;
+    bottom: 4.5rem;
     inset-inline: calc(var(--card-edge) + var(--gutter)) var(--gutter);
     max-width: calc(100vw - var(--card-edge) - 2 * var(--gutter));
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  .hotspot, .explore-bar .chip { transition: none; }
+  .hotspot, .action-primary, .timeline-step, .scene-stage, .scene-stage[data-live], .preview-trigger img {
+    transition: none;
+  }
 }
+
 @media print {
-  .explore-bar, .explore-host, .hotspot { display: none !important; }
-}
-/* Stacked layouts: smaller labels, so neighbouring places overlap less. */
-@media (max-width: 699.98px) {
-  .hotspot { min-height: 1.75rem; padding: 0.1rem 0.55rem; font-size: 0.75rem; }
+  .masthead, .enhanced .masthead, .enhanced .masthead[data-flow] { position: static; height: auto; }
+  .scene-host, .scene-rail, .chapter-foot, .skip-link, .ruler-dock, .explore-bar, dialog.explore-host, .hotspot { display: none !important; }
+  .chapter { display: block; width: auto; min-height: 0; padding-block: 1rem; break-inside: avoid-page; }
+  .chapter-card { padding: 0; background: none; border: 0; box-shadow: none; }
 }

@@ -1,6 +1,5 @@
-/** The homepage's English source copy, grounded in
- * docs/handoff/sketchbook-to-house/CONTENT_AND_EVIDENCE.md §1–§2.
- * French is in src/translations.ts, keyed by this text.
+/** English homepage copy. Project evidence is linked from the chapters and
+ * notebook. French translations live in src/translations.ts.
  * Build-time safe: no browser globals. */
 import type { Action, Chapter, ChapterId } from "./model.ts";
 
@@ -8,8 +7,19 @@ export const owner = "Chakib Belgaid";
 export const email = "chakib.belgaid@gmail.com";
 
 export const links = {
+  leastward: "https://leastward.dev/",
+  leastwardSource: "https://github.com/Mcqscan/leastward",
+  areobot: "https://github.com/chakib-belgaid/terraforming-mars/blob/d7e1460a46b541a63550b1b87781baff4560c672/ml/NOTEBOOK.md#L25-L53",
+  areobotPlay: "https://areobot.onrender.com/",
+  areobotWeights: "https://huggingface.co/chakibmed/areobot",
+  innovation: "https://github.com/innovation-gift/innovation",
+  innovationWeb: "https://github.com/innovation-gift/innovation-client",
+  innobot: "https://github.com/innovation-gift/innobot/blob/main/docs/TRAINING_REPORT.md",
+  mcpfs: "https://github.com/openai/mcpfs/pull/39",
+  wattch: "https://github.com/chakib-belgaid/wattch",
+  wattchDocs: "https://chakibbelgaid.com/wattch/",
   bpLogSource: "https://github.com/chakib-belgaid/bp-tracker",
-  whisperbookSource: "https://github.com/whisperbook-app",
+  whisperbookSource: "https://github.com/whisperbook-app/whisperbook-android",
   whisperbookModel: "https://huggingface.co/chakibmed/literary-speaker-attribution-ettin-150m",
   pyRAPL: "https://github.com/powerapi-ng/pyRAPL",
   pyJoules: "https://github.com/powerapi-ng/pyJoules",
@@ -21,17 +31,16 @@ export const links = {
   email: `mailto:${email}`,
 } as const;
 
-/** The current short CV, in the selected English or French locale. */
 export const cv = {
   en: "/resume/chakib-belgaid-product-engineer-en.pdf",
   fr: "/resume/chakib-belgaid-product-engineer-fr.pdf",
 } as const;
 
-/** Retained case pages (release 1), with their French copies. */
 export const cases = {
   whispbook: { href: "/work/whispbook/", hrefFr: "/fr/work/whispbook/" },
   wattch: { href: "/work/wattch/", hrefFr: "/fr/work/wattch/" },
   mcqScan: { href: "/work/mcq-scan/", hrefFr: "/fr/work/mcq-scan/" },
+  leastward: { href: "/work/mcq-scan/#leastward", hrefFr: "/fr/work/mcq-scan/#leastward" },
 } as const;
 
 const cvAction = (label: string): Action => ({ label, type: "download", href: cv.en, hrefFr: cv.fr });
@@ -40,196 +49,349 @@ const huggingFace: Action = { label: "Hugging Face", type: "contact", href: link
 
 export const identity = {
   name: owner,
-  role: "Applied AI & Product Engineer · Ph.D. in Software Engineering",
-  promise: "I build AI that fits its constraints, then I measure it.",
-  statement: "I build AI products and developer tools, from the interface to the systems underneath. My Ph.D. studied how to measure the energy software uses. The habit stayed: keep the system small, then check the claim.",
-  /** Shown only once the page is enhanced: the tally exists only then. */
-  tallyCue: "The small figure at the bottom of the screen is this visit’s estimated carbon cost so far.",
-  /** The closing bookend, beside Contact's annotation. */
-  tallyClose: "The figure at the bottom of the screen is what drawing it for you has cost, as an estimate.",
+  role: "Applied AI & Product Engineer, Ph.D. in Software Engineering",
+  promise: "I build things because I get curious.",
+  statement: "A novel I wanted to hear on a walk became an Android app. A board game became a reinforcement learning experiment. A question about electricity became my PhD.",
 } as const;
 
 export const site = {
-  title: "Chakib Belgaid, Ph.D. — Applied AI & Product Engineer",
+  title: "Chakib Belgaid, Ph.D. | Applied AI & Product Engineer",
   description: `${identity.role}. ${identity.promise}`,
-  ogDescription: `${identity.role}. Selected work: BP Log, Whisperbook, pyRAPL, pyJoules & Wattch, and MCQ Scan.`,
+  ogDescription: `${identity.role}. AI agents at MCQ Scan, on-device speech with Whisperbook, energy measurement with Wattch and reinforcement learning with Areobot.`,
+} as const;
+
+/** Verified product screenshots that open in the native <dialog> lightbox (src/evidence.ts). */
+export interface EvidenceImage {
+  title: string;
+  image: string;
+  alt: string;
+  caption: string;
+  url: string;
+  width: number;
+  height: number;
+}
+
+export const evidenceImages: Record<string, EvidenceImage> = {
+  whisperbook: {
+    title: "Whisperbook Android",
+    image: "/assets/projects/whisperbook/now-playing.webp",
+    alt: "Whisperbook Android now-playing screen showing active speaker, chapter controls, and offline playback state.",
+    caption: "The original Android prototype shows the current speaker, chapter and offline playback status.",
+    url: "https://github.com/whisperbook-app/whisper-book",
+    width: 941,
+    height: 1672,
+  },
+  wattch: {
+    title: "Wattch Core",
+    image: "/assets/projects/wattch/energy-tests.png",
+    alt: "Wattch Core Energy Tests surface in VS Code displaying deterministic demo runs with energy domain and budget columns.",
+    caption: "Energy Tests surface rendered from a deterministic demo run; synthetic values illustrate the workflow, not physical hardware energy.",
+    url: links.wattch,
+    width: 1440,
+    height: 900,
+  },
+};
+
+/** Observed v4 win rates against v3. Each row covers games with and without
+ * card drafting, from the held-out evaluation in links.areobot. */
+export const areobotResults = [
+  { players: 2, draft: 57.3, noDraft: 56.2 },
+  { players: 3, draft: 38.2, noDraft: 38.9 },
+  { players: 4, draft: 34.4, noDraft: 31.8 },
+  { players: 5, draft: 24.0, noDraft: 27.9 },
+] as const;
+
+export const notebook = {
+  heading: "From my notebook",
+  featured: {
+    title: "Is winning one game in three any good?",
+    text: "At a table of four, I’ll take it. I trained Areobot, my Terraforming Mars opponent, over 11,200 games. Then I gave v4 one seat and v3 all the others for 1,536 new games.",
+    caption: "Areobot v4 win rate against v3. In a draft, players pick a card and pass the rest around the table.",
+    detail: "The model runs inside the game server. On my M5, a decision took 3.38 ms on average after warm-up using ONNX and WebAssembly.",
+    label: "Training notes and results",
+  },
+  entries: [
+    {
+      title: "Why did my bot make moves that did nothing?",
+      text: "People playing my Innovation bot noticed it often activated cards for no effect. An audit confirmed it: about a quarter of its activations changed nothing. I let it test a move without seeing hidden cards and added a small penalty for wasted moves. On the same 40 starting deals, wasted activations fell from 25.6% to 5.4%. Against the old version, the new one won 62.5% of two-player games.",
+      href: links.innobot,
+      label: "innobot training report",
+    },
+    {
+      title: "What if the book never says who spoke?",
+      text: "Hearing the wrong character deliver a line breaks the spell. I gave Whisperbook the option to say “I don’t know.” In one test on 97 passages, it got 50 attributions right and left 47 undecided.",
+      href: "https://github.com/whisperbook-app/whisperbook-speaker-model/blob/main/docs/phase-1.md#L103-L116",
+      label: "Whisperbook evaluation",
+    },
+    {
+      title: "Could I beat a simple baseline?",
+      text: "I tried to isolate the extra power a program draws on a busy machine. Across 15 steady-state measurements in one Wattch experiment, my estimator had a mean absolute error of 0.715 W. The simpler baseline did better at 0.621 W.",
+      href: links.wattch,
+      label: "Wattch source",
+    },
+  ],
+  archive: [
+    {
+      id: "bplog",
+      title: "BP Log",
+      text: "Offline browser OCR for blood-pressure monitors: a 54 KB plain-JS CNN (10,123 parameters) reaching 91% full reads on 55 development photos and 99.5% on 187 held-out digits.",
+      href: links.bpLogSource,
+      label: "Code & evaluation",
+    },
+    {
+      title: "Whispbook web studio",
+      text: "Self-hosted React and FastAPI studio for editing documents, casting voices, and rendering audiobook chapters locally.",
+      href: links.whispbookStudio,
+      label: "Source",
+    },
+    {
+      title: "Pocket TTS on Android",
+      text: "Published on-device INT8 speech generation benchmark running on an older OnePlus 6T phone.",
+      href: links.pocketTts,
+      label: "Source",
+    },
+    {
+      title: "Speculative decoding on Apple Silicon",
+      text: "Published negative result comparing draft-model decoding in MLX, documenting where short outputs made it slower.",
+      href: links.speculativeDecoding,
+      label: "Source",
+    },
+  ],
 } as const;
 
 export const chapters: Chapter[] = [
   {
     id: "intro",
-    short: "The sketch",
-    label: identity.role,
+    short: "Overview",
+    meta: "AI systems engineer · PhD in software engineering",
     title: identity.promise,
-    motivation: [identity.statement],
-    place: "The sketch",
+    body: [identity.statement],
     actions: [
-      { label: "Explore my work", type: "section", href: "#work", primary: true },
-      { label: "Get in touch", type: "section", href: "#contact" },
+      { label: "See my work", type: "section", href: "#mcq-scan", primary: true },
+      { label: "My notebook", type: "section", href: "#workshop" },
     ],
     scene: { phase: "sketch", focus: null, progress: 0, framing: { desktop: "world", portrait: "world" }, poster: "sketch" },
   },
   {
-    id: "work",
-    short: "The work",
-    title: "I start with the question.",
-    motivation: ["A photo. A book. An energy trace. Each started with a question."],
-    place: "The blueprint",
-    actions: [],
-    scene: { phase: "blueprint", focus: null, progress: 0.4, framing: { desktop: "world", portrait: "world" }, poster: "blueprint" },
+    id: "mcq-scan",
+    short: "MCQ Scan",
+    meta: "Blueprint · Lead AI Engineer · 2024–present",
+    title: "MCQ Scan",
+    summary: "AI agents for advertising and retail.",
+    body: [
+      "I built and deployed a suite of agents in a client’s Google Cloud environment. Their ad operations team adopted it. For Store Chat, a shopping assistant, I used constrained decoding to keep requests valid and added checks for impossible combinations of clothing attributes.",
+    ],
+    metrics: [
+      { value: "60%", label: "less processing time per workflow (internal)" },
+      { value: "97%", label: "structurally valid requests (internal)" },
+      { value: "95%", label: "semantic accuracy per attribute (internal)" },
+    ],
+    preview: {
+      kind: "diagram",
+      diagramId: "mcq-scan",
+      caption: "Workflow graph, model routing, constrained decoding, and compiled serverless GCP delivery.",
+    },
+    evidence: {
+      text: "I coordinate a two-person technical team under the CTO. The 60% processing-time reduction, 97% per-request structural validity, and 95% per-attribute semantic accuracy are internal evaluations rather than public benchmarks. Client source and visuals remain private.",
+      kinds: ["internal-account"],
+    },
+    actions: [
+      { label: "Read MCQ Scan case study", type: "case", ...cases.mcqScan, primary: true },
+    ],
+    scene: { phase: "blueprint", focus: "mcq-scan", progress: 0.3, framing: { desktop: "world", portrait: "focus" }, poster: "mcq-scan" },
   },
   {
-    id: "bplog",
-    short: "BP Log",
-    label: "Personal project",
-    place: "The heart garden",
-    title: "BP Log",
-    subtitle: "Can a photo save some typing?",
-    motivation: ["A blood-pressure reading should be easy to keep. BP Log reads the monitor from a photo, lets the user check the values, and saves them on the phone, offline."],
-    decision: { heading: "Keep the system small", text: "Image-processing rules handle the display’s layout; a small neural network, trained only on generated digits, reads the digits in plain JavaScript. When a photo failed, I fixed that failure. A heavier runtime would not have solved it." },
-    // The repository's README, checked 10 November 2026.
-    measured: [
-      { figure: "54 KB", of: "the whole network: 10,123 parameters, no libraries" },
-      { figure: "40% → 91%", of: "of 55 real photos read fully, one monitor" },
-      { figure: "99.5%", of: "of 187 held-out digits read right" },
+    id: "leastward",
+    short: "Leastward",
+    meta: "Build · MCQ Scan · France 2030 / Hyper Open X grant (2026)",
+    title: "Leastward",
+    summary: "Should an agent be able to use every tool it can see?",
+    body: [
+      "I started this project at MCQ Scan as AgentDiet. I designed the authorization model, built the Python and FastAPI demo and wrote the proposal that secured funding. Today, Leastward lets an MCP server check which tools an agent may call and with which arguments.",
     ],
-    turn: "Another everyday friction led me to the reading pavilion.",
-    evidence: { text: "Public code, data and evaluation. The 55 photos also guided development, so they are not an independent test. Users check and confirm every reading before it is saved.", kinds: ["public-code", "public-evaluation"] },
-    actions: [{ label: "Code & evaluation", type: "source", href: links.bpLogSource }],
-    index: { title: "BP Log", summary: "A photo instead of typing a reading." },
-    scene: { phase: "build", focus: "bplog", progress: 0.52, framing: { desktop: "focus", portrait: "focus" }, poster: "build" },
+    metrics: [
+      { value: "2026", label: "Hyper Open X grant (France 2030)" },
+      { value: "Local", label: "Biscuit & Datalog tool checks" },
+    ],
+    preview: {
+      kind: "diagram",
+      diagramId: "leastward",
+      caption: "Each delegation can narrow the permissions in the signed token. The server checks them before running the tool.",
+    },
+    evidence: {
+      text: "The original demo simulated authorization decisions. The public project now includes a Rust core and a Python package. An agent can narrow the permissions in a signed Biscuit token before passing it on.",
+      kinds: ["internal-account", "public-code"],
+    },
+    actions: [
+      { label: "Visit Leastward", type: "source", href: links.leastward, primary: true },
+      { label: "Source", type: "source", href: links.leastwardSource },
+      { label: "Project history", type: "case", ...cases.leastward },
+    ],
+    scene: { phase: "build", focus: "leastward", progress: 0.6, framing: { desktop: "world", portrait: "focus" }, poster: "leastward" },
   },
   {
     id: "whisperbook",
     short: "Whisperbook",
-    label: "Personal project",
-    place: "The reading pavilion",
+    meta: "Android · Personal project",
     title: "Whisperbook",
-    subtitle: "Can a phone narrate a book without uploading it?",
-    motivation: ["I wanted to enjoy books while walking or before sleep. The options I tried felt expensive or sounded robotic. A book can stay yours, even when it speaks."],
-    decision: { heading: "Keep processing local, let the model abstain", text: "A Kotlin/Compose reader backed by four Rust processors over JNI and JSON contracts. With SHA-256 voice packs (Supertonic 3 EN, Piper FR), books run offline—or on an optional self-hosted Companion. A fine-tuned Ettin 150M ranker scores unresolved English dialogue and abstains when uncertain." },
-    // whisperbook-app/whisperbook-speaker-model (phase-1.md, phase-3.md) and
-    // huggingface.co/chakibmed/literary-speaker-attribution-ettin-150m, checked 3 December 2026.
-    measured: [
-      { figure: "98.6%", of: "precision on Pride and Prejudice (31.7% vs 14.6% rules)" },
-      { figure: "5.8–6.3×", of: "faster on Hexagon NPU vs CPU (80 s vs 498 s, Nothing Phone (3))" },
-      { figure: "424 → 3 s", of: "correction on a 39,561-block book after indexing Conductor" },
+    summary: "Who’s speaking on this page?",
+    body: [
+      "I wanted to listen to novels on walks and hear a different voice for each character. I built an Android reader with four Rust components. When the dialogue leaves the speaker unclear, a model I fine-tuned can suggest a name or leave the line unassigned.",
     ],
-    turn: "Running software locally also raises a question: what does it cost?",
-    evidence: { text: "MIT source under whisperbook-app; Ettin 150M weights and 2,628 PDNC scenes on Hugging Face. Held-out Dickens: 90.9% strict, 98.5% under a post-inspection surname judge. Built with Claude Code & Codex; source-only.", kinds: ["public-code", "public-evaluation"] },
-    actions: [
+    metrics: [
+      { value: "98.6%", label: "precision at 31.7% coverage on Pride and Prejudice" },
+      { value: "80 s", label: "to rank speakers on the phone’s NPU, vs 498 s on CPU" },
+    ],
+    preview: {
+      kind: "image",
+      evidenceKey: "whisperbook",
+      caption: "Playback and voice controls in the original Android prototype.",
+    },
+    evidence: {
+      text: "I timed speaker ranking for The Age of Innocence on a Nothing Phone (3). The current app runs offline with installed voices. Since version 2.2, it installs voices and models as separate packs. Downloads, HTTPS imports and optional processing on a paired computer use the network. The modular app is available as source code.",
+      kinds: ["public-code", "public-evaluation", "product-capture"],
+    },
+    titleLinks: [
+      { label: "Case study", type: "case", ...cases.whispbook },
       { label: "Source", type: "source", href: links.whisperbookSource },
-      { label: "Speaker ranker", type: "source", href: links.whisperbookModel },
-      { label: "Read Android case study", type: "case", ...cases.whispbook },
     ],
-    index: { title: "Whisperbook", summary: "A book that speaks without leaving the phone." },
-    scene: { phase: "build", focus: "whisperbook", progress: 0.66, framing: { desktop: "focus", portrait: "focus" }, poster: "whisperbook" },
+    actions: [
+      { label: "Speaker ranker", type: "source", href: links.whisperbookModel },
+    ],
+    scene: { phase: "build", focus: "whisperbook", progress: 0.78, framing: { desktop: "world", portrait: "focus" }, poster: "whisperbook" },
   },
   {
     id: "energy-tools",
-    short: "Energy tools",
-    label: "Research & independent tools",
-    place: "The observatory",
-    title: "pyRAPL, pyJoules & Wattch",
-    subtitle: "What can an energy trace actually tell us?",
-    motivation: ["Know what you measured before you optimize it. I designed pyRAPL to examine energy use during Python experiments. GPU and other measurement sources led us to pyJoules."],
-    decision: { heading: "Keep the measurement inspectable", text: "Restricted access and work on macOS led to Wattch: separate collection, evaluation and reporting, with a simple workflow and raw traces developers can inspect." },
-    measured: [
-      { figure: "not yet", of: "Wattch’s overhead against a native RAPL reader: no reproducible comparison is linked" },
+    short: "Wattch",
+    title: "Wattch",
+    summary: "How much energy did that line of code use?",
+    body: [
+      "During my PhD, I designed pyRAPL and pyJoules and built them with my team at Inria. The hard part is figuring out how much of a machine’s energy use belongs to your code. I built Wattch so you can go back to the raw readings and check.",
     ],
-    turn: "At work, the constraints come from other people too.",
-    evidence: { text: "I designed both Python libraries and developed them with the research team. Wattch’s Rust implementation is AI-assisted. Hardware readings cover device activity during an interval; they do not automatically isolate one function’s energy.", kinds: ["public-code"] },
-    actions: [
-      { label: "Wattch case", type: "case", ...cases.wattch },
-      { label: "pyRAPL source", type: "source", href: links.pyRAPL },
-      { label: "pyJoules source", type: "source", href: links.pyJoules },
+    preview: {
+      kind: "image",
+      evidenceKey: "wattch",
+      caption: "Deterministic demo output in VS Code Energy Tests (synthetic workflow values).",
+    },
+    evidence: {
+      text: "Hardware counters include other work running at the same time. Wattch separates data collection from analysis so I can test different estimates against the same trace. Version 0.6.2 also reads NVIDIA GPUs and Apple Silicon and adds Java, JavaScript and Go clients. I used AI coding assistants for the Rust implementation.",
+      kinds: ["public-code", "synthetic-illustration"],
+    },
+    titleLinks: [
+      { label: "Case study", type: "case", ...cases.wattch },
+      { label: "Source", type: "source", href: links.wattch },
     ],
-    index: { title: "pyRAPL, pyJoules & Wattch", summary: "Energy measurements a developer can inspect." },
-    scene: { phase: "build", focus: "wattch", progress: 0.76, framing: { desktop: "focus", portrait: "focus" }, poster: "wattch" },
+    actions: [{ label: "Documentation", type: "source", href: links.wattchDocs }],
+    scene: { phase: "build", focus: "wattch", progress: 0.87, framing: { desktop: "world", portrait: "focus" }, poster: "wattch" },
   },
   {
-    id: "mcq-scan",
-    short: "At MCQ Scan",
-    label: "Lead AI Engineer · 2024–present",
-    place: "The workshop",
-    title: "MCQ Scan",
-    subtitle: "Who decides what an agent may do?",
-    motivation: [
-      "A client’s cloud. A business rule. A tool an agent must not call. Here the constraints are not mine to choose.",
-      "For Store Chat, a clothing-shopping assistant, I evaluated constrained-decoding tools and integrated LM Format Enforcer with vLLM to enforce allowed enum values, alongside Pydantic validation for business coherence. For a client that required hosting in its own Google Cloud, I implemented compiled application packaging for serverless deployment, so we delivered without distributing the source.",
+    id: "areobot",
+    short: "Areobot",
+    title: "Areobot",
+    summary: notebook.featured.title,
+    body: [notebook.featured.text, "You can play it in your browser at three levels, from a rule-based bot to v4. The free server can take a minute to wake up."],
+    actions: [
+      { label: "Play Areobot", type: "source", href: links.areobotPlay, primary: true },
+      { label: notebook.featured.label, type: "source", href: links.areobot },
+      { label: "Model weights", type: "source", href: links.areobotWeights },
     ],
-    decision: { heading: "Check the permission where the tool runs", text: "I conceived AgentDiet, an agent-governance project: signed Biscuit tokens, delegations that can only narrow, and local checks before a tool is used. I built the Python/FastAPI demonstrator and prepared the technical proposal, market analysis, budget and project plan. It received a 2026 Hyper Open X grant, funded by France 2030." },
-    // Internally reported figures (CONTENT_AND_EVIDENCE.md, MCQ Scan: exact
-    // boundaries). 97% is per request and 95% per attribute: never one number.
-    measured: [
-      { figure: "97%", of: "of Store Chat requests structurally valid, internal evaluation" },
-      { figure: "95%", of: "semantic accuracy per attribute, the same internal evaluation" },
-      { figure: "60%", of: "less end-to-end processing time for a workflow, internal measurement" },
+    scene: { phase: "build", focus: "areobot", progress: 0.89, framing: { desktop: "world", portrait: "focus" }, poster: "areobot" },
+  },
+  {
+    id: "innovation",
+    short: "Innovation",
+    title: "Innovation Engine",
+    summary: "What did the other player know?",
+    body: ["I built Innovation Engine to replay a card game move by move. Each seat sees its own version of a turn: you see the card you drew, I only see that you drew one. On top of it I built a web table for friends and bots, and trained innobot, a neural opponent."],
+    actions: [
+      { label: "Engine source", type: "source", href: links.innovation },
+      { label: "Web table source", type: "source", href: links.innovationWeb },
+      { label: "innobot training report", type: "source", href: links.innobot },
     ],
-    turn: "These decisions grew out of a longer path.",
-    evidence: { text: "I coordinate a two-person technical team under the CTO. The AgentDiet demonstrator validates simulated authorizations; MCP/A2A integration is its target. Company code and internal evaluations are not public.", kinds: ["internal-account"] },
-    actions: [{ label: "More about my work at MCQ Scan", type: "case", ...cases.mcqScan }],
-    index: { title: "At MCQ Scan", summary: "Shipping within business constraints.", professional: true },
-    scene: { phase: "build", focus: "workshop", progress: 0.84, framing: { desktop: "focus", portrait: "focus" }, poster: "build" },
+    scene: { phase: "build", focus: "innovation", progress: 0.91, framing: { desktop: "world", portrait: "focus" }, poster: "innovation" },
+  },
+  {
+    id: "mcpfs",
+    short: "mcpfs",
+    title: "mcpfs",
+    summary: "Which tools should an agent see?",
+    body: ["I proposed per-server filters for OpenAI’s mcpfs. An agent can search the tools it needs while the rest stay out of its directory and search results."],
+    actions: [{ label: "My mcpfs pull request", type: "source", href: links.mcpfs }],
+    scene: { phase: "build", focus: "mcpfs", progress: 0.93, framing: { desktop: "world", portrait: "focus" }, poster: "mcpfs" },
   },
   {
     id: "about",
-    short: "About me",
-    title: "The path so far.",
-    place: "The tower",
-    motivation: [
-      "First, a serious-games startup. Then software-engineering research. Now applied AI. Across those settings, I have kept returning to the same work: building something people can use, understanding the system underneath, and checking whether it delivers.",
-      "Python is my strongest language. My work spans APIs, interfaces, model integration, and deployment. I use AI coding assistants and review and validate their output.",
+    short: "Journey",
+    meta: "My path since 2014",
+    title: "I keep coming back to games.",
+    body: [
+      "I started out making games for a living. Today I build AI systems, and I still make time for games. One of my favourite ways to learn a new technique is to give it a seat at the table.",
     ],
-    actions: [cvAction("Download CV"), linkedIn, huggingFace],
-    turn: "The next part starts with a conversation.",
-    scene: { phase: "build", focus: "about", progress: 0.93, framing: { desktop: "wide", portrait: "wide" }, poster: "build" },
+    actions: [
+      { ...cvAction("Download CV"), primary: true },
+      linkedIn,
+      huggingFace,
+    ],
+    scene: { phase: "build", focus: "about", progress: 0.94, framing: { desktop: "world", portrait: "wide" }, poster: "about" },
   },
   {
     id: "contact",
     short: "Contact",
-    title: "Let’s talk about what you’re building.",
-    place: "The greenhouse",
-    annotation: "The house is built.",
-    motivation: ["If you’re hiring an applied AI or product engineer, I’d be glad to hear about the problem, the people it serves, and the constraints you’re working with."],
-    actions: [{ label: "Email me", type: "contact", href: links.email, primary: true }, linkedIn, huggingFace, cvAction("Download CV")],
-    scene: { phase: "bloom", focus: null, progress: 1, framing: { desktop: "world", portrait: "world" }, poster: "bloom" },
+    meta: "Bloom · Living garden",
+    title: "What are you trying to figure out?",
+    body: [
+      "I’m interested in research engineering roles in on-device AI, model evaluation and software energy measurement. If you’re working on one of those problems, I’d like to hear about it.",
+    ],
+    actions: [
+      { label: "Email me", type: "contact", href: links.email, primary: true },
+      linkedIn,
+      huggingFace,
+      cvAction("Download CV"),
+    ],
+    scene: { phase: "bloom", focus: "contact", progress: 1, framing: { desktop: "world", portrait: "wide" }, poster: "bloom" },
   },
 ];
 
 export const chapter = (id: ChapterId) => chapters.find(c => c.id === id)!;
 
-/** About's career timeline: separate from the scene's growth data. */
+/** Career milestones: hovering or focusing each lights up its floor on the central tower (highlightPath 0..3). */
 export const timeline = [
-  { years: "2014–2018", place: "Funecs", text: "Co-founder and CTO of a serious-games startup. I led six employees and two interns and delivered two Unity games after winning Ooredoo T-Start in 2014. Our 2016 national campaign drew more than 300,000 unique subscriber numbers." },
-  { years: "2018–2022", place: "Inria / Davidson Consulting", text: "Ph.D. at the University of Lille / Inria on measuring and improving the energy software uses, with research engineering and measurement tooling alongside." },
-  { years: "2022–2024", place: "Inria, with Qarnot Computing as industrial partner", text: "Adaptation of the existing HWPC sensor to Qarnot’s infrastructure." },
-  { years: "2024–present", place: "MCQ Scan", text: "Lead AI engineer in a two-person technical team under the CTO: applied AI development, technical coordination, and delivery." },
+  {
+    step: 0,
+    years: "2014–2018",
+    place: "Funecs",
+    text: "Co-founder and CTO of a serious-games startup. Led six employees and two interns, shipped two Unity games after winning Ooredoo T-Start, and reached 300,000+ unique subscribers in a 2016 campaign.",
+  },
+  {
+    step: 1,
+    years: "2018–2022",
+    place: "University of Lille / Inria",
+    text: "Ph.D. in software engineering on measuring and improving software energy use, alongside research tooling.",
+  },
+  {
+    step: 2,
+    years: "2022–2024",
+    place: "Inria & Qarnot Computing",
+    text: "Research engineer adapting the HWPC energy sensor to Qarnot’s cloud infrastructure.",
+  },
+  {
+    step: 3,
+    years: "2024–present",
+    place: "MCQ Scan",
+    text: "Lead AI Engineer coordinating a two-person technical team across multi-agent platforms, APIs, interfaces, and cloud delivery.",
+  },
 ] as const;
 
-/** The secondary notebook near About; carries the legacy #workshop target. */
-export const notebook = {
-  heading: "From the notebook",
-  entries: [
-    { title: "Whispbook web studio", text: "A separate audiobook studio for editing documents, assigning voices, and generating chapter audio.", href: links.whispbookStudio, label: "Web studio source" },
-    { title: "Pocket TTS on Android", text: "A documented experiment in running speech generation on an older phone.", href: links.pocketTts, label: "Source" },
-    { title: "Speculative decoding on Apple Silicon", text: "An experiment that was slower in the recorded protocol, with the result and its limitations published.", href: links.speculativeDecoding, label: "Source" },
-  ],
-} as const;
-
-/** Phase stills' alt text: they describe the phase, not a product. */
+/** Phase stills' alt text for accessible static and fallback views. */
 export const posterAlt = {
-  sketch: "Sketch: the house drawn in fine pale lines on the night-blue page, under the moon, before anything is built.",
-  blueprint: "Blueprint: the plan of the house, its walls, terraces and trees marked in light blue line on the night page.",
-  build: "Build: the house standing in pale stone under the night sky, its windows lit, its trees still bare.",
-  whisperbook: "Build: the reading pavilion at night, an open book for a roof above a lamplit desk and bookshelves.",
-  wattch: "Build: the observatory at night, a ring of columns around an energy meter.",
-  bloom: "Bloom: the finished house on a summer night, its trees in leaf, the water lit and the lamps on.",
+  areobot: "A terracotta Mars globe on a brass stand across the bridge from the island.",
+  innovation: "Three ivory cards fan out over the green felt table on the game terrace.",
+  mcpfs: "A switchboard with looping patch cables beside the Leastward arch.",
+  sketch: "Pencil-sketched floating island in a quiet twilight sky, ready to grow from blueprint to living garden.",
+  "mcq-scan": "Luminous cyan architectural blueprint of the AI Operations Hub on the floating island.",
+  leastward: "Leastward’s stone arch with three gold seals, each smaller than the last.",
+  whisperbook: "Reading Pavilion on the floating island with warm lamplight, open book roof, and emerging green foliage.",
+  wattch: "Energy Observatory on the floating island beside the cascading waterfall, live energy recorder, and lush trees.",
+  about: "Central terraced tower on the floating island rising through four levels from ground arch to vine-covered rooftop.",
+  bloom: "The floating island in full serene bloom with lush green foliage, cascading waterfall, glowing lanterns, and front postbox terrace.",
 } as const;
-
-/** Images the evidence dialog (src/evidence.ts) can enlarge, keyed by the
- * link's data-evidence value. Release 1's homepage is text-first, so none:
- * the Whisperbook capture awaits build confirmation and Wattch's visual is
- * synthetic (CONTENT_AND_EVIDENCE.md §5). */
-export interface EvidenceImage { title: string; image: string; alt: string; caption: string; url: string }
-export const evidenceImages: Record<string, EvidenceImage> = {};

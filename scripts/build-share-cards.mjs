@@ -78,7 +78,7 @@ const CASES = [
     slug: 'mcq-scan',
     evidence: {
       kind: 'backdrop',
-      file: 'public/assets/stills/wide/build.webp',
+      file: 'public/assets/stills/wide/mcq-scan.webp',
       width: 1440,
       height: 900,
     },
