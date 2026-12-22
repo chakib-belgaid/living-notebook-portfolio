@@ -12,7 +12,7 @@ const sideways = page => page.evaluate(() => document.documentElement.scrollWidt
 
 test('a town opens its short panel, then its full page', () => valley(browser, '/?lang=en', {}, async (page, world) => {
   await day(page);
-  assert.equal(await page.isVisible('#pages'), false, 'nothing before leaving');
+  await page.waitForSelector('#pages', { state: 'hidden', timeout: 5000 }); // the text fades out as the valley opens
   await world.paddle(1, 8); await opened(page);
   assert.ok(await page.isVisible('#wattch figure')); assert.equal(await page.isVisible('#wattch .honest'), false, 'details wait');
   assert.ok(await page.evaluate(() => document.activeElement === document.body), 'scrolling keeps the focus');
@@ -61,7 +61,7 @@ test('live weather, carbon and music', () => valley(browser, '/?lang=en', { weat
 
 test('in French: words, weather, figures and the way back to English', () => valley(browser, '/fr/', { weather: { temperature_2m: 3.4, weather_code: 73, cloud_cover: 90, wind_speed_10m: 9 } }, async (page, world) => {
   await page.waitForFunction(() => /Paris 3°, neige/.test(document.querySelector('#sky summary').textContent));
-  assert.equal(await page.textContent('#trail span'), 'Sept villages à éveiller'); assert.match(await page.textContent('#grams'), /^\d+,\d+ m?g CO₂e$|^0/);
+  assert.equal(await page.textContent('#trail span'), 'Sept villages à éveiller'); assert.match(await page.textContent('#grams'), /^(Moins de )?\d+(,\d+)? m?g CO₂e$/);
   await page.click('#music'); assert.equal(await page.textContent('#music'), 'Couper la musique'); await page.click('#music'); assert.equal(await page.textContent('#music'), 'Jouer la musique');
   await page.click('#swap'); assert.equal(await page.textContent('#swap'), 'Reprendre le canoë'); await page.click('#swap'); await world.paddle(1, 8); await opened(page);
   assert.equal(await page.textContent('#town'), 'L’observatoire'); await page.click('#wattch .open a'); await world.until(s => s.open === 'wattch', 'opens');

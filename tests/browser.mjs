@@ -9,15 +9,21 @@ export const launch = () => chromium.launch({ executablePath: process.env.CHROMI
 
 /** Opens a page, runs `use`, and fails on any error the page throws. */
 export async function visit(browser, path, options, use) {
-  const { weather, init, ...context } = options, own = await browser.newContext({ viewport: { width: 1280, height: 800 }, timezoneId: 'Europe/Paris', locale: 'en-US', ...context }), errors = [];
+  const { weather, init, ...context } = options, own = await browser.newContext({ viewport: { width: 1280, height: 800 }, timezoneId: 'Europe/Paris', locale: 'en-US', ...context }), errors = [], pending = new Set();
+  let page;
   try {
     // The weather never depends on the network or on the day.
     await own.route(/open-meteo\.com/, r => weather ? r.fulfill({ json: r.request().url().includes('geocoding') ? { results: [{ name: 'Paris', latitude: 48.85, longitude: 2.35 }] } : { current: weather } }) : r.abort());
-    const page = await own.newPage(); page.on('pageerror', e => errors.push(e.message));
+    page = await own.newPage(); page.on('pageerror', e => errors.push(e.message));
+    page.on('request', r => pending.add(r)); for (const done of ['requestfinished', 'requestfailed']) page.on(done, r => pending.delete(r));
     if (init) await page.addInitScript(init);
     await page.goto(base + path);
     await use(page);
     assert.deepEqual(errors, [], 'no page errors');
+  } catch (error) {
+    // What a slow run was waiting for, when it can't be repeated elsewhere.
+    if (page) console.error(`  at ${page.url()}, page errors: ${errors.join('; ') || 'none'}, requests pending: ${[...pending].map(r => r.url()).join(' ') || 'none'}`);
+    throw error;
   } finally { await own.close(); }
 }
 /** The valley, once it can be driven. `world.advance` moves time, however slow the machine draws. */
