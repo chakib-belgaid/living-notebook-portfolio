@@ -21,6 +21,14 @@ The site is built with [Astro](https://astro.build). Each page is a Markdown fil
 
 The list, the RSS feed, the greenhouse panel and the drawing at the top all follow from that file. An SVG imported in MDX can use the page's own colors, such as `var(--ink)` and `var(--coral)`; see `writing/rattle-zlib-tokens`.
 
+## Case studies
+
+Each one is a folder in `work/` with an `index.mdx`. Its header holds the question, my part, where the project stands, the figures and the links. The pages keep the addresses of the current site: `/work/whispbook/`, `/work/wattch/`, `/work/mcq-scan/`.
+
+The town at the top starts as a pencil sketch, and the paint runs in along the valley's own roots without loading any 3D. `node dev/town-pictures.mjs <address> [slug]` renders those pictures again after a town changes. It takes under a minute, even without a graphics card.
+
+Each page has one thing to try (`Guess.astro`, `Meter.astro`, `Token.astro`), and the long lists fold away at the end.
+
 ## Files
 
 | File | What it holds |
@@ -33,10 +41,11 @@ The list, the RSS feed, the greenhouse panel and the drawing at the top all foll
 | `world.ts` | Camera, red sheet, waking, hours, frame loop |
 | `music.ts` | Plays `song.ts` on `instruments.ts`, with river, rain, birds and crickets |
 | `trail.ts` | The seven towns as progress |
-| `pages/` | The home page, the list of writing, one page per post, RSS |
+| `pages/` | The home page, the list of writing, one page per post and per case study, RSS |
 | `Page.astro`, `Sprout.astro`, `stream.ts` | The frame of a page, its drawing, the river beside the text |
+| `Town.astro`, `repaint.ts`, `work.css` | The painted town and the look of a case study |
 | `main.ts` | Scrolling, the panel, flight controls, live weather, carbon |
 
 It reuses the paper kit, models and fennec from `../book`.
 Checking on a slow machine: `world.advance(seconds)` in the console steps time without drawing.
-Not done yet: French, case-study pages, share cards, tests.
+Not done yet: French, share cards, tests.

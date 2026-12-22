@@ -1,0 +1,62 @@
+---
+// The model's own problem: name the speaker, or admit you can't tell.
+// Lines from chapter 1 of Pride and Prejudice, in the order of the book.
+const lines: [string, "Mr." | "Mrs."][] = [
+  ["You want to tell me, and I have no objection to hearing it.", "Mr."],
+  ["What is his name?", "Mr."],
+  ["Is he married or single?", "Mr."],
+  ["What a fine thing for our girls!", "Mrs."],
+  ["How so? how can it affect them?", "Mr."],
+  ["You have no compassion on my poor nerves.", "Mrs."],
+];
+---
+<form class="try guess" aria-labelledby="guess-title">
+  <h3 id="guess-title">Try it: Mr. or Mrs. Bennet?</h3>
+  <p>Six lines from the first chapter of <cite>Pride and Prejudice</cite>, without their “he said”. Name the speaker, or leave the line unknown.</p>
+  <ol>
+    {lines.map(([line, who], i) => <li data-who={who}><fieldset><legend>“{line}”</legend>
+      {[["Mr.", "Mr. Bennet"], ["Mrs.", "Mrs. Bennet"], ["", "Unknown"]].map(([v, name]) => <label><input type="radio" name={`line-${i}`} value={v} checked={!v} /><span>{name}</span></label>)}
+    </fieldset><p class="truth"></p></li>)}
+  </ol>
+  <p class="do"><button type="submit">Check my answers</button><button type="button" class="hear" hidden>Hear it in two voices</button></p>
+  <p class="say" role="status"></p>
+  <p class="small voices" hidden>A browser illustration using your device’s voices. It is not the Android app’s narration engine.</p>
+</form>
+<script>
+  const form = document.querySelector<HTMLFormElement>(".guess")!, rows = [...form.querySelectorAll<HTMLElement>("li")], say = form.querySelector<HTMLElement>(".say")!;
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    let named = 0, right = 0;
+    for (const row of rows) {
+      const said = row.querySelector<HTMLInputElement>("input:checked")!.value, who = row.dataset.who!;
+      if (said) named++;
+      if (said === who) right++;
+      row.dataset.end = !said ? "unknown" : said === who ? "right" : "wrong"; row.querySelector(".truth")!.textContent = `${!said ? "Left unknown" : said === who ? "Right" : "Wrong voice"}: it’s ${who} Bennet.`;
+    }
+    const left = rows.length - named, rest = left ? ` You left ${left} unknown.` : "";
+    say.textContent = !named ? "You named nobody, so no voice was wrong. A model that never answers is safe and useless; the work is in between." : right === named ? `You named ${named} of ${rows.length} and got ${named === 1 ? "it" : "them all"} right.${rest} That is the trade the model makes: fewer answers, almost none of them wrong.` : `You named ${named} of ${rows.length} and got ${right} right, so ${named - right} would be read in the wrong voice.${rest}`;
+  });
+  form.addEventListener("change", (e) => { const row = (e.target as HTMLElement).closest("li"); if (row) { delete row.dataset.end; row.querySelector(".truth")!.textContent = ""; } });
+
+  // Only voices that live on this device, and only when asked.
+  const hear = form.querySelector<HTMLButtonElement>(".hear")!, talk = window.speechSynthesis;
+  let voices: SpeechSynthesisVoice[] = [], run = 0, on = false;
+  const find = () => { voices = talk.getVoices().filter((v) => v.localService && /^en\b/i.test(v.lang)); hear.hidden = form.querySelector<HTMLElement>(".voices")!.hidden = !voices.length; };
+  const stop = () => { run++; on = false; talk.cancel(); hear.textContent = "Hear it in two voices"; for (const r of rows) r.classList.remove("speaking"); };
+  if (talk) {
+    find(); talk.addEventListener?.("voiceschanged", find);
+    hear.addEventListener("click", () => {
+      if (on) return stop();
+      talk.cancel(); on = true; const id = ++run; hear.textContent = "Stop";
+      rows.forEach((row, i) => {
+        const u = new SpeechSynthesisUtterance(row.querySelector("legend")!.textContent!.replace(/[“”]/g, "")), mrs = row.dataset.who === "Mrs.";
+        u.voice = mrs ? voices[1] ?? voices[0] : voices[0]; u.lang = u.voice.lang; u.pitch = voices[1] ? 1 : mrs ? 1.45 : 0.85;
+        u.onstart = () => { if (id === run) rows.forEach((r) => r.classList.toggle("speaking", r === row)); };
+        u.onerror = () => { if (id === run) stop(); };
+        if (i === rows.length - 1) u.onend = () => { if (id === run) stop(); };
+        talk.speak(u);
+      });
+    });
+    document.addEventListener("visibilitychange", () => { if (document.hidden && on) stop(); }); addEventListener("pagehide", () => on && stop());
+  }
+</script>

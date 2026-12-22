@@ -1,0 +1,83 @@
+---
+title: Wattch
+ask: What does software cost to run?
+description: "A small daemon reads the hardware’s energy counters. Your code, your tests and your profiler ask it what they used, and none of them ever runs as root."
+town: { id: wattch, place: The observatory, at: 62 }
+order: 1
+updated: 2026-12-22
+share: /assets/social/wattch-en.png
+part: "I designed the line between daemon and clients, the protocol and the validation. The Rust was developed with AI coding assistance: I read and understand Rust, and Python is my strongest language."
+state: "Version 0.6.2, in active development, Apache 2.0. The protocol may still change before 1.0."
+figures:
+  - { n: "19", of: "independent studies ran experiments with pyRAPL and pyJoules, the libraries Wattch grew from." }
+  - { n: "1", of: "process holds the privilege to read the hardware. Everything else asks it through a socket." }
+links:
+  - { label: Documentation, href: "https://chakibbelgaid.com/wattch/" }
+  - { label: Source, href: "https://github.com/chakib-belgaid/wattch" }
+  - { label: The studies, href: "https://chakibbelgaid.com/wattch/research-impact" }
+---
+
+import Daemon from "./daemon.svg";
+import Meter from "./Meter.astro";
+
+Know what you measured before you optimize it. That idea started with pyRAPL, which I designed to look at energy use in Python experiments. GPUs and other sources led us to pyJoules.
+
+Then reading the counters started to need special rights. Nobody should run a test suite as root to learn what it costs, so Wattch splits the job in two.
+
+## One process holds the key
+
+<figure class="drawn"><Daemon /><figcaption>Only one small process touches the hardware. Everyone else asks.</figcaption></figure>
+
+The daemon reads raw values, stamps them with a time and passes them on. It never subtracts a baseline, compares two versions or gives advice. That part belongs to the clients, so a trace recorded today can be read again with a better idea tomorrow.
+
+## The counters don’t explain themselves
+
+Energy counters only go up, like the meter at home. What you used is the reading after, minus the reading before. The trap is in what you add together.
+
+<Meter />
+
+That is why every Wattch reading comes with a description: its unit, whether it accumulates, and which reading it sits inside. The Python client uses it to leave nested readings out of the total.
+
+## From a counter to an answer
+
+<ol class="steps">
+<li><b>Source.</b> Linux RAPL, NVIDIA, macOS, or invented readings for tests.</li>
+<li><b>Daemon.</b> It reads, stamps and numbers each sample.</li>
+<li><b>Socket.</b> A strict, versioned protocol that stays on the machine.</li>
+<li><b>Client.</b> A command line, or a library for Python, Java, JavaScript and Go.</li>
+<li><b>Trace.</b> What was measured, the raw samples, and enough to replay them.</li>
+</ol>
+
+On top of that sit energy tests: unit tests that can fail because a function used too many joules, with a view in VS Code.
+
+## Testing without a power meter
+
+Hardware is noisy, so a test that reads it can fail for no reason. A second daemon speaks the same protocol from a script, and always tells the same story:
+
+```bash
+cargo run -p wattch-testd -- --scenario examples/scenarios/laptop_cpu_gpu_nested.json
+```
+
+Those readings are invented and labelled that way. They prove the path works, and say nothing about a real machine.
+
+## What I can’t claim yet
+
+- There is no reproducible overhead benchmark against a native reader yet.
+- A counter covers a whole chip during an interval, with everything running on it. The Python profiler splits that by time and says so. It doesn’t measure one process directly.
+- Graphics chips other than NVIDIA’s aren’t supported.
+
+<details>
+<summary>What I decided against</summary>
+
+- **Letting every tool read the counters itself.** That spreads the privilege. A Unix socket is a narrow boundary that can be audited.
+- **A clever daemon.** Baselines, joules per token, scores and advice stay out of the part that records.
+
+</details>
+<details>
+<summary>How it’s checked</summary>
+
+- Unknown sources, invalid units and samples out of order are rejected.
+- The test daemon runs the same protocol path as the real one, with fixed scenarios.
+- CI runs the Rust, Python, Java, JavaScript, Go and extension suites, with Clippy warnings treated as errors.
+
+</details>

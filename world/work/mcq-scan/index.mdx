@@ -1,0 +1,80 @@
+---
+title: MCQ Scan
+ask: What may an AI agent do, and who says so?
+description: "At MCQ Scan I lead a no-code platform where several AI agents work through a client’s workflow. Much of the job is deciding what they aren’t allowed to do."
+town: { id: leastward, place: The three gates, at: 38 }
+order: 3
+updated: 2026-12-22
+share: /assets/social/mcq-scan-en.png
+part: "Lead AI Engineer, since 2024. I led the architecture, the code and the deployment, and coordinate a technical team of two under the CTO."
+state: "Professional work. The code, the client setups and the evaluation data are private, so this is my own account and not an audit."
+figures:
+  - { n: "97%", of: "of Store Chat requests had a valid structure, in our internal evaluation." }
+  - { n: "95%", of: "of single attributes had the right meaning, in the same evaluation." }
+  - { n: "60%", of: "less time from request to result, by our internal measurements." }
+links:
+  - { label: Leastward, href: "https://leastward.dev/" }
+  - { label: Leastward source, href: "https://github.com/Mcqscan/leastward" }
+  - { label: Company website, href: "https://mcq-scan.com/" }
+---
+
+import Graph from "./graph.svg";
+import Token from "./Token.astro";
+
+Advertising agencies wanted to automate their campaigns and daily operations with AI agents, without writing code. My work connects the parts: the workflows they draw, the models, the interface, and a deployment that holds.
+
+An agent that can act needs limits. A prompt can ask for them. I prefer limits the model can’t talk its way around.
+
+## Rights that only get smaller
+
+I started a project at MCQ Scan called AgentDiet, now Leastward. An agent carries a signed token that lists its rights. It can hand on a smaller token, never a bigger one, and the check happens where the tool runs.
+
+<Token />
+
+I designed the authorization model, built the demonstrator in Python and wrote the proposal, from the market analysis to the budget. It received a Hyper Open X grant in 2026, funded by France 2030.
+
+The demonstrator checked simulated authorizations. Working with the MCP and A2A protocols is the goal of the project.
+
+## An assistant that can’t make up a value
+
+Store Chat helps people shop for clothes. When a model fills in a request, it can invent a value the shop doesn’t have.
+
+So the model isn’t given the chance. I compared the tools that restrict what a model can write, and integrated LM Format Enforcer so that only allowed values come out. Then Pydantic checks that the request makes sense for the business. The model is a Llama 3.1 8B that I fine-tuned and that we run ourselves.
+
+A valid form can still be a wrong answer. That is why the page starts with two numbers: 97% for the form, 95% for the meaning.
+
+## Less waiting
+
+<figure class="drawn"><Graph /><figcaption>A sketch of the idea, not a client’s real workflow.</figcaption></figure>
+
+The steps used to wait for each other. I drew what really depends on what, ran the rest side by side, gave the simple steps to smaller models and cached the repeated calls. It cut the time from request to result by 60%.
+
+I also built the tracing that shows each step’s tokens, delay, cost and tool calls.
+
+## Delivering without the source
+
+One client wanted the application in its own Google Cloud. We wanted to deliver it without handing over the source code. A virtual machine was the first idea, and it caused friction over access and security.
+
+I packaged it as compiled software that runs serverless in the client’s cloud. They host it, and the source stays with us. It isn’t a lock: compiled code can still be reverse engineered.
+
+<details>
+<summary>The platform</summary>
+
+<ol class="steps">
+<li><b>Workflow.</b> The client builds it without code.</li>
+<li><b>API and interface.</b> They turn it into work to do.</li>
+<li><b>Agents.</b> Several of them share the steps.</li>
+<li><b>Checked output.</b> Each answer has to fit its schema.</li>
+<li><b>Cloud.</b> Google Cloud Run, deployed by CI.</li>
+</ol>
+
+</details>
+<details>
+<summary>What else I worked on</summary>
+
+- **Deployment:** Cloud Run, Docker, GitHub Actions, Artifact Registry and Secret Manager.
+- **Image generation:** Qwen-Image-Edit-2509 and ControlNet, on rented GPUs at Vast.ai behind a reverse proxy.
+- **Operations:** alerts when a service stops answering.
+- **Store Chat’s model:** Llama 3.1 8B with LoRA, served by vLLM. I integrated the constrained decoding and didn’t write my own sampler.
+
+</details>

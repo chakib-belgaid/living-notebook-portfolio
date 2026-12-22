@@ -114,6 +114,8 @@ clockMap.needsUpdate = true;
 export const clockAt = (s: number) => clocks[Math.round((s / LENGTH) * (N - 1))];
 /** Paint a town as it was left, for someone coming back to it. */
 export function recall(s: number) { for (let i = 0; i < N; i++) { const si = (i / (N - 1)) * LENGTH; if (si > s - 24 && si < s + 6) clocks[i] = DONE; } clockMap.needsUpdate = true; }
+/** Back to the bare pencil drawing. */
+export function rinse() { clocks.fill(-9); clockMap.needsUpdate = true; }
 /** Time only runs for the paint near the traveller, so nobody misses it. At the end it runs everywhere. */
 export function flow(x: number, z: number, s: number | null, dt: number, now: boolean, all = false) {
   if (all) { for (let i = 0; i < N; i++) if (clocks[i] < DONE) clocks[i] = now ? DONE : Math.max(0, clocks[i]) + dt * 2.2; clockMap.needsUpdate = true; return; }

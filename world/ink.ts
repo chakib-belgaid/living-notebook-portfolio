@@ -193,12 +193,12 @@ export function easel(renderer: T.WebGLRenderer) {
         c -= (c - c * c) * density;
         // Dry brush: the tooth of the paper shows through thin paint and pencil.
         c = mix(c, uPaper, smoothstep(0.6, 0.95, grain.a) * mix(0.3, 0.03, k));
-        // The painting stops short of the sheet's edge.
+        // The sheet has a torn edge, and the page shows around it.
         vec2 e = min(q, uSize - q); float border = min(e.x, e.y) - 5.0 - (texture2D(uNoise, q * 0.004).g - 0.3) * 14.0;
-        c = mix(uPaper, c, smoothstep(0.0, 3.0, border));
-        c *= 0.993 + 0.014 * grain.a;
+                c *= 0.993 + 0.014 * grain.a;
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
+        gl_FragColor *= smoothstep(0.0, 1.6, border);
       }`,
   }));
   const stage = new T.Scene(), eye = new T.Camera();

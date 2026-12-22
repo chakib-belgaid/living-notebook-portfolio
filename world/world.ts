@@ -7,7 +7,7 @@ import type { ComputeWork } from "../src/compute";
 import type { Weather } from "../src/weather";
 import { along, at, bounds, heading, height, LENGTH, nearestOnRiver, OFF, paintAt, painted, progressAt, START, towns } from "./ground";
 import { easel, ink, inked } from "./ink";
-import { clockAt, flow, recall } from "./roots";
+import { clockAt, flow, recall, rinse } from "./roots";
 import { paintAir, paintSky } from "./sky";
 import { buildWorld, type Living } from "./towns";
 
@@ -26,7 +26,7 @@ const skies = {
 type Tone = keyof typeof skies.day;
 
 export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "low-power" });
+  const renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "low-power" });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.setClearColor(0x000000, 0);
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(38, 1, 0.5, 420), fog = new T.Fog(0xe9edf0, 26, 84), view = { uPx: { value: 1000 } };
   scene.fog = fog;
@@ -293,6 +293,8 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
       }
       return best;
     },
+    /** For the stills of dev/town-pictures.mjs: a clean sheet, then it paints again. */
+    rinse() { rinse(); show.fill(0); called.fill(false); },
     /** For checks on slow machines: live through some seconds without drawing them. */
     advance(seconds: number) { quiet = pinned = true; for (let t = 0; t < seconds; t += 0.05) { time += 0.05; draw(0.05); } quiet = false; draw(0.001); },
     state: () => ({ mode, open: open?.id ?? null, place, s, k, still, hour, ratio, length: LENGTH, awake: show.map((n) => +n.toFixed(2)), calls: picture.load.calls, triangles: picture.load.triangles, painted: painted(look.x, look.z) }),

@@ -1,0 +1,34 @@
+---
+// Which readings make a total? Counters from Wattch's own test scenario
+// (examples/scenarios/laptop_cpu_gpu_nested.json): invented, one step per 10 ms.
+---
+<form class="try meter" aria-labelledby="meter-title">
+  <h3 id="meter-title">Try it: how much energy was that?</h3>
+  <p>Three counters watch one chip while your code runs. Pick the ones to add up.</p>
+  <label class="span"><span>Your code runs for <output>50 ms</output></span><input type="range" min="10" max="100" step="10" value="50" aria-label="How long your code runs, in milliseconds" /></label>
+  <div class="chip">
+    <label data-step="0.42" data-from="1000"><input type="checkbox" name="package" /><span>Whole package</span><b></b></label>
+    <div>
+      <label data-step="0.13" data-from="320"><input type="checkbox" name="core" checked /><span>Cores</span><b></b></label>
+      <label data-step="0.05" data-from="200"><input type="checkbox" name="memory" checked /><span>Memory</span><b></b></label>
+    </div>
+  </div>
+  <p class="say" role="status"></p>
+  <p class="small">Invented readings from Wattch’s test daemon. They check the arithmetic and don’t measure a real machine.</p>
+</form>
+<script>
+  const form = document.querySelector<HTMLFormElement>(".meter")!, range = form.querySelector<HTMLInputElement>("[type=range]")!, boxes = [...form.querySelectorAll<HTMLInputElement>("[type=checkbox]")], say = form.querySelector(".say")!;
+  const joules = (n: number) => `${n.toFixed(2)} J`;
+  function add() {
+    const ticks = +range.value / 10, used = Object.fromEntries(boxes.map((b) => {
+      const l = b.closest("label")!, from = +l.dataset.from!, n = +l.dataset.step! * ticks;
+      l.querySelector("b")!.textContent = `${joules(from)} → ${joules(from + n)}`;
+      return [b.name, b.checked ? n : 0];
+    })), inside = used.core + used.memory, all = +(0.42 * ticks).toFixed(2);
+    form.querySelector("output")!.textContent = `${range.value} ms`;
+    say.textContent = used.package
+      ? inside ? `You get ${joules(used.package + inside)}, and that’s too much. ${used.core && used.memory ? "Cores and memory are" : used.core ? "The cores are" : "Memory is"} already inside the package, so ${joules(inside)} was counted twice.` : `${joules(used.package)}. That’s it: the package already holds the other two.`
+      : inside ? `You get ${joules(inside)}, and that’s too little. The chip used ${joules(all)}, and part of it went neither to the cores nor to memory.` : "Pick a counter to start.";
+  }
+  form.addEventListener("input", add); form.addEventListener("submit", (e) => e.preventDefault()); add();
+</script>

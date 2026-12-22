@@ -17,7 +17,7 @@ const relative = {
       for (const f of await readdir(root, { recursive: true })) {
         if (!/\.(html|css)$/.test(f)) continue;
         const up = "../".repeat(f.split(/[\\/]/).length - 1) || "./", at = join(root, f), text = await readFile(at, "utf8");
-        await writeFile(at, text.replace(/((?:href|src|component-url)="|url\(["']?|from ?"|import ?")\/(?!\/)/g, `$1${up}`));
+        await writeFile(at, text.replace(/((?:href|src|srcset|data-when|component-url)="|url\(["']?|from ?"|import ?")\/(?!\/)/g, `$1${up}`));
       }
     },
   },

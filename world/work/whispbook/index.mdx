@@ -1,0 +1,101 @@
+---
+title: Whisperbook
+ask: Can a phone read me a novel without uploading it?
+description: "An Android reader that turns your own English and French books into audiobooks with several voices. Everything runs on the phone by default, and when it can’t tell who is speaking, it leaves the line unknown."
+town: { id: whisperbook, place: The town of books, at: 62 }
+order: 2
+updated: 2026-12-22
+share: /assets/social/whispbook-en.png
+part: "I designed the architecture, the contracts between its parts, the evaluation and the hardware benchmarks. It is a personal project, built with help from Claude Code and Codex."
+state: "Open source under MIT. The modular app is source only for now. The earlier prototype still has its v0.1 test APK."
+figures:
+  - { n: "98.6%", of: "precision when it names a speaker in Pride and Prejudice. It names 31.7% of the lines; rules alone name 14.6%." }
+  - { n: "80 s", of: "for a whole novel on the phone’s neural chip, against 498 s on its processor." }
+  - { n: "3.0 s", of: "for one correction in a very long book, down from 424 s." }
+links:
+  - { label: Android source, href: "https://github.com/whisperbook-app/whisperbook-android" }
+  - { label: All repositories, href: "https://github.com/whisperbook-app" }
+  - { label: Speaker model, href: "https://huggingface.co/chakibmed/literary-speaker-attribution-ettin-150m" }
+  - { label: Training scenes, href: "https://huggingface.co/datasets/chakibmed/literary-speaker-attribution-pdnc" }
+  - { label: First prototype, href: "https://github.com/whisperbook-app/whisper-book" }
+---
+
+import Bars from "../Bars.astro";
+import Guess from "./Guess.astro";
+import Phones from "./Phones.astro";
+
+I wanted to enjoy books while walking, or before sleep. The options I tried felt expensive or sounded robotic. Making an audiobook yourself usually means uploading the book, paying a subscription and waiting for all of it to render.
+
+So I asked for something odd: a phone that reads a novel with a voice for each character, without the book ever leaving it.
+
+## Who is speaking?
+
+This is the hard part. Novels drop the “she said” as soon as the reader can follow, and a phone can’t follow.
+
+<Guess />
+
+Whisperbook makes that choice on every line. Simple rules go first. A small model, Ettin with 150 million parameters, then looks at the English lines the rules couldn’t settle. I prepared 2,628 scenes from 20 public-domain novels to train and test it.
+
+If the model isn’t sure enough, the line stays unknown and you can correct it. I could have forced an answer every time. But a wrong voice spoils a scene, and a missing one doesn’t.
+
+## From a book to a voice
+
+<ol class="steps">
+<li><b>Book.</b> You open a text, HTML, EPUB or PDF file, or an HTTPS link.</li>
+<li><b>Chapters.</b> Document finds the chapters, and remembers where each passage came from.</li>
+<li><b>Speakers.</b> Cast applies its rules, then the model, and leaves the doubtful lines alone.</li>
+<li><b>Script.</b> Conductor keeps the cast you accepted and your corrections.</li>
+<li><b>Voices.</b> Voice reads it with Supertonic 3 in English or Piper in French.</li>
+<li><b>Audio.</b> You listen while the later chapters are still being prepared.</li>
+</ol>
+
+Document, Cast, Conductor and Voice are four Rust programs, each with a written contract. The Kotlin app calls them and passes versioned files between them. Preparation runs in its own Android process, apart from playback.
+
+<Phones />
+
+## Look before you fix
+
+In a book of 39,561 blocks, leaving out one passage took between 381 and 424 seconds on the phone. I could have blamed the file format and rewritten it.
+
+I recorded a profile first. 74.9% of the samples were in one place, a scan in Conductor that grew with the square of the book. Looking up the blocks once per call brought it down to 3.0 seconds.
+
+The same habit chose the chip. This is one whole novel, *The Age of Innocence*, on a Nothing Phone (3):
+
+<Bars label="Seconds for one novel, shorter is better" rows={[["Neural chip (Hexagon)", 80, "80 s"], ["Graphics chip (Adreno)", 127, "127 s"], ["Processor", 498, "498 s"]]} />
+
+On an older OnePlus 6T the graphics chip was about 5.8 times *slower* than the processor. So the faster chip has to be chosen phone by phone.
+
+## What I can’t claim yet
+
+- On two Dickens novels the model had never seen, precision is 90.9% with strict name matching. A looser rule for surnames gives 98.5%, but I wrote it after looking at the errors, so treat that one as exploratory.
+- The timings belong to the phones and model packs I measured. They say nothing about battery, heat or how good the voices sound.
+- Mali, Xclipse and PowerVR graphics chips are untested.
+
+<details>
+<summary>Every measurement and check</summary>
+
+- **Speakers.** The training split is by novel, and the threshold was tuned on *The Age of Innocence*. On 97 clean lines from a separate test: 50 right, 0 wrong, 47 left unknown. On Dickens (*Hard Times* and *Oliver Twist*) it names 30.6% of the lines, and rules alone 16.3%.
+- **Neural chip.** W8A16 on a Snapdragon SM8735: 5.8 to 6.3 times faster than the processor, with less than half its peak memory.
+- **Graphics chip.** fp16 through QNN: 99.96% agreement with the processor, 1.4 GB at peak. A separate LiteRT OpenCL trial ran all 1,742 encoder nodes with 99.89% agreement.
+- **Tests.** 489 Android tests, 11 native tests on an emulator, more than 87 Rust tests, and 58 JSON schemas with 348 contract checks.
+- **Packs.** Each model pack and native file is checked against its SHA-256, and aligned for 16 KB pages.
+
+</details>
+<details>
+<summary>What I decided against</summary>
+
+- **Naming every line,** or asking a general language model with an unverified prompt. Rules go first, and the ranker may abstain.
+- **A cloud account, or one huge APK.** Voice packs are separate and verified. The network is only used to download a pack, open a link, or reach a Companion computer that you paired yourself over HTTPS.
+- **Guessing at the slow part.** The profile pointed at a scan, not at serialization or the storage format.
+
+</details>
+<details>
+<summary>What it’s built with</summary>
+
+- **Android and audio:** Kotlin, Jetpack Compose, Media3, JNI, Supertonic 3, Piper.
+- **Native and contracts:** Rust, a C ABI, JSON Schema, files addressed by their SHA-256.
+- **Model:** Ettin 150M, the PDNC corpus, ONNX Runtime, Qualcomm QAIRT, LiteRT.
+
+The code is MIT. Model weights, training annotations and native runtimes keep their own licences.
+
+</details>

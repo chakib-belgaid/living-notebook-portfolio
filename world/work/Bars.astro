@@ -1,0 +1,8 @@
+---
+// Painted bars: one number per row, on one scale.
+const { rows, label } = Astro.props as { label: string; rows: [name: string, value: number, shown: string][] };
+const most = Math.max(...rows.map((r) => r[1]));
+---
+<table class="bars"><caption>{label}</caption><tbody>
+  {rows.map(([name, value, shown]) => <tr><th scope="row">{name}</th><td><i style={`width:${((value / most) * 100).toFixed(1)}%`}></i><b>{shown}</b></td></tr>)}
+</tbody></table>

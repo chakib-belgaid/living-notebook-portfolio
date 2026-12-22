@@ -15,4 +15,24 @@ const post = z.object({
 export type Post = { id: string; data: z.infer<typeof post> };
 /** One Markdown file (or folder with an index) per page, in world/writing. */
 const writing = defineCollection({ loader: glob({ base: "./writing", pattern: "**/*.{md,mdx}" }), schema: post });
-export const collections = { writing };
+
+const study = z.object({
+  title: z.string(),
+  /** The question the project answers. */
+  ask: z.string(),
+  /** The short answer: opening paragraph and search results. */
+  description: z.string(),
+  /** Its town in the valley: the id of the panel on the home page, what to call the place, and how far right it stands in the picture (%), for phones. */
+  town: z.object({ id: z.string(), place: z.string(), at: z.number() }),
+  order: z.number(),
+  updated: z.coerce.date(),
+  share: z.string().optional(),
+  part: z.string(),
+  state: z.string(),
+  figures: z.array(z.object({ n: z.string(), of: z.string() })),
+  links: z.array(z.object({ label: z.string(), href: z.string() })),
+});
+export type Study = { id: string; data: z.infer<typeof study> };
+/** One folder per case study, in world/work, with its town pictures beside the text. */
+const work = defineCollection({ loader: glob({ base: "./work", pattern: "*/index.mdx", generateId: ({ entry }) => entry.split("/")[0] }), schema: study });
+export const collections = { writing, work };

@@ -1,0 +1,27 @@
+---
+// Hand a token down: rights can be dropped on the way, never added.
+const people = [["you", "You"], ["agent", "Your agent"], ["helper", "Its helper"]], rights = ["read", "write", "send"];
+---
+<form class="try token" aria-labelledby="token-title">
+  <h3 id="token-title">Try it: hand the token down</h3>
+  <p>Take rights away at any step, then let the helper use a tool.</p>
+  {people.map(([id, name], i) => <fieldset data-step={i}><legend>{name}</legend>{rights.map((r) => <label><input type="checkbox" name={r} checked={i === 0 || r === "read" || (i === 1 && r === "write")} /><span>{r}</span></label>)}</fieldset>)}
+  <p class="do"><span>The helper tries to</span>{rights.map((r) => <button type="button" value={r}>{r}</button>)}</p>
+  <p class="say" role="status"></p>
+  <p class="small">A drawing of the idea in your browser. The real check verifies a signature on the server.</p>
+</form>
+<script>
+  const form = document.querySelector<HTMLFormElement>(".token")!, steps = [...form.querySelectorAll("fieldset")], say = form.querySelector<HTMLElement>(".say")!, names = ["you", "your agent", "the helper"];
+  const box = (i: number, right: string) => steps[i].querySelector<HTMLInputElement>(`[name=${right}]`)!;
+  function narrow() {
+    for (const right of ["read", "write", "send"]) for (let i = 1; i < steps.length; i++) { const held = box(i - 1, right).checked, b = box(i, right); b.disabled = !held; if (!held) b.checked = false; }
+  }
+  form.addEventListener("change", () => { narrow(); say.textContent = ""; delete say.dataset.end; });
+  form.addEventListener("submit", (e) => e.preventDefault());
+  for (const b of form.querySelectorAll<HTMLButtonElement>(".do button")) b.addEventListener("click", () => {
+    const right = b.value, lost = steps.findIndex((_, i) => !box(i, right).checked);
+    say.dataset.end = lost < 0 ? "right" : "wrong";
+    say.textContent = lost < 0 ? `Allowed. The right to ${right} came down through every hand, so the tool runs.` : lost === 0 ? `Refused. You never had the right to ${right}, so nobody below you can.` : `Refused. The right to ${right} stopped before it reached ${names[lost]}. Whatever the model says next, the tool doesn’t run.`;
+  });
+  narrow();
+</script>
