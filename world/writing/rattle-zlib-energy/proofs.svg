@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" role="img" aria-label="Formal proofs cost energy at build time, not at run time: 26,088 J clean proved build versus 233 J unproved, while runtime energy is equivalent" font-family="inherit">
+<text x="24" y="28" font-size="16" fill="var(--ink)" font-weight="600">Formal proofs cost energy at build time, not at run time</text>
+<text x="24" y="48" font-size="12" fill="var(--soft)">E34 runtime compress L6 (Silesia 61.7 MB, 1 core) vs. E35 v2 Bazel builds (16 threads, tmpfs)</text>
+<line x1="24" y1="62" x2="736" y2="62" stroke="var(--line)" stroke-width="1"/>
+<text x="24" y="84" font-size="13" fill="var(--ink)" font-weight="600">A. Run time: proofs off ≠ faster (E34)</text>
+<rect x="24" y="95" width="10" height="10" rx="1.5" fill="var(--coral)"/>
+<text x="39" y="104" font-size="11" fill="var(--soft)">Proved (default)</text>
+<rect x="148" y="95" width="10" height="10" rx="1.5" fill="var(--soft)" fill-opacity="0.48"/>
+<text x="163" y="104" font-size="11" fill="var(--soft)">Unproved (proved = False)</text>
+<line x1="52" y1="270.0" x2="342" y2="270.0" stroke="var(--line)" stroke-opacity="0.95" stroke-width="1"/>
+<text x="45" y="274.0" font-size="10.5" fill="var(--soft)" text-anchor="end">0 J</text>
+<line x1="52" y1="239.2" x2="342" y2="239.2" stroke="var(--line)" stroke-opacity="0.5" stroke-width="1"/>
+<text x="45" y="243.2" font-size="10.5" fill="var(--soft)" text-anchor="end">5 J</text>
+<line x1="52" y1="208.3" x2="342" y2="208.3" stroke="var(--line)" stroke-opacity="0.5" stroke-width="1"/>
+<text x="45" y="212.3" font-size="10.5" fill="var(--soft)" text-anchor="end">10 J</text>
+<line x1="52" y1="177.5" x2="342" y2="177.5" stroke="var(--line)" stroke-opacity="0.5" stroke-width="1"/>
+<text x="45" y="181.5" font-size="10.5" fill="var(--soft)" text-anchor="end">15 J</text>
+<line x1="52" y1="146.7" x2="342" y2="146.7" stroke="var(--line)" stroke-opacity="0.5" stroke-width="1"/>
+<text x="45" y="150.7" font-size="10.5" fill="var(--soft)" text-anchor="end">20 J</text>
+<rect x="86.0" y="200.0" width="38.0" height="70.0" rx="2" fill="var(--coral)"><title>Rattle faster proved: 11.35 J</title></rect>
+<rect x="132.0" y="199.5" width="38.0" height="70.5" rx="2" fill="var(--soft)" fill-opacity="0.48"><title>Rattle faster unproved: 11.43 J</title></rect>
+<text x="105.0" y="195.0" font-size="10.5" fill="var(--coral)" font-weight="600" text-anchor="middle">11.35 J</text>
+<text x="151.0" y="194.5" font-size="10.5" fill="var(--ink)" font-weight="600" text-anchor="middle">11.43 J</text>
+<text x="128.0" y="165.5" font-size="11" fill="var(--ink)" font-weight="600" text-anchor="middle">U/F = 1.007</text>
+<text x="128.0" y="178.5" font-size="10.5" fill="var(--soft)" text-anchor="middle">equivalent</text>
+<text x="128.0" y="287" font-size="12" fill="var(--ink)" font-weight="600" text-anchor="middle">Rattle faster</text>
+<text x="128.0" y="302" font-size="10.5" fill="var(--soft)" text-anchor="middle">(portable)</text>
+<rect x="224.0" y="203.6" width="38.0" height="66.4" rx="2" fill="var(--coral)"><title>Rattle assembly proved: 10.78 J</title></rect>
+<rect x="270.0" y="159.9" width="38.0" height="110.1" rx="2" fill="var(--soft)" fill-opacity="0.48"><title>Rattle assembly unproved: 17.85 J</title></rect>
+<text x="243.0" y="198.6" font-size="10.5" fill="var(--coral)" font-weight="600" text-anchor="middle">10.78 J</text>
+<text x="289.0" y="154.9" font-size="10.5" fill="var(--ink)" font-weight="600" text-anchor="middle">17.85 J</text>
+<text x="266.0" y="125.9" font-size="11" fill="var(--coral)" font-weight="600" text-anchor="middle">V/A = 1.66×</text>
+<text x="266.0" y="138.9" font-size="10.5" fill="var(--soft)" text-anchor="middle">drops AVX-512</text>
+<text x="266.0" y="287" font-size="12" fill="var(--ink)" font-weight="600" text-anchor="middle">Rattle assembly</text>
+<text x="266.0" y="302" font-size="10.5" fill="var(--soft)" text-anchor="middle">(AVX-512)</text>
+<line x1="364" y1="74" x2="364" y2="306" stroke="var(--line)" stroke-opacity="0.65" stroke-width="1"/>
+<text x="386" y="84" font-size="13" fill="var(--ink)" font-weight="600">B. Build time: ~99% is proofs (E35 v2)</text>
+<text x="386" y="103" font-size="11" fill="var(--soft)">Package energy above idle, log scale (n = 2/cell)</text>
+<line x1="508.0" y1="122" x2="508.0" y2="270" stroke="var(--line)" stroke-opacity="0.95" stroke-width="1"/>
+<text x="508.0" y="287" font-size="10.5" fill="var(--soft)" text-anchor="middle">100 J</text>
+<line x1="562.0" y1="122" x2="562.0" y2="270" stroke="var(--line)" stroke-opacity="0.5" stroke-width="1"/>
+<text x="562.0" y="287" font-size="10.5" fill="var(--soft)" text-anchor="middle">1 kJ</text>
+<line x1="616.0" y1="122" x2="616.0" y2="270" stroke="var(--line)" stroke-opacity="0.5" stroke-width="1"/>
+<text x="616.0" y="287" font-size="10.5" fill="var(--soft)" text-anchor="middle">10 kJ</text>
+<line x1="670.0" y1="122" x2="670.0" y2="270" stroke="var(--line)" stroke-opacity="0.5" stroke-width="1"/>
+<text x="670.0" y="287" font-size="10.5" fill="var(--soft)" text-anchor="middle">100 kJ</text>
+<text x="498" y="146.0" font-size="11.5" fill="var(--ink)" font-weight="600" text-anchor="end">Clean proved</text>
+<text x="498" y="160.0" font-size="10" fill="var(--soft)" text-anchor="end">212.3 s wall</text>
+<rect x="508.0" y="136.0" width="130.5" height="24.0" rx="2" fill="var(--coral)" fill-opacity="1"><title>Clean proved: 26,088 J above idle (212.3 s wall)</title></rect>
+<text x="645.5" y="147.0" font-size="11.5" fill="var(--coral)" font-weight="600">26.1 kJ</text>
+<text x="645.5" y="160.0" font-size="9.8" fill="var(--soft)">94–139× clean U</text>
+<text x="498" y="196.0" font-size="11.5" fill="var(--ink)" font-weight="600" text-anchor="end">Incremental proved</text>
+<text x="498" y="210.0" font-size="10" fill="var(--soft)" text-anchor="end">9 crates · 25.9 s</text>
+<rect x="508.0" y="186.0" width="81.1" height="24.0" rx="2" fill="var(--c0)" fill-opacity="1"><title>Incremental proved: 3,172 J above idle (9 crates · 25.9 s)</title></rect>
+<text x="596.1" y="202.0" font-size="11.5" fill="var(--ink)" font-weight="600">3.2 kJ</text>
+<text x="498" y="246.0" font-size="11.5" fill="var(--ink)" font-weight="600" text-anchor="end">Clean unproved</text>
+<text x="498" y="260.0" font-size="10" fill="var(--soft)" text-anchor="end">3.1 s wall</text>
+<rect x="508.0" y="236.0" width="19.8" height="24.0" rx="2" fill="var(--soft)" fill-opacity="0.52"><title>Clean unproved: 233 J above idle (3.1 s wall)</title></rect>
+<text x="534.8" y="252.0" font-size="11.5" fill="var(--ink)" font-weight="600">233 J</text>
+<line x1="24" y1="316" x2="736" y2="316" stroke="var(--line)" stroke-width="1"/>
+<text x="24" y="336" font-size="11" fill="var(--soft)">E35 incremental unproved omitted: comment-only edits hit Bazel's action cache and skipped codegen/link (see caveats).</text>
+</svg>
