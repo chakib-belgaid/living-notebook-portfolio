@@ -5,6 +5,7 @@
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline/promises";
 import { places, shelf } from "./places.ts";
+import { slugOf, today } from "./slug.mjs";
 
 const here = (p) => new URL(p, import.meta.url), given = process.argv.slice(2);
 const talk = given.length ? null : createInterface({ input: process.stdin, output: process.stdout });
@@ -18,8 +19,8 @@ async function ask(question, options) {
 }
 const kind = await ask("What are you adding?", [["article", "something you want to write"], ["project", "a new building in one of the towns"], ["case", "a full case study"]]);
 const title = await ask(kind === "article" ? "Its title?" : "Its name?"), quoted = JSON.stringify(title);
-const slug = title.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || stop("The name needs a letter or a number.");
-const now = new Date(), date = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+const slug = slugOf(title) || stop("The name needs a letter or a number.");
+const date = today();
 const write = (path, text) => writeFile(here(path), text, { flag: "wx" }).then(() => console.log(`Started world/${path.slice(2)}`), (e) => stop(e.code === "EEXIST" ? `world/${path.slice(2)} is there already.` : e.message));
 const town = () => ask("In which town?", places.map((p) => [p.key, p.name]));
 let see;

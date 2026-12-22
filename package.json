@@ -13,6 +13,7 @@
     "preview": "node dev/serve.mjs",
     "test": "node --test --test-concurrency=2 tests/*.test.mjs",
     "new": "node world/new.mjs",
+    "article": "node dev/article.mjs",
     "pictures": "node dev/pictures.mjs",
     "town-pictures": "node dev/town-pictures.mjs",
     "opening-pictures": "node dev/opening-pictures.mjs",

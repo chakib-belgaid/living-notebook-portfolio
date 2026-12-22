@@ -54,7 +54,19 @@ All three also reach the sitemap or `llms.txt`. The build stops, and says why, w
 
 **A project** picks a town (`observatory`, `books`, `garden`, `gates`, `quarter`, `valley`, `greenhouse`) and a building from the shelf in `world/places.ts`. The valley finds the freest spot for it. Two to four short steps under `diagram` become a drawing; a file `my-project.svg` next to it replaces that with your own. `world/projects/funecs.yaml` is a full example. To put something new on the shelf, draw it in `world/towns.ts` as `game` does, and add its name in `places.ts`. A new town still has to be designed by hand.
 
-**An article** that brings its own pictures is a folder with an `index.mdx`. An SVG imported there can use the page's own colors, such as `var(--ink)` and `var(--coral)`; see `world/writing/rattle-zlib-tokens`.
+**An article** has a shorter way, each in its own branch and folder next to this one:
+
+```sh
+npm run article -- new "My title"   # from the latest main, with a draft ready to write
+npm run article -- publish          # in that folder: date, share card, checks, pull request
+npm run article -- clean            # after the merge: removes the folder and the branch
+```
+
+The draft stays on your machine until `publish`, because this repository is public. Merging the pull request puts the article online. `npm run article -- check` runs what CI runs, and names the figures that scroll sideways on a phone. Articles don't change the version in `package.json`: that counts as code, and would run the full tests.
+
+Agents that write one follow [skills/write-article](skills/write-article/SKILL.md): the voice, the shape, what a claim needs, and figures that fit a phone.
+
+An article that brings its own pictures is a folder with an `index.mdx`. An SVG imported there can use the page's own colors, such as `var(--ink)` and `var(--coral)`; see `world/writing/rattle-zlib-tokens`.
 
 **A case study** opens on its town, first in pencil, and the paint runs in along the valley's own roots without loading any 3D. After a town changes, `npm run town-pictures -- <address> [slug]` paints it again. Each page has one thing to try (`Guess.astro`, `Meter.astro`, `Token.astro`), and long lists fold away at the end. The tests compare the figures and links of the two languages. Link it from its project's file.
 
@@ -96,6 +108,8 @@ Everything is in `world/`. It reuses the paper kit, models and fennec from `book
 Checking on a slow machine: `world.advance(seconds)` in the console steps time without drawing.
 
 ## Publishing
+
+A pull request that only touches `world/writing/` and its share cards runs [Articles](.github/workflows/articles.yml): the build, the links and the phone. Anything else runs the full [Tests](.github/workflows/test.yml).
 
 Every push to `main` runs [Deploy personal website](.github/workflows/deploy.yml). It builds and copies `dist/` over the [GitHub Pages repository](https://github.com/chakib-belgaid/chakib-belgaid.github.io), removing what is no longer there, then waits until the live site serves that commit. A build that fails stops before anything is published. The `PAGES_DEPLOY_KEY` secret holds the deploy key for that repository.
 
