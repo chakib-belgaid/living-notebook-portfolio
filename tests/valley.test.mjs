@@ -188,5 +188,8 @@ test('the panel changes the sky, and the note brings the one outside back', () =
   assert.deepEqual(await pressed(), ['Fog', 'Spring']); assert.match(await page.textContent('#hour-says'), /^9:30\sPM$/); assert.equal(await note(), 'false');
   const night = await world.state(); assert.ok(night.hour === 21.5 && night.season[0] > 0.9); await page.keyboard.press('Escape'); assert.equal(await page.isVisible('#hour'), false);
   await page.click('#sky-note'); assert.deepEqual(await pressed(), ['Days pass', 'Live', 'Now']); await page.click('#sky-note'); assert.deepEqual(await pressed(), ['Fog', 'Spring'], 'and back to what was picked');
+  // In flight the arrows steer, but not while they move the slider.
+  await page.click('#swap'); await page.click('#yours summary'); await page.focus('#hour'); await page.keyboard.press('ArrowRight');
+  assert.equal(await page.inputValue('#hour'), '21.75'); await page.keyboard.press('Escape');
   await page.click('#still'); assert.equal(await page.getAttribute('#still', 'aria-label'), 'Play motion');
 }));

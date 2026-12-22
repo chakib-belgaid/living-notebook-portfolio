@@ -162,8 +162,8 @@ async function start() {
   const steers = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
   addEventListener("keydown", (e) => {
     if (e.key === "Escape") { if ($<HTMLDetailsElement>("#places").open || $<HTMLDetailsElement>("#yours").open || $<HTMLDetailsElement>("#cost").open) document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); else if (risen()) rise(false); else if (location.hash) close(); return; }
-    // While a project is open, the arrows scroll it.
-    if (mode !== "wings" || reading() || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest("select")) return;
+    // While a project is open, the arrows scroll it. In an open panel they move the slider or scroll.
+    if (mode !== "wings" || reading() || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest("details > :not(summary)")) return;
     const n = e.key.toLowerCase();
     if (steers.includes(n)) { e.preventDefault(); world.key(n, true); }
   });
