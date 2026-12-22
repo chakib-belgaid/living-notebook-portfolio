@@ -12,6 +12,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "book": "vite --config dev/vite.book.config.ts --host 127.0.0.1",
     "book:build": "tsc --noEmit && vite build --config dev/vite.book.config.ts",
+    "world": "vite --config dev/vite.world.config.ts --host 127.0.0.1",
+    "world:build": "tsc --noEmit && vite build --config dev/vite.world.config.ts",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "test:performance": "node tests/performance.mjs",
     "test:performance:budgets": "node tests/run-performance-budgets.mjs",

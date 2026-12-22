@@ -2,7 +2,7 @@
 // folds flat along it; the flattened outline is also what gets printed on the
 // page, so the drawing and the model are the same thing.
 import * as T from "three";
-import { bead, group, lit, mix, paper, random, range, Sheet, TAU, type Point } from "./paper";
+import { group, lit, mix, random, range, Sheet, TAU, type Point } from "./paper";
 import type { Fold } from "./sheet";
 
 export const PAGE_W = 5.2, PAGE_D = 6.4;
@@ -381,4 +381,4 @@ export const board = () => leaf((g, w, h) => {
   g.font = "italic 44px Newsreader, Georgia, serif";
   g.fillText("Chakib Belgaid", w / 2, h - 96);
 });
-export { paper, bead };
+export { arch, blossom, C, greenhouse, lantern, observatory, pavilion, phone, postbox, tower, tree, tuft, workbench, gate };

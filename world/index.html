@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>A sketched world</title>
+<meta name="claude:search" content="A portfolio as a small paper world drawn in pencil. Scrolling paddles a red paper canoe down a river, and watercolour spreads wherever it goes. Five villages hold projects in energy measurement, local AI, agents and games. The canoe can unfold into wings for free exploration. Weather, time of day and a carbon cloud are part of the scene. Prototype of a personal website." />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Chakib Belgaid, applied AI and product engineer with a Ph.D. in software engineering. A pencil world that gains colour as you explore it." />
+<link rel="stylesheet" href="./world.css" />
+</head>
+<body>
+<div id="scene">
+  <canvas id="stage" role="img" aria-label="A paper river valley with five villages. It is drawn in pencil and gains colour where you travel."></canvas>
+  <div id="pins"></div>
+  <p id="place" aria-live="polite"></p>
+</div>
+<header>
+  <a class="name" href="./">Chakib Belgaid<span>Applied AI and product engineer, Ph.D.</span></a>
+  <details id="places">
+    <summary>Places</summary>
+    <nav aria-label="Places">
+      <p>The observatory</p><a href="#wattch">Wattch</a><a href="#pyjoules">pyRAPL and pyJoules</a>
+      <p>The reading pavilion</p><a href="#whisperbook">Whisperbook</a><a href="#bplog">BP Log</a><a href="#decoding">Phone experiments</a>
+      <p>The workshop</p><a href="#leastward">Leastward</a><a href="#innovation">Innovation engine</a>
+      <p>The garden</p><a href="#wings">Borrowed Wings</a><a href="#shapes">Borrowed Shapes</a><a href="#areobot">Areobot</a>
+      <p>The greenhouse</p><a href="#notebook">Loose pages</a>
+    </nav>
+  </details>
+  <a href="#contact">Contact</a>
+  <a href="https://chakibbelgaid.com/resume/chakib-belgaid-product-engineer-en.pdf">CV</a>
+</header>
+<details id="cost">
+  <summary aria-label="Estimated carbon cost of this visit"><svg viewBox="0 0 150 74" aria-hidden="true"><path d="M30 66a22 22 0 0 1-2-44 30 30 0 0 1 55-8 24 24 0 0 1 38 14 19 19 0 0 1 1 38z"/></svg><span id="grams">0 g CO₂e</span></summary>
+  <div>
+    <p>An estimate of what this visit has emitted so far.</p>
+    <p id="moved"></p><p id="drawn"></p>
+    <p>Computed with co2.js and assumed device power. It is not a hardware measurement.</p>
+  </div>
+</details>
+
+<section id="hello">
+  <h1>I build things because I get curious.</h1>
+  <p>A novel I wanted to hear on a walk became an Android app. A board game became a reinforcement learning experiment. A question about electricity became my Ph.D.</p>
+  <p class="how">Scroll to paddle. The world fills with color where you go.</p>
+</section>
+
+<main id="pages">
+<button id="close" type="button">Back to the river</button>
+<article id="wattch"><h2>Wattch</h2><p class="ask">What does software cost to run?</p>
+  <p>One small daemon holds the privilege to read the hardware’s energy counters. Your code, tests and profiler never run as root, and every raw trace can be replayed.</p>
+  <p class="honest"><b>Still missing:</b> a reproducible overhead benchmark against a native reader. The Rust code was written with AI assistance.</p>
+  <p class="links"><a href="https://chakibbelgaid.com/wattch/">Documentation</a><a href="https://github.com/chakib-belgaid/wattch">Source</a></p>
+  <a class="path" href="#leastward"><span>Follow the river to Leastward</span>Wattch gives one process the privilege it needs and no more. What if an AI agent worked that way?</a></article>
+<article id="pyjoules"><h2>pyRAPL and pyJoules</h2><p class="ask">The question that became my Ph.D.</p>
+  <p>I designed both Python libraries and developed them with my research team at Inria, to measure the energy a piece of code uses.</p>
+  <p class="figure"><strong>19</strong><span>independent studies ran experiments with them, including papers in Nature Communications and Scientific Reports.</span></p>
+  <p class="links"><a href="https://chakibbelgaid.com/wattch/research-impact">The studies</a><a href="https://github.com/powerapi-ng/pyRAPL">pyRAPL</a><a href="https://github.com/powerapi-ng/pyJoules">pyJoules</a></p>
+  <a class="path" href="#wattch"><span>Next door, Wattch</span>Reading those counters needs special rights. The next tool puts them in one small place.</a></article>
+<article id="whisperbook"><h2>Whisperbook</h2><p class="ask">Can a phone read me a novel without uploading it?</p>
+  <p>It turns your own books into multi-voice audiobooks on an Android phone, with no account and no upload. When its speaker model is unsure who is talking, it says nothing.</p>
+  <p class="figure"><strong>98.6%</strong><span>precision naming speakers in <i>Pride and Prejudice</i>, at 31.7% recall. Rules alone reach 14.6%.</span></p>
+  <p class="links"><a href="https://chakibbelgaid.com/work/whispbook/">Case study</a><a href="https://github.com/whisperbook-app/whisperbook-android">Source</a><a href="https://huggingface.co/chakibmed/literary-speaker-attribution-ettin-150m">Speaker model</a></p>
+  <a class="path" href="#decoding"><span>Next door, phone experiments</span>Getting there meant trying things that didn’t work.</a></article>
+<article id="bplog"><h2>BP Log</h2><p class="ask">Can a photo save some typing?</p>
+  <p>It reads a blood-pressure monitor from a photo, offline, with a 54 KB network and no ML library. You check the values before they are saved.</p>
+  <p class="figure"><strong>91%</strong><span>of 55 photos of one monitor read in full, up from 40%.</span></p>
+  <p class="honest"><b>Keep in mind:</b> those photos also guided the work, so they aren’t an independent test.</p>
+  <p class="links"><a href="https://github.com/chakib-belgaid/bp-tracker">Code and evaluation</a></p>
+  <a class="path" href="#areobot"><span>Follow the river to Areobot</span>The same instinct put a game opponent inside the game’s own server: about 6 MiB, no GPU.</a></article>
+<article id="decoding"><h2>Phone experiments</h2><p class="ask">What didn’t work, and what barely did.</p>
+  <p>Speculative decoding on Apple Silicon came out 28.3% slower in my protocol. I published it anyway.</p>
+  <p>Pocket TTS on a OnePlus 6T speaks at about the speed of real time, on two CPU threads. One run per setting, so not an average.</p>
+  <p class="links"><a href="https://github.com/chakib-belgaid/speculative-decoding-mlx">Decoding experiment</a><a href="https://github.com/chakib-belgaid/pocket-tts-android-benchmark">Speech benchmark</a></p></article>
+<article id="leastward"><h2>Leastward</h2><p class="ask">Who decides what an agent may do?</p>
+  <p>An agent carries a signed token. It can pass on fewer rights than it holds, never more, and the server checks before the tool runs. That is why each gate here is narrower than the last.</p>
+  <p>I started it at MCQ Scan as AgentDiet. I designed the authorization model, built the demo and wrote the proposal.</p>
+  <p class="figure"><strong>2026</strong><span>Hyper Open X grant, funded by France 2030.</span></p>
+  <p class="links"><a href="https://leastward.dev/">Website</a><a href="https://github.com/Mcqscan/leastward">Source</a></p>
+  <a class="path" href="#whisperbook"><span>Back up the river to Whisperbook</span>These agents can’t overstep. Whisperbook’s model does something harder: it admits it doesn’t know.</a></article>
+<article id="innovation"><h2>Innovation engine</h2><p class="ask">Can a card game be replayed move by move?</p>
+  <p>The kernel knows no game, the rules arrive as plugins, and the same seed always gives the same match. Each seat sees its own version of a turn: you see the card you drew, I only see that you drew one.</p>
+  <p class="links"><a href="https://github.com/innovation-gift/innovation">Engine</a><a href="https://github.com/innovation-gift/innovation-client">Web table</a></p></article>
+<article id="wings"><h2>Borrowed Wings</h2><p class="ask">What if the constraint were the game?</p>
+  <p>A 3D pop-up book you play. You have one red sheet to get a paper fox home, and a new shape costs you the old one. The sheet you are traveling on came from there.</p>
+  <p class="links"><a href="https://chakibbelgaid.com/borrowed-wings/">Play it</a><a href="https://github.com/chakib-belgaid/borrowed-wings">Source</a></p>
+  <a class="path" href="#wattch"><span>Back up the river to Wattch</span>In the game, every fold spends the last one. Software spends something too. You just can’t see it.</a></article>
+<article id="shapes"><h2>Borrowed Shapes</h2><p class="ask">A shadow, a spark and a dark lighthouse.</p>
+  <p>The shadow takes the form of whatever the spark lights up. Each form is good at one thing and bad at another.</p>
+  <p class="links"><a href="https://chakibbelgaid.com/borrowed-shapes-game/">Play it</a></p></article>
+<article id="areobot"><h2>Areobot</h2><p class="ask">Can a board game teach a machine patience?</p>
+  <p>A Terraforming Mars opponent trained over 11,200 games. It runs inside the game’s own server, with no GPU and no outside API.</p>
+  <p class="links"><a href="https://areobot.onrender.com/">Play against it</a><a href="https://huggingface.co/chakibmed/areobot">Model weights</a></p></article>
+<article id="notebook"><h2>Loose pages</h2><p class="ask">Smaller things that grew here.</p>
+  <ul><li><a href="https://chakibbelgaid.com/writing/rattle-zlib-tokens/">Where the tokens go in verified code</a>, a measurement</li>
+  <li><a href="https://github.com/openai/mcpfs/pull/39">Per-server filters for mcpfs</a>, a proposal to OpenAI’s tool</li>
+  <li><a href="https://github.com/chakib-belgaid/earcons">Earcons</a>, a different sound for each kind of app</li>
+  <li><a href="https://chakibbelgaid.com/fractal-brushes/">Fractal Brushes</a>, backgrounds from symmetry</li></ul></article>
+<article id="contact"><h2>Have a strange constraint? Send it over.</h2>
+  <p>I like problems where the obvious answer is too big, too costly or not allowed.</p>
+  <p><a href="mailto:chakib.belgaid@gmail.com">chakib.belgaid@gmail.com</a></p>
+  <p class="links"><a href="https://www.linkedin.com/in/chakib-belgaid/">LinkedIn</a><a href="https://github.com/chakib-belgaid">GitHub</a><a href="https://huggingface.co/chakibmed">Hugging Face</a></p></article>
+</main>
+<footer>
+  <button id="swap" type="button">Fly freely</button>
+  <details id="sky"><summary>Weather</summary><div>
+    <p id="sky-note">Looking outside…</p>
+    <label>Weather <select id="kind"><option value="live">As it is outside</option><option value="clear">Clear</option><option value="cloudy">Overcast</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option><option value="storm">Storm</option></select></label>
+    <label>Time <select id="hour"><option value="now">Now</option><option value="11">Day</option><option value="18.5">Evening</option><option value="23">Night</option></select></label>
+  </div></details>
+  <button id="still" type="button">Pause motion</button>
+  <p class="fly">Press and hold where you want to go<span>, or use the arrow keys</span>.</p>
+</footer>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

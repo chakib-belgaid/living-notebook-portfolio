@@ -4,7 +4,7 @@ import * as T from "three";
 import { mix, paper, range, smooth, type Point } from "./paper";
 
 const N = 12;
-export type Fold = "flat" | "trace" | "heart" | "stairs" | "wings" | "plane";
+export type Fold = "flat" | "trace" | "heart" | "stairs" | "wings" | "plane" | "canoe" | "book" | "fan" | "globe";
 type Shape = (i: number, j: number, time: number) => Point;
 
 // Heights of a load arriving and going idle again. An illustration, not data.
@@ -44,6 +44,24 @@ const shapes: Record<Fold, Shape> = {
   plane: (i, j, t) => {
     const x = u(i), k = j / N, keel = Math.max(0, 0.34 - Math.abs(x));
     return [x * k * 1.05, 0.16 * Math.abs(x) * k - keel * k * 1.7 + 0.03 * Math.sin(t * 2), (k - 0.5) * 2.7];
+  },
+  // A hull pinched at both ends, long enough for one passenger.
+  canoe: (i, j) => {
+    const x = u(i), v = u(j), beam = Math.sqrt(1 - Math.abs(v) ** 2.6);
+    return [x * 0.62 * beam, 0.5 * Math.abs(x) ** 1.5 * (0.35 + 0.65 * beam) + 0.42 * v ** 4 + 0.03 * (j % 2), v * 1.6];
+  },
+  // An open book, leaning back to be read.
+  book: (i, j, t) => {
+    const x = u(i), a = Math.abs(x), lift = 0.34 * Math.sin(a * 2.5) + 0.02 * Math.sin(t * 1.4 + a * 3);
+    return [x * 1.25, 0.55 - u(j) * 0.62 + lift * 0.5, u(j) * 0.5 + lift];
+  },
+  fan: (i, j) => {
+    const a = (i / N - 0.5) * 2.3, r = 0.25 + (1 - j / N) * 1.6;
+    return [Math.sin(a) * r, Math.cos(a) * r, (i % 2 ? 0.11 : -0.11) * (r / 1.85)];
+  },
+  globe: (i, j, t) => {
+    const a = (i / N) * Math.PI * 2 + t * 0.35, b = (j / N) * Math.PI, r = 0.85 + 0.035 * ((i + j) % 2);
+    return [Math.sin(b) * Math.cos(a) * r, 1.15 + Math.cos(b) * r, Math.sin(b) * Math.sin(a) * r];
   },
 };
 
