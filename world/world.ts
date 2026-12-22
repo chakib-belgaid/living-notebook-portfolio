@@ -7,13 +7,14 @@ import type { ComputeWork } from "../src/compute";
 import type { Weather } from "../src/weather";
 import { along, at, bounds, heading, height, LENGTH, nearestOnRiver, OFF, paintAt, painted, progressAt, START, towns } from "./ground";
 import { easel, ink, inked } from "./ink";
+import type { Arrival } from "./places";
 import { clockAt, flow, recall, rinse } from "./roots";
 import { paintAir, paintSky } from "./sky";
 import { buildWorld, type Living } from "./towns";
 
 export type Mode = "canoe" | "wings";
 export type Pin = { id: string; x: number; y: number; show: boolean };
-type Options = { still: boolean; onPins: (pins: Pin[]) => void; onPlace: (town: number) => void; onWake: (town: number) => void; onHour: (hour: number, night: boolean) => void };
+type Options = { still: boolean; arrivals: Arrival[]; onPins: (pins: Pin[]) => void; onPlace: (town: number) => void; onWake: (town: number) => void; onHour: (hour: number, night: boolean) => void };
 /** Seconds for a whole day and night. */
 const DAY = 240;
 
@@ -35,7 +36,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
   sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); sun.shadow.radius = 3; sun.shadow.bias = -0.001; sun.shadow.normalBias = 0.06;
   Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 80 });
   scene.add(fill, sun, sun.target);
-  const world = buildWorld(scene), dome = paintSky(scene), air = paintAir(scene, world.motes, view), picture = easel(renderer);
+  const world = buildWorld(scene, opts.arrivals), dome = paintSky(scene), air = paintAir(scene, world.motes, view), picture = easel(renderer);
 
   /* ---- hours and weather ---- */
   const sky = { cloud: 0.2, rain: 0, snow: 0, fog: 0, wind: 8, storm: 0 };

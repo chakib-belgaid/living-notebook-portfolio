@@ -1,15 +1,18 @@
 // Paints the town at the top of each case study: the pencil sketch, the
 // finished watercolor, both again at night, and a map of when the roots
 // reach each spot, so the page can replay them without 3D.
+// `npm run pictures` runs it for new case studies. By hand:
 //   npm run build && npm run preview -- --port 5320
 //   npm run town-pictures -- "http://127.0.0.1:5320/?lang=en" [slug ...]
 // Set CHROMIUM to use another browser than Playwright's own.
 import { chromium } from "playwright";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { places } from "../world/places.ts";
 
 const [base, ...only] = process.argv.slice(2);
-const towns = { wattch: 1, whispbook: 2, "mcq-scan": 4 }; // stops along the river
+const work = new URL("../world/work/", import.meta.url), towns = {}; // each case study's stop along the river
+for (const d of await readdir(work, { withFileTypes: true })) if (d.isDirectory()) { const id = /^town: \{ id: (\w+)/m.exec(await readFile(new URL(`${d.name}/en.mdx`, work), "utf8"))?.[1]; towns[d.name] = places.findIndex((p) => p.id === id) + 1; }
 const size = { width: 1280, height: 560 }, FRAMES = 17, STEP = 0.8;
 
 async function paint(browser, slug) {

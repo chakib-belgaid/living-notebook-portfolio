@@ -1,0 +1,15 @@
+name: Borrowed Shapes
+town: valley
+order: 2
+links:
+  - { to: "https://chakibbelgaid.com/borrowed-shapes-game/", label: { en: "Play it", fr: "Y jouer" } }
+
+en:
+  ask: A shadow, a spark and a dark lighthouse.
+  text: |
+    The shadow takes the form of whatever the spark lights up. Each form is good at one thing and bad at another.
+
+fr:
+  ask: Une ombre, une étincelle et un phare éteint.
+  text: |
+    L’ombre prend la forme de ce que l’étincelle éclaire. Chaque forme est douée pour une chose et mauvaise pour une autre.

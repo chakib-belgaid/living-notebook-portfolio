@@ -4,6 +4,7 @@ import { createTransferEstimate, formatGrams } from "../src/transfer";
 import { currentWeather, placeFromTimeZone, presets, type Weather, type WeatherKind } from "../src/weather";
 import { progressOf, towns } from "./ground";
 import { openMusic } from "./music";
+import type { Arrival, Shelf } from "./places";
 import { figure as amount, say, sky as skyName } from "./say";
 import { openTrail } from "./trail";
 import { openWorld, type Mode } from "./world";
@@ -12,6 +13,8 @@ const $ = <E extends HTMLElement>(s: string) => document.querySelector<E>(s)!;
 const root = document.documentElement, reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const pageIds = [...document.querySelectorAll("#pages article")].map((a) => a.id);
 const named = [...document.querySelectorAll("#places nav p")].map((p) => p.textContent!);
+/** Projects that came after the valley was drawn bring a building from the shelf. */
+const arrivals: Arrival[] = [...document.querySelectorAll<HTMLElement>("#pages article[data-stands]")].map((a) => ({ id: a.id, town: Number(a.dataset.town), stands: a.dataset.stands as Shelf }));
 const labels = new Map([...document.querySelectorAll<HTMLAnchorElement>('#places a[href^="#"]')].map((a) => [a.hash.slice(1), a.textContent!]));
 
 async function start() {
@@ -22,14 +25,21 @@ async function start() {
   try {
     world = openWorld($<HTMLCanvasElement>("#stage"), {
       still,
+      arrivals,
       onPins(list) {
-        for (const p of list) {
+        // From the lowest up, a label that would cover another one moves above it.
+        const set: { x: number; y: number; half: number }[] = [];
+        for (const p of [...list].sort((a, b) => b.y - a.y)) {
           let el = pins.get(p.id);
           if (!el) { el = document.createElement("a"); el.href = "#" + p.id; el.className = "pin"; el.textContent = labels.get(p.id) ?? p.id; pinBox.append(el); pins.set(p.id, el); }
           el.classList.toggle("on", p.show);
           // Keep a whole label on screen, even for something near the edge.
           const half = el.offsetWidth / 2 + 10;
-          if (p.show) el.style.transform = `translate(-50%, -100%) translate(${Math.round(Math.min(innerWidth - half, Math.max(half, p.x)))}px, ${Math.round(Math.max(roof, p.y))}px)`;
+          if (!p.show) continue;
+          const x = Math.min(innerWidth - half, Math.max(half, p.x)); let y = p.y;
+          for (const o of set) if (Math.abs(o.x - x) < o.half + half - 14 && Math.abs(o.y - y) < 42) y = o.y - 42;
+          y = Math.max(roof, y); set.push({ x, y, half });
+          el.style.transform = `translate(-50%, -100%) translate(${Math.round(x)}px, ${Math.round(y)}px)`;
         }
       },
       onPlace(n) { here = n; if (n >= 0) place.textContent = named[n]; place.classList.toggle("on", n >= 0); settle(); },
@@ -137,7 +147,8 @@ async function start() {
   const steers = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
   addEventListener("keydown", (e) => {
     if (e.key === "Escape") { if ($<HTMLDetailsElement>("#places").open || $<HTMLDetailsElement>("#sky").open || $<HTMLDetailsElement>("#cost").open) document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); else if (risen()) rise(false); else if (location.hash) close(); return; }
-    if (mode !== "wings" || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest("select")) return;
+    // While a project is open, the arrows scroll it.
+    if (mode !== "wings" || reading() || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest("select")) return;
     const n = e.key.toLowerCase();
     if (steers.includes(n)) { e.preventDefault(); world.key(n, true); }
   });

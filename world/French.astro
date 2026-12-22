@@ -1,6 +1,7 @@
 ---
 // Everything inside is written in English. On a /fr/ page it comes out in
 // French, from fr.ts, and a sentence without a translation stops the build.
+// Projects bring their own French, marked <!--fr-->like this<!--/fr-->.
 import { french } from "./fr";
 const html = await Astro.slots.render("default");
 ---

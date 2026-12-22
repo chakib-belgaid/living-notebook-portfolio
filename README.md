@@ -31,27 +31,36 @@ npm run dev
 
 Everything the panels say is in the HTML, so the page reads in full without JavaScript or 3D.
 
-## Writing
+## Adding something
 
-The site is built with [Astro](https://astro.build). Each page is a Markdown file in `world/writing/`, or a folder with an `index.mdx` when it brings its own pictures.
+```sh
+npm run new
+```
 
-1. `npm run post -- "My title"` starts a draft.
-2. `npm run dev` shows it, drafts included, and updates as you type.
-3. Remove `draft: true`, then draw its share card with `npm run build && npm run share-cards -- my-title`.
+It asks what you are adding, writes the files as a draft, and says what to do next:
 
-The list, the RSS feed, the sitemap, the greenhouse panel and the drawing at the top all follow from that file. An SVG imported in MDX can use the page's own colors, such as `var(--ink)` and `var(--coral)`; see `world/writing/rattle-zlib-tokens`.
+1. `npm run dev` shows drafts and updates as you type.
+2. Take out the line `draft: true` when it is ready.
+3. `npm run pictures` draws what is missing: the share cards, and the painted town of a case study.
+4. Commit and push. It goes live when it reaches `main`.
 
-## Case studies
+| | File | Appears by itself in |
+| --- | --- | --- |
+| **Article** | `world/writing/my-title.md` | The list, the RSS feed, the greenhouse panel |
+| **Project** | `world/projects/my-project.yaml`, both languages in one file | Its town, with a building, a label and a panel, and Places |
+| **Case study** | `world/work/my-project/en.mdx` and `fr.mdx` | The case studies, linked from one to the next |
 
-Each one is a folder in `world/work/` with an `en.mdx` and a `fr.mdx`. The header holds the question, my part, where the project stands, the figures and the links. The tests fail if the two languages don't carry the same figures and links.
+All three also reach the sitemap or `llms.txt`. The build stops, and says why, when a translation, a building or a picture is missing.
 
-The town at the top starts as a pencil sketch, and the paint runs in along the valley's own roots without loading any 3D. `npm run town-pictures -- <address> [slug]` renders those pictures again after a town changes. It takes under a minute, even without a graphics card.
+**A project** picks a town (`observatory`, `books`, `garden`, `gates`, `quarter`, `valley`, `greenhouse`) and a building from the shelf in `world/places.ts`. The valley finds the freest spot for it. Two to four short steps under `diagram` become a drawing; a file `my-project.svg` next to it replaces that with your own. `world/projects/funecs.yaml` is a full example. To put something new on the shelf, draw it in `world/towns.ts` as `game` does, and add its name in `places.ts`. A new town still has to be designed by hand.
 
-Each page has one thing to try (`Guess.astro`, `Meter.astro`, `Token.astro`), and the long lists fold away at the end.
+**An article** that brings its own pictures is a folder with an `index.mdx`. An SVG imported there can use the page's own colors, such as `var(--ink)` and `var(--coral)`; see `world/writing/rattle-zlib-tokens`.
+
+**A case study** opens on its town, first in pencil, and the paint runs in along the valley's own roots without loading any 3D. After a town changes, `npm run town-pictures -- <address> [slug]` paints it again. Each page has one thing to try (`Guess.astro`, `Meter.astro`, `Token.astro`), and long lists fold away at the end. The tests compare the figures and links of the two languages. Link it from its project's file.
 
 ## French
 
-The valley, the diagrams and the things to try are written once, in English, inside `<French>`. On a `/fr/` page they come out in French from `world/fr.ts`, and a sentence without a translation stops the build. Words that appear while you play stand next to the English in the scripts, as `say("Play music", "Jouer la musique")`. Posts are in English.
+The valley, the diagrams and the things to try are written once, in English, inside `<French>`. On a `/fr/` page they come out in French from `world/fr.ts`, and a sentence without a translation stops the build. Projects carry their own French. Words that appear while you play stand next to the English in the scripts, as `say("Play music", "Jouer la musique")`. Posts are in English.
 
 A French browser opens `/fr/`. The link in the header changes the language, and the choice is kept.
 
@@ -69,12 +78,16 @@ Everything is in `world/`. It reuses the paper kit, models and fennec from `book
 | `world.ts` | Camera, red sheet, waking, hours, frame loop |
 | `music.ts` | Plays `song.ts` on `instruments.ts`, with river, rain, birds and crickets |
 | `trail.ts` | The seven towns as progress |
+| `projects/`, `writing/`, `work/` | What the site says: projects, articles, case studies |
+| `places.ts` | The names of the towns, and the shelf of ready-made buildings |
+| `Project.astro`, `diagram.ts` | A project's panel, and its drawing from a few steps |
 | `pages/` | The valley, the writing, the case studies, RSS, sitemap, the missing page |
 | `Page.astro`, `Sprout.astro`, `stream.ts` | The frame of a page, its drawing, the river beside the text |
 | `Town.astro`, `repaint.ts`, `work.css` | The painted town and the look of a case study |
 | `fr.ts`, `French.astro`, `say.ts` | The French of the pages, and of what appears while you play |
 | `Head.astro` | Titles, languages and share cards for search and link previews |
-| `public/` | Share cards and `llms.txt`, copied as they are |
+| `public/` | Share cards, copied as they are |
+| `llms.txt` | The site for language models. New pages and projects are added to it |
 | `main.ts` | Scrolling, the panel, flight controls, live weather, carbon |
 
 Checking on a slow machine: `world.advance(seconds)` in the console steps time without drawing.

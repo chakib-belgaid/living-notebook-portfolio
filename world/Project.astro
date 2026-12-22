@@ -1,0 +1,24 @@
+---
+// One project of the valley, from its file in world/projects: the short look
+// in the glass panel first, then the rest.
+import { readFileSync, existsSync } from "node:fs";
+import type { projects } from "./posts";
+import { draw, light } from "./diagram";
+import Name from "./Name.astro";
+type P = Awaited<ReturnType<typeof projects>>[number];
+const { of: p, near } = Astro.props as { of: P; near: P[] };
+const fr = Astro.currentLocale === "fr", { figure, links, next, stands } = p.data, words = p.data[fr ? "fr" : "en"];
+/** Marks French that comes from the project's file, for French.astro. */
+const said = (html: string) => fr ? `<!--fr-->${html}<!--/fr-->` : html;
+const either = (t: string | { en: string; fr: string }) => typeof t === "string" ? light(t) : said(light(t[fr ? "fr" : "en"]));
+const file = `world/projects/${p.id}.svg`, svg = existsSync(file) ? readFileSync(file, "utf8").trim() : words.diagram && said(draw(words.diagram, fr));
+const own = !stands && near[0] === p;
+---
+<article id={p.id} data-town={stands && p.stop} data-stands={stands}><h2><Name of={p} /></h2><p class="ask" set:html={said(light(words.ask))} />
+  {svg && <figure><Fragment set:html={svg} />{words.caption && <figcaption set:html={said(light(words.caption))} />}</figure>}
+  {(own || stands) && <p class="open"><a href={`#${p.id}`}>Read more</a>{near.filter((o) => o !== p).map((o) => <a href={`#${o.id}`}>Also here: <Name of={o} /></a>)}</p>}
+  <div class="more"><div>{words.text.trim().split(/\n\s*\n/).map((t) => <p set:html={said(light(t))} />)}
+  {figure && <p class="figure"><strong set:html={either(figure)} /><span set:html={said(light(words.figure!))} /></p>}
+  {words.honest && <p class="honest" set:html={said(light(words.honest))} />}
+  {links.length > 0 && <p class="links">{links.map((l) => <a href={l.to} set:html={either(l.label)} />)}</p>}
+  {next && <a class="path" href={`#${next}`}><span set:html={said(light(words.next!.lead))} /><Fragment set:html={said(light(words.next!.text))} /></a>}</div></div></article>

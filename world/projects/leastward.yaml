@@ -1,0 +1,33 @@
+name: Leastward
+town: gates
+order: 1
+figure: "2026"
+links:
+  - { to: "/work/mcq-scan/", label: { en: "Case study: MCQ Scan", fr: "Étude de cas : MCQ Scan" } }
+  - { to: "https://leastward.dev/", label: { en: "Website", fr: "Site web" } }
+  - { to: "https://github.com/Mcqscan/leastward", label: { en: "Source", fr: "Code source" } }
+next: whisperbook
+
+en:
+  ask: Who decides what an agent may do?
+  text: |
+    An agent carries a signed token. It can pass on fewer rights than it holds, never more, and the server checks before the tool runs. That is why each gate here is narrower than the last.
+
+    I started it at MCQ Scan as AgentDiet. I designed the authorization model, built the demo and wrote the proposal.
+  figure: Hyper Open X grant, funded by France 2030.
+  caption: Each hand-over can drop rights. None can add any.
+  next:
+    lead: Back up the river to Whisperbook
+    text: "These agents can’t overstep. Whisperbook’s model does something harder: it admits it doesn’t know."
+
+fr:
+  ask: Qui décide de ce qu’un agent peut faire ?
+  text: |
+    Un agent porte un jeton signé. Il peut transmettre moins de droits qu’il n’en a, jamais plus, et le serveur vérifie avant que l’outil ne s’exécute. C’est pour cela que chaque porte est ici plus étroite que la précédente.
+
+    Je l’ai commencé chez MCQ Scan sous le nom d’AgentDiet. J’ai conçu le modèle d’autorisation, réalisé le démonstrateur et rédigé la proposition.
+  figure: Subvention Hyper Open X, financée par France 2030.
+  caption: Chaque passage peut retirer des droits. Aucun ne peut en ajouter.
+  next:
+    lead: Remonter la rivière jusqu’à Whisperbook
+    text: "Ces agents ne peuvent pas dépasser leurs droits. Le modèle de Whisperbook fait plus difficile : il admet qu’il ne sait pas."

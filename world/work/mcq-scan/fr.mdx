@@ -5,7 +5,7 @@ description: "Chez MCQ Scan, je pilote une plateforme no-code où plusieurs agen
 town: { id: leastward, place: Les trois portes, at: 38 }
 order: 3
 updated: 2026-12-22
-part: "Lead AI Engineer, depuis 2024. J’ai piloté l’architecture, le code et le déploiement, et je coordonne une équipe technique de deux personnes sous la responsabilité du CTO."
+part: "Lead AI Engineer, depuis 2024. J’ai piloté l’architecture, le code et le déploiement, et je coordonne une équipe technique de deux personnes. Je partage ce travail avec d’autres collègues et le CTO."
 state: "Travail professionnel. Le code, les installations des clients et les données d’évaluation sont privés : c’est donc mon propre récit, pas un audit."
 figures:
   - { n: "97 %", of: "des requêtes de Store Chat avaient une structure valide, dans notre évaluation interne." }
@@ -41,17 +41,25 @@ Le démonstrateur a vérifié des autorisations simulées. Fonctionner avec les 
 
 ## Un assistant qui ne peut pas inventer une valeur
 
-Store Chat aide à acheter des vêtements. Quand un modèle remplit une requête, il peut inventer une valeur que la boutique ne connaît pas.
+Store Chat aide à acheter des vêtements. C’était un pilote, testé en interne avec une enseigne de mode. Quand un modèle remplit une requête, il peut inventer une valeur que la boutique ne connaît pas.
 
 On ne lui en laisse donc pas l’occasion. J’ai comparé les outils qui restreignent ce qu’un modèle peut écrire, et intégré LM Format Enforcer pour que seules les valeurs autorisées sortent. Pydantic vérifie ensuite que la requête a du sens pour le métier. Le modèle est un Llama 3.1 8B que j’ai affiné et que nous faisons tourner nous-mêmes.
 
 Un formulaire valide peut rester une mauvaise réponse. C’est pour cela que la page commence par deux nombres : 97 % pour la forme, 95 % pour le sens.
 
+### Quand le jaune revient vert
+
+Quelqu’un demande un T-shirt jaune vif, ou bleu doux. Nous avons d’abord comparé les couleurs en valeurs RGB, et le RGB ne sait pas exprimer *bleu doux*. Nous sommes passés au HSV, qui pouvait placer un vert vif juste à côté du jaune.
+
+Nous l’avons résolu avec CLIP, un modèle qui compare des images et des mots, et une recherche contrastive. Le score d’une image pour « T-shirt jaune » la récompense aussi d’être un T-shirt. Nous l’avons donc comparé au score de « T-shirt » seul, pour garder ce qui vient de la couleur. Puis nous l’avons opposé à d’autres couleurs : le jaune doit l’emporter sur le vert.
+
+Nous l’avons testé sur un jeu de référence et sur des choix faits par des personnes, y compris quand la boutique n’a pas la couleur et doit proposer la plus proche. Je n’ai pas de pourcentage à donner pour cette partie.
+
 ## Moins d’attente
 
 <figure class="drawn"><French><Graph /></French><figcaption>Un croquis de l’idée, pas le vrai workflow d’un client.</figcaption></figure>
 
-Les étapes s’attendaient les unes les autres. J’ai dessiné ce qui dépend vraiment de quoi, lancé le reste côte à côte, confié les étapes simples à des modèles plus petits et mis en cache les appels répétés. Le temps entre la demande et le résultat a baissé de 60 %.
+Dans Store Chat, les étapes s’attendaient les unes les autres. J’ai dessiné ce qui dépend vraiment de quoi, lancé le reste côte à côte, confié les étapes simples à des modèles plus petits et mis en cache les appels répétés. Le temps entre la demande et le résultat a baissé de 60 %.
 
 J’ai aussi construit le suivi qui montre, pour chaque étape, les tokens, le délai, le coût et les appels d’outils.
 

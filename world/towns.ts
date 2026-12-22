@@ -6,10 +6,11 @@ import { gate, greenhouse, lantern, observatory, pavilion, phone, postbox, tower
 import type { Fold } from "../book/sheet";
 import { at as riverAt, bounds, heading, height, LENGTH, toRiver, towns } from "./ground";
 import { ink, inked } from "./ink";
+import type { Arrival, Shelf } from "./places";
 import { bins, bush, cypress, flowers, greens, mover, olives, pinks, pour, reeds, reds, set, topiary, tree, type Make } from "./kit";
 
 /** Something alive: touch it and its page opens. */
-export type Living = { id: string; label: string; town: number; at: T.Vector3; pin: number; fold: Fold; sheet: T.Vector3; size: number };
+export type Living = { id: string; town: number; at: T.Vector3; pin: number; fold: Fold; sheet: T.Vector3; size: number };
 export type Mote = { at: T.Vector3; kind: "smoke" | "glow" | "fly" | "petal"; town: number };
 export type Resident = { town: number; path: T.Vector3[]; size: number };
 
@@ -48,7 +49,7 @@ function dial(s: Sheet, [x, y, z]: Q, r: number, v: number, needle = true) {
   for (let i = 0; i <= 6; i++) { const a = Math.PI * (1.15 - (i / 6) * 1.3); s.quad([x + Math.cos(a) * r * 0.74, y + Math.sin(a) * r * 0.74 - 0.012, z + 0.03], [x + Math.cos(a) * r * 0.93, y + Math.sin(a) * r * 0.93 - 0.012, z + 0.03], [x + Math.cos(a) * r * 0.93, y + Math.sin(a) * r * 0.93 + 0.012, z + 0.03], [x + Math.cos(a) * r * 0.74, y + Math.sin(a) * r * 0.74 + 0.012, z + 0.03], i > 4 ? c.coral : c.ink); }
   if (needle) { const a = Math.PI * (1.15 - v * 1.3); s.tri([x + Math.sin(a) * 0.03, y - Math.cos(a) * 0.03, z + 0.045], [x - Math.sin(a) * 0.03, y + Math.cos(a) * 0.03, z + 0.045], [x + Math.cos(a) * r * 0.8, y + Math.sin(a) * r * 0.8, z + 0.045], c.coral); }
 }
-const segments: Record<string, string> = { "0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "5": "afgcd", "7": "abc", "8": "abcdefg" };
+const segments: Record<string, string> = { 0: "abcdef", 1: "bc", 2: "abdeg", 3: "abcdg", 4: "bcfg", 5: "acdfg", 6: "acdefg", 7: "abc", 8: "abcdefg", 9: "abcdfg" };
 function digit(s: Sheet, d: string, at: (x: number, y: number) => Point, x: number, y: number, h: number, color: number) {
   const w = h * 0.52, t = h * 0.12, bar = (a: number, b: number, p: number, q: number) => s.quad(at(a, b), at(p, b), at(p, q), at(a, q), color);
   for (const k of segments[d]) {
@@ -270,7 +271,24 @@ const bridge: Make = (g) => {
 };
 const jetty: Make = (g) => { const s = new Sheet(); for (let i = 0; i < 7; i++) s.box(-1.5 + i * 0.5, 0.02, 0, 0.44, 0.08, 1.1, c.wood); for (const x of [-1.4, 0]) for (const z of [-0.5, 0.5]) s.box(x, -0.9, z, 0.1, 1.25, 0.1, c.wood); s.mesh(g); };
 
-export function buildWorld(scene: T.Scene) {
+/** A phone with a number puzzle on it: tiles have piled up, and a seven is on its way down. */
+const game: Make = (g) => {
+  const s = new Sheet(), face = (x: number, y: number, w: number, h: number, z: number, color: number) => s.quad([x, y, z], [x + w, y, z], [x + w, y + h, z], [x, y + h, z], color);
+  s.box(0, 0.1, 0, 1.5, 2.5, 0.16, c.deep).rod([0, 0.1, -0.1], [0, 0, -0.5], 0.06, 0.06, c.iron, 5); face(-0.66, 0.3, 1.32, 2.14, 0.09, 0xf4f0e2);
+  const pile = [[c.coral, "3"], [c.sage, "2"], [c.straw, "4"], [c.plum, "5"], [c.straw, "1"], [c.plum, "6"], null, [c.coral, "2"], [c.sage, "4"], null, null, null] as ([number, string] | null)[];
+  const tile = (x: number, y: number, color: number, d: string) => { s.box(x + 0.15, y, 0.13, 0.29, 0.29, 0.08, color); digit(s, d, (a, b) => [a, b, 0.18], x + 0.1, y + 0.06, 0.18, 0xfffaf0); };
+  pile.forEach((t, i) => t && tile(-0.64 + (i % 4) * 0.325, 0.33 + Math.floor(i / 4) * 0.32, t[0], t[1])); tile(0.01, 1.72, c.blue, "7");
+  s.mesh(g);
+};
+/** What a new project can put up: how tall it is, the room it needs and what the red sheet folds into there. */
+const objects: Record<Shelf, { make: Make; pin: number; room: number; fold: Fold; size?: number }> = {
+  books: { make: books(21, 7), pin: 2.3, room: 0.9, fold: "book", size: 1.1 }, camera: { make: camera, pin: 2.2, room: 0.8, fold: "flat", size: 1.1 }, cards: { make: table, pin: 3.2, room: 1.3, fold: "fan", size: 1.1 },
+  chart: { make: (g) => { meterTower(g); const h = new T.Group(); h.position.set(0, 3.29, 0.51); h.rotation.z = -0.5; needle(h); g.add(h); }, pin: 4.6, room: 0.9, fold: "trace" },
+  dome: { make: dome(1.2), pin: 2.1, room: 1.2, fold: "globe" }, game: { make: game, pin: 3, room: 0.95, fold: "fan" }, gate: { make: wall(1.1, 2.1, c.plum, 0.31), pin: 3.3, room: 1.4, fold: "stairs" }, horn: { make: horn, pin: 2.7, room: 0.9, fold: "fan", size: 1.2 }, lighthouse: { make: lighthouse, pin: 4.6, room: 1, fold: "flat", size: 1.05 },
+  monitor: { make: monitor, pin: 2.7, room: 1.4, fold: "heart" }, phone: { make: phone, pin: 2.5, room: 0.8, fold: "fan" }, rocket: { make: rocket, pin: 3.6, room: 0.8, fold: "plane", size: 1.2 }, tower: { make: tower, pin: 4.2, room: 1.2, fold: "stairs" }, workbench: { make: workbench, pin: 2.4, room: 1.2, fold: "plane" },
+};
+
+export function buildWorld(scene: T.Scene, arrivals: Arrival[] = []) {
   const live: ((time: number, wind: number, hour: number) => void)[] = [], living: Living[] = [], motes: Mote[] = [], residents: Resident[] = [];
   const paths: { a: T.Vector3; b: T.Vector3; w: number }[] = [];
   const awake = (n: number) => ink.uTown.value[n];
@@ -280,36 +298,37 @@ export function buildWorld(scene: T.Scene) {
     const spot = (x: number, z: number, up = 0) => { const p = v.spot(x, z); return p.setY(Math.max(0.12, height(p.x, p.z)) - 0.03 + up); };
     const put = (x: number, z: number, make: Make, size = 1, turn = 0, sway = 0, room = 1) => { const g = new T.Group(); g.position.copy(spot(x, z)); g.rotation.y = v.yaw + turn; g.scale.setScalar(size); make(g); r(); pour(g, b, { sway }); taken.push([x, z, room * size]); return g.position; };
     const move = (x: number, z: number, up: number, make: Make, size = 1, turn = 0, forward = 0) => { r(); const p = spot(x, z, up); p.x += Math.sin(v.yaw + turn) * forward; p.z += Math.cos(v.yaw + turn) * forward; return mover(scene, make, p, v.yaw + turn, size); };
-    const alight = (id: string, label: string, x: number, z: number, pin: number, fold: Fold, sx: number, sz: number, size = 1, up = 0) => { living.push({ id, label, town: n, at: spot(x, z), pin, fold, sheet: spot(sx, sz, up), size }); taken.push([sx, sz, 1.3]); };
+    const alight = (id: string, x: number, z: number, pin: number, fold: Fold, sx: number, sz: number, size = 1, up = 0) => { living.push({ id, town: n, at: spot(x, z), pin, fold, sheet: spot(sx, sz, up), size }); taken.push([sx, sz, 1.3]); };
     const walk = (size: number, ...points: [number, number][]) => { residents.push({ town: n, path: points.map(([x, z]) => spot(x, z)), size }); for (const [x, z] of points) taken.push([x, z, 0.5]); };
-    const road = (w: number, ...points: [number, number][]) => { for (let i = 1; i < points.length; i++) paths.push({ a: spot(...points[i - 1]), b: spot(...points[i]), w }); };
+    const ways: [number, number][] = [], lamps = [[-4.3, 3], [-4.2, -1.2], [2.4, 4.9]];
+    const road = (w: number, ...points: [number, number][]) => { for (let i = 1; i < points.length; i++) for (let t = 0; t <= 1; t += 0.1) ways.push([points[i - 1][0] + (points[i][0] - points[i - 1][0]) * t, points[i - 1][1] + (points[i][1] - points[i - 1][1]) * t]); for (let i = 1; i < points.length; i++) paths.push({ a: spot(...points[i - 1]), b: spot(...points[i]), w }); };
     const f = -v.side * 0.35;
     let homes: Home[] = [{ roof: c.clay }, { roof: c.tile }, { roof: c.rose }];
 
     if (n === 0) {
-      put(0.2, -1.4, observatory, 1.15, f * 0.6, 0, 2); alight("wattch", "Wattch", 0.2, -1.4, 4.3, "trace", -2.6, 2.4, 0.8);
+      put(0.2, -1.4, observatory, 1.15, f * 0.6, 0, 2); alight("wattch", 0.2, -1.4, 4.3, "trace", -2.6, 2.4, 0.8);
       put(0.2, -1.4, wires([[3.6, 1.2], [-3.1, -2.2], [3.1, -4.2]].map(([x, z]) => [x * Math.cos(v.side < 0 ? Math.PI : 0), z] as [number, number])), 1, 0, 0, 0);
       put(-3.2, -4.6, meterTower, 0.95, f, 0, 0.9); const hand = move(-3.2, -4.6, 3.29, needle, 0.95, f, 0.51);
       live.push((time, wind) => { hand.rotation.z = 1.75 - awake(0) * (2.1 + 0.5 * Math.sin(time * 0.7) + 0.02 * wind + 0.12 * Math.sin(time * 5)); });
       put(1.5, 3.2, hedge, 0.95, f * 0.4, 0.2, 1.6);
       put(-1.2, -5.8, pennants(19, 5.4), 1, 0.1, 0.35, 1);
-      put(5.4, 0.4, mill, 1.1, f, 0, 1.1); alight("pyjoules", "pyRAPL and pyJoules", 5.4, 0.4, 3.9, "trace", 3.4, 2.5, 0.7);
+      put(5.4, 0.4, mill, 1.1, f, 0, 1.1); alight("pyjoules", 5.4, 0.4, 3.9, "trace", 3.4, 2.5, 0.7);
       const s = move(5.4, 0.4, 2.55, sails, 1.05, f, 0.82); let turn = 0.4, before = 0;
       live.push((time, wind) => { turn += Math.min(0.1, Math.max(0, time - before)) * wind * 0.05 * awake(0); before = time; s.rotation.z = turn; });
       homes = [{ roof: c.deep, dial: 0.3, stack: 2 }, { roof: c.clay, dial: 0.75, stack: 4 }, { roof: c.sage, dial: 0.5, stack: 3 }, { roof: c.straw, dial: 0.15, stack: 1 }];
       walk(0.42, [-3.8, 0.4], [-1.8, 0.8], [0.2, 1.6], [-2.4, 0.2]); road(0.8, [-5, 1.2], [-1, 1], [5, 1.8]);
     }
     if (n === 1) {
-      put(0.2, -1.2, pavilion, 1.15, f * 0.4, 0, 2.1); alight("whisperbook", "Whisperbook", 0.2, -1.2, 3.9, "book", -2.5, 2, 0.85);
+      put(0.2, -1.2, pavilion, 1.15, f * 0.4, 0, 2.1); alight("whisperbook", 0.2, -1.2, 3.9, "book", -2.5, 2, 0.85);
       put(3.2, 1.5, horn, 1.25, f, 0, 0.9); put(4.9, -0.6, books(5, 5), 1.05, 0.3, 0, 1); put(-3.4, -3.4, books(12, 7), 0.9, -0.2, 0, 1); put(1, 3.1, books(31, 2), 0.7, 0.5, 0, 0.7);
-      put(5.6, 2.2, phone, 1, f, 0, 0.8); alight("decoding", "Phone experiments", 5.6, 2.2, 2.5, "fan", 3.9, 3.5, 0.55);
+      put(5.6, 2.2, phone, 1, f, 0, 0.8); alight("decoding", 5.6, 2.2, 2.5, "fan", 3.9, 3.5, 0.55);
       // Every home speaks in its own colour. One isn’t sure who is talking, and stays blank.
       [[-2.2, 2.9, c.coral], [2.2, 2.8, c.blue], [4.6, 2.6, c.sage], [-4, 3.3, c.plum], [6.4, 3.5, null]].forEach(([x, up, color], i) => { const z = [-3.4, -4.6, -3.2, -2.2, -1.8][i], g = move(x as number, z, up as number, bubble(color as number | null, color === null ? 0 : 2), 0.95, f * 0.5), y = g.position.y; live.push((time) => { const k = range(awake(1), 0.55 + i * 0.07, 0.75 + i * 0.05); g.position.y = y + Math.sin(time * 0.9 + i * 1.7) * 0.1; g.scale.setScalar(0.95 * k * (color === null ? 1 : 1 + 0.05 * Math.sin(time * 2.4 + i * 2))); g.visible = k > 0.01; }); });
       homes = [{ roof: c.coral, book: true, door: c.deep }, { roof: c.deep, book: true, door: c.coral }, { roof: c.sage, book: true, door: c.wood }, { roof: c.plum, book: true, door: c.deep }];
       walk(0.42, [-1.6, 1.5]); walk(0.3, [-3.6, 0.6], [-2.8, 1], [-3.2, 1.8]); walk(0.3, [0.4, 1.7]); road(0.8, [-5, 1.4], [0, 1.2], [6, 0.8]);
     }
     if (n === 2) {
-      put(0.4, -1.6, monitor, 1.15, f, 0, 1.6); alight("bplog", "BP Log", 0.4, -1.6, 2.8, "heart", -2.8, 1.8, 0.8);
+      put(0.4, -1.6, monitor, 1.15, f, 0, 1.6); alight("bplog", 0.4, -1.6, 2.8, "heart", -2.8, 1.8, 0.8);
       put(1.8, 2, camera, 1.1, f - 0.3, 0, 0.7); put(4.6, 0.6, heartStem, 1.15, f, 0.3, 1);
       [..."1257"].forEach((d, i) => put(-3.4 + i * 1.25, -4.6 - (i % 2) * 0.4, stele(d, [c.coral, c.deep, c.wood, c.plum][i]), 1, f * 0.6, 0, 0.6));
       put(3.4, 3.1, slip, 0.85, f, 0, 0.6);
@@ -319,7 +338,7 @@ export function buildWorld(scene: T.Scene) {
     }
     if (n === 3) {
       const gates = [[2.4, 1.55, 2.6, 0.42], [-0.6, 1.1, 2.1, 0.31], [-3.4, 0.7, 1.65, 0.21]]; gates.forEach(([z, w, h, k], i) => put(0.4, z, wall(w, h, [c.clay, c.plum, c.deep][i], k), 1.1, 0, 0, 1.5));
-      alight("leastward", "Leastward", 0.4, 0.4, 3.6, "stairs", -3, 3.4, 0.7);
+      alight("leastward", 0.4, 0.4, 3.6, "stairs", -3, 3.4, 0.7);
       put(4.6, -4.8, tower, 1.15, f * 0.5, 0, 1.3); put(2.7, 4, booth, 0.95, f, 0, 0.7);
       // A token loses a little of itself at each gate. One that asks for too much turns back.
       const coin: Make = (g) => { const s = new Sheet(); token(s, [0, 0, 0], 0.36); s.mesh(g); }, good = move(0.4, 5, 0.75, coin), bad = move(0.4, 5, 0.9, coin, 1.5), a = spot(0.4, 5), z = spot(0.4, -5);
@@ -330,9 +349,9 @@ export function buildWorld(scene: T.Scene) {
     }
     if (n === 4) {
       put(0.6, -2.2, hexes, 1.1, 0.2, 0, 3.6); put(-3.6, -4.4, dome(1.1), 1, f, 0, 1.1); put(5.4, -4.6, dome(1.35), 1, f, 0, 1.3); put(3.6, -6.6, dome(0.8), 1, f, 0, 0.8); put(5.4, -0.6, rocket, 1.25, 0.3, 0, 0.8);
-      put(-2.2, 2.2, stand, 1.1, f, 0, 0.9); alight("areobot", "Areobot", -2.2, 2.2, 3.4, "globe", -3.9, 3.8, 0.55);
+      put(-2.2, 2.2, stand, 1.1, f, 0, 0.9); alight("areobot", -2.2, 2.2, 3.4, "globe", -3.9, 3.8, 0.55);
       const ball = move(-2.2, 2.2, 1.87, mars, 1.1); live.push((time) => ball.rotation.set(0.35, time * 0.25, 0));
-      put(2.8, 3, table, 1.15, f, 0, 1.4); alight("innovation", "Innovation engine", 2.8, 3, 3.3, "fan", 0.4, 4.4, 0.62);
+      put(2.8, 3, table, 1.15, f, 0, 1.4); alight("innovation", 2.8, 3, 3.3, "fan", 0.4, 4.4, 0.62);
       homes = [];
       walk(0.42, [1, 2.2]); walk(0.34, [-3.8, -1.2], [-3.4, 0.4], [-4, 1]); road(0.7, [-5, 1.4], [-1, 1.4], [5, 1.6]);
     }
@@ -341,20 +360,32 @@ export function buildWorld(scene: T.Scene) {
       const on = (x: number, z: number, make: Make, size: number, turn = 0, sway = 0) => { const g = new T.Group(); g.position.copy(spot(x, z, deck)); g.rotation.y = v.yaw + turn; g.scale.setScalar(size); make(g); r(); pour(g, b, { sway }); return g.position; };
       on(-1, -1.8, maple, 1.15, f, 0.5); on(2.3, -1.6, stairway, 1, f + 0.4); on(1, 0.2, bush(77, reds, 0.8), 1);
       const moon = move(2.3, -3, 4, crescent, 1.1, f); live.push((time) => { moon.rotation.z = Math.sin(time * 0.6) * 0.08; });
-      alight("wings", "Borrowed Wings", -0.4, -1.4, 4.7, "wings", -3, 2.6, 0.62, 1.2);
-      put(5.4, -3.6, lighthouse, 1.1, 0, 0, 1); alight("shapes", "Borrowed Shapes", 5.4, -3.6, 4.6, "flat", 4.6, 2.2, 0.62, 0.5);
+      alight("wings", -0.4, -1.4, 4.7, "wings", -3, 2.6, 0.62, 1.2);
+      put(5.4, -3.6, lighthouse, 1.1, 0, 0, 1); alight("shapes", 5.4, -3.6, 4.6, "flat", 4.6, 2.2, 0.62, 0.5);
       put(3.9, 1.4, shadow, 1, f, 0, 0.4); motes.push({ at: spot(3.4, 1.8, 1.7), kind: "glow", town: 5 });
       const fly = move(-3.4, -4.6, 4.2, kite, 0.95), k0 = fly.position.clone(); live.push((time, wind) => { const a = awake(5); fly.position.set(k0.x + a * Math.sin(time * 0.7) * 0.7, k0.y + a * (0.4 + 0.02 * wind + Math.sin(time * 1.1) * 0.25), k0.z); fly.rotation.z = 0.25 + a * Math.sin(time * 0.9) * 0.25; });
       homes = [{ roof: c.deep }, { roof: c.rose }, { roof: c.plum }]; for (let i = 0; i < 26; i++) motes.push({ at: spot(-1 + (r() - 0.5) * 4, -1.6 + (r() - 0.5) * 4, 2.4 + r()), kind: "petal", town: 5 });
       walk(0.42, [-3.4, 0.6], [-2.6, 2], [0.4, 2.8]); road(0.8, [-5, 1.4], [-2.6, 1.6], [4.4, 2]);
     }
     if (n === 6) {
-      put(0.8, -1.6, greenhouse, 1.45, f * 0.6, 0, 2.2); put(4.8, 0.4, washing, 1, f, 0.3, 1.6); alight("notebook", "Loose pages", 4.8, 0.4, 2.4, "book", 3, 2.6, 0.62);
-      put(-2, 2.6, postbox, 1.3, f, 0, 0.8); alight("contact", "Write to me", -2, 2.6, 2.4, "plane", -0.2, 3.6, 0.7, 1.1);
+      put(0.8, -1.6, greenhouse, 1.45, f * 0.6, 0, 2.2); put(4.8, 0.4, washing, 1, f, 0.3, 1.6); alight("notebook", 4.8, 0.4, 2.4, "book", 3, 2.6, 0.62);
+      put(-2, 2.6, postbox, 1.3, f, 0, 0.8); alight("contact", -2, 2.6, 2.4, "plane", -0.2, 3.6, 0.7, 1.1);
       for (let i = 0; i < 3; i++) put(-0.6 + i * 0.1, -4.6 - i * 0.9, plot(), 1.1, 0, 0.2, 0.8); put(-3.2, -2.6, belfry, 1.05, f, 0, 0.8);
       for (let i = 0; i < 3; i++) { const g = move(-1.5, 0, 3.4, plane, 0.8), o = spot(-1.5, 0, 3.6); live.push((time) => { const a = time * 0.32 + i * 2.1, q = 3.4 + i * 0.7; g.position.set(o.x + Math.cos(a) * q, o.y + i * 0.5 + Math.sin(a * 2) * 0.35, o.z + Math.sin(a) * q); g.rotation.set(0.1 * Math.cos(a * 2), -a, 0.3); g.visible = awake(6) > 0.5; }); }
       homes = [{ roof: c.sage }, { roof: c.clay }]; for (let i = 0; i < 10; i++) put(-3.6 + r() * 9, 4.2 + r() * 1.2, flowers(i + 60, [c.coral, c.straw, 0xf7f0e0, c.plum]), 1, 0, 0.5, 0.2);
       walk(0.42, [-3.2, 0.8], [-1.4, 1], [0.8, 1.4]); road(0.8, [-5, 1.4], [-1, 1.2], [5, 2]);
+    }
+
+    /* newer projects take the freest spot beside the older ones, off the road */
+    for (const a of arrivals) if (a.town === n) {
+      const o = objects[a.stands], size = o.size ?? 1, room = o.room * size;
+      const gap = (x: number, z: number) => Math.min(...taken.map(([p, q, w]) => Math.hypot(p - x, q - z) - w), ...ways.map(([p, q]) => Math.hypot(p - x, q - z) - 0.3), ...lamps.map(([p, q]) => Math.hypot(p - x, q - z) - 0.4));
+      const best = (from: [number, number], to: [number, number], score: (x: number, z: number) => number) => { let top = -Infinity, at: [number, number] = from; for (let x = from[0]; x <= to[0]; x += 0.4) for (let z = from[1]; z <= to[1]; z += 0.4) { const s = score(x, z); if (s > top) { top = s; at = [x, z]; } } return at; };
+      // Further back or far to the side, it would be hidden or out of the picture.
+      const [x, z] = best([-3.6, -4.4], [6.2, 4.4], (x, z) => Math.min(0.3, gap(x, z) - room) * 4 + z * 0.12 - Math.abs(x - 1) * 0.16 - Math.max(0, x - 4) * 0.35);
+      const g = new T.Group(); g.position.copy(spot(x, z)); g.rotation.y = v.yaw + f; g.scale.setScalar(size); o.make(g); pour(g, b); taken.push([x, z, room]);
+      const [sx, sz] = best([x - 2.4, z + 0.4], [x + 2.4, z + 2.2], (p, q) => Math.min(0.2, gap(p, q) - 0.6) * 4 - Math.abs(Math.abs(p - x) - 1.9) - Math.abs(q - z - 1) * 0.4);
+      living.push({ id: a.id, town: n, at: spot(x, z), pin: o.pin * size, fold: o.fold, sheet: spot(sx, sz), size: 0.6 }); taken.push([sx, sz, 1]);
     }
 
     /* homes and plants fill in around what matters, never in front of it */
@@ -371,7 +402,7 @@ export function buildWorld(scene: T.Scene) {
       put(x, z, n === 4 && made % 3 ? bush(made, [0xc98d6a, 0xdba486], 1.2) : made % 4 === 1 ? cypress(made + n) : tree(made * 3 + n, made % 3 === 0 ? leaf : greens), 0.85 + r() * 0.5, 0, 0.8, 0.8); made++;
     }
     for (let i = 0; i < 26; i++) { const x = -4.4 + r() * 11, z = -7 + r() * 12.5; if (free(x, z, 0.25)) put(x, z, i % 3 ? flowers(i + n * 40, [[c.straw, 0xf7f0e0, c.blue], [c.plum, 0xf7f0e0], [c.rose, 0xf7f0e0], [c.straw, c.coral], [c.clay, 0xf0d2b8], [c.coral, c.straw], [c.coral, c.plum, 0xf7f0e0]][n], 7, 0.5) : bush(i + n, n === 4 ? [0xc98d6a, 0xdba486] : greens, 0.8), 1, 0, 0.6, 0.15); }
-    for (const [x, z] of [[-4.3, 3], [-4.2, -1.2], [2.4, 4.9]]) { const p = put(x, z, lantern, 1.05, 0, 0, 0.3); motes.push({ at: p.clone().setY(p.y + 1.5), kind: "glow", town: n }); }
+    for (const [x, z] of lamps) { const p = put(x, z, lantern, 1.05, 0, 0, 0.3); motes.push({ at: p.clone().setY(p.y + 1.5), kind: "glow", town: n }); }
     for (let i = 0; i < 9; i++) motes.push({ at: spot(-4 + r() * 10, -4 + r() * 8, 0.6 + r() * 1.6), kind: "fly", town: n });
     { const g = new T.Group(), p = riverAt(v.s + -1.4), d = heading(v.s - 1.4); g.position.set(p.x - d.z * v.side * 3.5, 0.06, p.z + d.x * v.side * 3.5); g.rotation.y = v.yaw + (v.side > 0 ? 0 : Math.PI); jetty(g); pour(g, b); }
     set(scene, b);

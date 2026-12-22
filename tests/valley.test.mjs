@@ -46,7 +46,12 @@ test('the painting is remembered, and seven towns open the view from above', () 
 }));
 
 test('wings fly, and the canoe resumes; days pass', () => valley(browser, '/?lang=en', {}, async (page, world) => {
-  await page.click('#swap'); await page.mouse.move(640, 120); await page.mouse.down(); await world.wait(5); await page.mouse.up(); await world.wait(1);
+  await page.click('#swap'); await page.click('#places summary'); await page.click('#places a[href="#wattch"]'); await world.until(s => s.open === 'wattch', 'a project opens in flight');
+  // The arrows scroll what is open, once its text has unfolded.
+  let read = 0; for (let i = 0; i < 20 && !read; i++) { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(300); read = await page.evaluate(() => document.querySelector('#pages').scrollTop); }
+  assert.ok(read > 0, 'the arrows scroll a project opened in flight');
+  await page.keyboard.press('Escape'); await world.until(s => !s.open, 'and closes');
+  await page.mouse.move(640, 120); await page.mouse.down(); await world.wait(5); await page.mouse.up(); await world.wait(1);
   assert.equal((await world.state()).mode, 'wings'); await page.click('#swap'); await world.wait(3);
   const after = await world.state(); assert.equal(after.mode, 'canoe'); assert.ok(after.s > 25, 'further down the river');
   await page.evaluate(() => { const h = document.querySelector('#hour'); h.value = 'cycle'; h.onchange(); }); const from = (await world.state()).hour; await world.wait(20);
@@ -77,6 +82,11 @@ test('a French browser starts in French, unless English was chosen', async () =>
   await visit(browser, '/?lang=en', { locale: 'fr-FR' }, async page => { assert.equal(await page.getAttribute('html', 'lang'), 'en'); await page.goto(new URL('/', page.url()).href); await page.waitForLoadState(); assert.equal(await page.getAttribute('html', 'lang'), 'en', 'the choice is kept'); });
 });
 
+test('French chosen in the header is kept, through the pages in English too', () => visit(browser, '/?lang=en', {}, async page => {
+  await page.click('a.wide[hreflang="fr"]'); await page.waitForURL(/\/fr\/$/); await page.goto(new URL('/writing/', page.url()).href);
+  await page.click('nav a[href="/"]'); await page.waitForURL(/\/fr\/$/);
+}));
+
 test('links to sections of the old site land in their town', () => valley(browser, '/?view=read&lang=en#energy-tools', {}, async (page, world) => {
   assert.equal((await world.state()).open, 'wattch'); assert.match(page.url(), /#wattch$/);
 }));
@@ -96,7 +106,22 @@ for (const path of ['/?lang=en', '/fr/']) {
 
 test('without JavaScript, every project reads in full, in both languages', async () => {
   for (const path of ['/?lang=en', '/fr/']) await visit(browser, path, { javaScriptEnabled: false }, async page => {
-    assert.equal(await page.locator('#pages article:visible').count(), 12); assert.equal(await page.locator('.more:visible').count(), 12);
+    const all = await page.locator('#pages article').count(); assert.ok(all >= 13);
+    assert.equal(await page.locator('#pages article:visible').count(), all); assert.equal(await page.locator('.more:visible').count(), all);
     assert.equal(await page.isVisible('#trail') || await page.isVisible('#finish'), false);
   });
 });
+
+test('a project from the shelf finds its own place, in any town', () => valley(browser, '/?lang=en', { init: () => {
+  // One more in each town, as the build would write them.
+  const shelf = ['books', 'camera', 'cards', 'dome', 'gate', 'rocket', 'workbench'];
+  document.addEventListener('readystatechange', () => { if (document.readyState === 'interactive') shelf.forEach((s, i) => document.querySelector('#pages').insertAdjacentHTML('beforeend', `<article id="new-${i}" data-town="${i}" data-stands="${s}"><h2>New</h2></article>`)); });
+} }, async (page, world) => {
+  const seen = await page.evaluate(() => {
+    const flat = l => [l.at.x, l.at.z], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), all = world.living;
+    return { count: all.length, articles: document.querySelectorAll('#pages article').length, close: all.filter(l => all.some(o => o !== l && far(flat(l), flat(o)) < 1.4)).map(l => l.id) };
+  });
+  assert.equal(seen.count, seen.articles, 'every panel has its place'); assert.deepEqual(seen.close, [], 'nothing stands inside something else');
+  await page.click('#places summary'); await page.click('#places a[href="#funecs"]'); await world.until(s => s.open === 'funecs' && s.place === 5, 'Funecs opens in its town');
+  assert.ok(await page.isVisible('#funecs figure svg'));
+}));

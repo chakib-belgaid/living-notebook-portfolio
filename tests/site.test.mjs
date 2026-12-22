@@ -9,11 +9,11 @@ const read = path => readFile(join(dist, path.endsWith('/') ? path + 'index.html
 const files = (await readdir(dist, { recursive: true })).filter(f => f.endsWith('.html')), html = new Map(await Promise.all(files.map(async f => ['/' + f.replace(/(^|\/)index\.html$/, '$1'), await read('/' + f)])));
 const all = (text, pattern) => [...text.matchAll(pattern)].map(m => m[1]), plain = s => s.replace(/&#38;|&amp;/g, '&');
 const visible = s => s.slice(s.indexOf('<body')).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
-const studies = ['whispbook', 'wattch', 'mcq-scan'];
+const studies = await readdir(join(dist, 'work'));
 
 test('every address from before still answers', async () => {
   const cv = l => ['html', 'pdf'].map(x => `/resume/chakib-belgaid-product-engineer-${l}.${x}`);
-  for (const path of ['/', '/live/', '/fr/live/', '/writing/rattle-zlib-tokens/', '/404.html', '/CNAME', '/.nojekyll', '/robots.txt', '/sitemap.xml', '/llms.txt', '/llm.txt', '/sw.js', '/favicon.svg', '/resume/resume.css', ...cv('en'), ...cv('fr'), ...studies.flatMap(s => [`/work/${s}/`, `/fr/work/${s}/`])])
+  for (const path of ['/', '/live/', '/fr/live/', '/writing/rattle-zlib-tokens/', '/404.html', '/CNAME', '/.nojekyll', '/robots.txt', '/sitemap.xml', '/llms.txt', '/llm.txt', '/sw.js', '/favicon.svg', '/resume/resume.css', ...cv('en'), ...cv('fr'), ...['whispbook', 'wattch', 'mcq-scan'].flatMap(s => [`/work/${s}/`, `/fr/work/${s}/`])])
     assert.ok((await stat(join(dist, path.endsWith('/') ? path + 'index.html' : path))).isFile(), path);
   assert.equal((await read('/CNAME')).trim(), 'chakibbelgaid.com');
   // Sections that are linked from the profile README.
@@ -40,7 +40,7 @@ test('each page names itself, and its other language names it back', () => {
     assert.deepEqual(all(text, /rel="canonical" href="([^"]+)"/g), [site + path], path);
     assert.equal(all(text, /<html lang="(\w+)"/g)[0], path.startsWith('/fr/') ? 'fr' : 'en', path);
     assert.equal(all(text, /<h1[ >]/g).length, 1, `${path} has one h1`);
-    assert.ok(all(text, /name="description" content="([^"]+)"/g)[0].length > 40, path);
+    assert.ok(all(text, /name="description" content="([^"]+)"/g)[0].length > 40, `${path} needs a longer description, for search results`);
     if (path.startsWith('/writing/')) continue;
     const en = path.replace(/^\/fr\//, '/'), pair = { en: site + en, fr: `${site}/fr${en}`, 'x-default': site + en };
     assert.deepEqual(Object.fromEntries([...text.matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(m => [m[1], m[2]])), pair, path);
@@ -69,12 +69,22 @@ test('link previews have a 1200 x 630 picture of their own', async () => {
 
 test('the French says the same: same figures, links and steps', () => {
   // 98.6 and 98,6 are the same number, and so are 2,628 and 2 628.
-  const numbers = (s, comma) => (visible(s).replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(comma ? /(?<=\d)[\u202f\u00a0](?=\d{3})/g : /(?<=\d),(?=\d{3})/g, '').replace(comma ? /(?<=\d),(?=\d)/g : /$^/, '.').match(/\d+(\.\d+)*/g) ?? []).toSorted();
+  const numbers = (s, comma) => (visible(s).replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/&#\w+;/g, ' ').replace(comma ? /(?<=\d)[\u202f\u00a0](?=\d{3})/g : /(?<=\d),(?=\d{3})/g, '').replace(comma ? /(?<=\d),(?=\d)/g : /$^/, '.').match(/\d+(\.\d+)*/g) ?? []).toSorted();
   const count = (s, tag) => all(visible(s), new RegExp(`<(${tag})[ >]`, 'g')).length, out = s => all(visible(s), /href="(https?:[^"]+)"/g);
   for (const path of ['/', ...studies.map(s => `/work/${s}/`)]) {
     const en = html.get(path), fr = html.get('/fr' + path);
     assert.deepEqual(numbers(fr, true), numbers(en, false), path);
     assert.deepEqual(out(fr), out(en), path);
     for (const tag of ['h2', 'h3', 'p', 'li', 'figure', 'details', 'svg', 'button', 'input']) assert.equal(count(fr, tag), count(en, tag), `${path} ${tag}`);
+  }
+});
+
+test('every project is in Places, in llms.txt and next to its neighbours', async () => {
+  const llms = await read('/llms.txt');
+  for (const path of ['/', '/fr/']) {
+    const text = html.get(path), nav = text.slice(text.indexOf('id="places"'), text.indexOf('</nav>')), ids = all(text, /<article id="([^"]+)"/g);
+    assert.ok(ids.length >= 13); assert.equal(new Set(ids).size, ids.length, 'no name is used twice');
+    assert.deepEqual(all(nav, /href="#([^"]+)"/g).toSorted(), ids.toSorted(), path);
+    for (const id of ids) if (id !== 'notebook') assert.ok(llms.includes(`${site}/#${id}`), `${id} is in llms.txt`);
   }
 });

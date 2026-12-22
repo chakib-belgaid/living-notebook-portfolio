@@ -1,0 +1,18 @@
+name: Areobot
+town: quarter
+order: 1
+links:
+  - { to: "https://areobot.onrender.com/", label: { en: "Play against it", fr: "Jouer contre lui" } }
+  - { to: "https://huggingface.co/chakibmed/areobot", label: { en: "Model weights", fr: "Poids du modèle" } }
+
+en:
+  ask: Can a board game teach a machine patience?
+  text: |
+    A Terraforming Mars opponent trained over 11,200 games. It runs inside the game’s own server, with no GPU and no outside API.
+  caption: The opponent sits where the game already runs.
+
+fr:
+  ask: Un jeu de société peut-il apprendre la patience à une machine ?
+  text: |
+    Un adversaire pour Terraforming Mars, entraîné sur 11 200 parties. Il tourne dans le serveur même du jeu, sans GPU ni API externe.
+  caption: L’adversaire s’installe là où le jeu tourne déjà.

@@ -92,7 +92,7 @@ At Inria (2022–2024), with Qarnot Computing as the industrial partner, I adapt
 
 I co-founded a serious-games advertising startup, led six employees and two interns, and delivered two Unity games after winning Ooredoo T-Start in 2014. Our 2016 national campaign attracted more than 300,000 unique subscriber numbers.
 
-I coordinate a two-person technical team under the CTO, across multi-agent workflows, APIs, interfaces, and deployment. A dependency graph, smaller-model routing, and caching reduced end-to-end workflow processing time by 60% in internal measurements.
+I coordinate a two-person technical team and share the work with other colleagues and the CTO, across multi-agent workflows, APIs, interfaces, and deployment. In Store Chat, a dependency graph, smaller-model routing, and caching reduced the time from request to result by 60% in internal measurements.
 
 Python is my strongest language. I build APIs and AI workflows with FastAPI, Django, Pydantic, React, and TypeScript, and deliver with Docker, GitHub Actions, and GCP.
 

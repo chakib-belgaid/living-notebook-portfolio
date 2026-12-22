@@ -5,7 +5,7 @@ description: "At MCQ Scan I lead a no-code platform where several AI agents work
 town: { id: leastward, place: The three gates, at: 38 }
 order: 3
 updated: 2026-12-22
-part: "Lead AI Engineer, since 2024. I led the architecture, the code and the deployment, and coordinate a technical team of two under the CTO."
+part: "Lead AI Engineer, since 2024. I led the architecture, the code and the deployment, and coordinate a technical team of two. I share this work with other colleagues and the CTO."
 state: "Professional work. The code, the client setups and the evaluation data are private, so this is my own account and not an audit."
 figures:
   - { n: "97%", of: "of Store Chat requests had a valid structure, in our internal evaluation." }
@@ -40,17 +40,25 @@ The demonstrator checked simulated authorizations. Working with the MCP and A2A 
 
 ## An assistant that can’t make up a value
 
-Store Chat helps people shop for clothes. When a model fills in a request, it can invent a value the shop doesn’t have.
+Store Chat helps people shop for clothes. It was a pilot, tested internally with a fashion retailer. When a model fills in a request, it can invent a value the shop doesn’t have.
 
 So the model isn’t given the chance. I compared the tools that restrict what a model can write, and integrated LM Format Enforcer so that only allowed values come out. Then Pydantic checks that the request makes sense for the business. The model is a Llama 3.1 8B that I fine-tuned and that we run ourselves.
 
 A valid form can still be a wrong answer. That is why the page starts with two numbers: 97% for the form, 95% for the meaning.
 
+### When yellow comes back green
+
+Someone asks for a bright yellow T-shirt, or a soft blue one. We first compared colors as RGB values, and RGB can’t express *soft blue*. We moved to HSV, which could place a bright green right next to the yellow.
+
+We solved it with CLIP, a model that compares pictures with words, and a contrastive search. A picture’s score for “yellow T-shirt” also rewards it for being a T-shirt. So we compared that score with the one for “T-shirt” alone, to keep what comes from the color. Then we set it against other colors: yellow has to win over green.
+
+We tested it on a reference set and on choices made by people, including when the shop doesn’t have the color and the nearest one should come up. I have no percentage to give for this part.
+
 ## Less waiting
 
 <figure class="drawn"><Graph /><figcaption>A sketch of the idea, not a client’s real workflow.</figcaption></figure>
 
-The steps used to wait for each other. I drew what really depends on what, ran the rest side by side, gave the simple steps to smaller models and cached the repeated calls. It cut the time from request to result by 60%.
+In Store Chat, the steps used to wait for each other. I drew what really depends on what, ran the rest side by side, gave the simple steps to smaller models and cached the repeated calls. It cut the time from request to result by 60%.
 
 I also built the tracing that shows each step’s tokens, delay, cost and tool calls.
 

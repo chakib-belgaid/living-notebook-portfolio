@@ -1,0 +1,21 @@
+name: Phone experiments
+town: books
+order: 2
+links:
+  - { to: "https://github.com/chakib-belgaid/speculative-decoding-mlx", label: { en: "Decoding experiment", fr: "Essai de décodage" } }
+  - { to: "https://github.com/chakib-belgaid/pocket-tts-android-benchmark", label: { en: "Speech benchmark", fr: "Mesures de synthèse vocale" } }
+
+en:
+  ask: What didn’t work, and what barely did.
+  text: |
+    Speculative decoding on Apple Silicon came out 28.3% slower in my protocol. I published it anyway.
+
+    Pocket TTS on a OnePlus 6T speaks at about the speed of real time, on two CPU threads. One run per setting, so not an average.
+
+fr:
+  name: Essais sur téléphone
+  ask: Ce qui n’a pas marché, et ce qui a marché de justesse.
+  text: |
+    Le décodage spéculatif sur Apple Silicon s’est révélé 28,3 % plus lent dans mon protocole. Je l’ai publié quand même.
+
+    Pocket TTS sur un OnePlus 6T parle à peu près en temps réel, sur deux threads CPU. Un seul essai par réglage, donc pas une moyenne.

@@ -1,6 +1,7 @@
 // Where everything is: a winding river, seven towns, and how much of the
 // paper has been painted so far.
 import * as T from "three";
+import { places } from "./places";
 import { clamp, mix, range, smooth } from "../book/paper";
 
 export const bounds = { X0: -66, X1: 66, Z0: -146, Z1: 86 };
@@ -39,17 +40,13 @@ export type Town = {
   /** From the town's own plan (x away from the river, z towards the visitor) to the world. */
   spot: (x: number, z: number) => T.Vector3;
 };
-const plan: [id: string, name: string, x: number, z: number, side: 1 | -1, tint: number][] = [
-  ["wattch", "The observatory", 14, 37, 1, 0xdfd6a0],
-  ["whisperbook", "The town of books", 38, 9, 1, 0xd9cfa6],
-  ["bplog", "The reading garden", 10, -15, 1, 0xc3dcc4],
-  ["leastward", "The three gates", -34, -24, -1, 0xe3cfa2],
-  ["areobot", "The red quarter", -8, -63, -1, 0xdf9c7c],
-  ["wings", "The pop-up valley", 41, -92, -1, 0xe6c6c0],
-  ["contact", "The greenhouse", -16, -108, 1, 0xb5d3a2],
+/** Where each of the places stands, and the color of its ground. */
+const plan: [x: number, z: number, side: 1 | -1, tint: number][] = [
+  [14, 37, 1, 0xdfd6a0], [38, 9, 1, 0xd9cfa6], [10, -15, 1, 0xc3dcc4], [-34, -24, -1, 0xe3cfa2], [-8, -63, -1, 0xdf9c7c], [41, -92, -1, 0xe6c6c0], [-16, -108, 1, 0xb5d3a2],
 ];
 export const OFF = 10;
-export const towns: Town[] = plan.map(([id, name, x, z, side, tint]) => {
+export const towns: Town[] = plan.map(([x, z, side, tint], i) => {
+  const { id, name } = places[i];
   let n = 0;
   trail.forEach((p, i) => { if (Math.hypot(p.x - x, p.z - z) < Math.hypot(trail[n].x - x, trail[n].z - z)) n = i; });
   const s = (n / STEPS) * LENGTH, p = trail[n], d = heading(s), r = { x: -d.z * side, z: d.x * side };
