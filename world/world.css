@@ -42,7 +42,7 @@ header > a:hover, header summary:hover { text-decoration: underline; }
 .name span { display: block; font: 14px/1.35 var(--sans); color: var(--ink); }
 details { position: relative; }
 /* Every card is a torn piece of the same paper as the valley: its grain, its edge, and the line where the paint dried. */
-.live main, .live #finish, #dock::before, details > div, details > nav, .flying .fly {
+.live main, .live #hello, .live #finish, #dock::before, details > div, details > nav, .flying .fly {
   background: url(art/rim-top.svg) top left repeat-x, url(art/rim-right.svg) top right repeat-y, url(art/rim-bottom.svg) bottom right repeat-x, url(art/rim-left.svg) bottom left repeat-y, url(art/grain.svg), color-mix(in srgb, var(--page) 91%, transparent);
   backdrop-filter: blur(14px) saturate(1.25);
   mask: url(art/torn-top.svg) top left repeat-x, url(art/torn-right.svg) top right repeat-y, url(art/torn-bottom.svg) bottom right repeat-x, url(art/torn-left.svg) bottom left repeat-y;
@@ -59,8 +59,8 @@ details > div, details > nav { position: absolute; z-index: 5; padding: 16px 18p
 #cost summary span { position: absolute; inset: 27px 0 auto; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #cost > div { right: 0; bottom: 82px; width: min(300px, calc(100vw - 32px)); font-size: 14px; } #cost > div p { margin-bottom: 8px; }
 @keyframes drift { to { transform: translate(-9px, 4px); } }
-.live #hello { position: fixed; z-index: 2; left: clamp(16px, 2.6vw, 38px); top: 17vh; width: min(470px, calc(100vw - 32px)); margin: 0; padding: 0; transition: opacity 0.7s, transform 0.7s; pointer-events: none; }
-.live #hello .how { display: block; color: var(--ink); font-weight: 600; }
+.live #hello { position: fixed; z-index: 2; left: clamp(16px, 2.6vw, 38px); top: 17vh; width: min(500px, calc(100vw - 32px)); margin: 0; padding: 26px 28px 14px; transition: opacity 0.7s, transform 0.7s; pointer-events: none; }
+.live #hello h1 { font-size: clamp(32px, 4.4vw, 46px); } .live #hello .how { display: block; color: var(--ink); font-weight: 600; }
 .live.moving #hello, .live.reading #hello { opacity: 0; transform: translateY(-14px); visibility: hidden; transition: opacity 0.7s, transform 0.7s, visibility 0s 0.7s; }
 .pin { position: absolute; left: 0; top: 0; padding: 9px 14px 9px 30px; min-height: 40px; background: var(--glass); border-radius: 18px 24px 17px 22px / 23px 17px 24px 18px; text-decoration: none; white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity 0.5s, visibility 0.5s; }
 .pin::before { content: ""; position: absolute; left: 12px; top: 15px; width: 9px; height: 9px; background: var(--coral); transform: rotate(45deg); }
@@ -125,7 +125,7 @@ button:hover, footer summary:hover { background: var(--page); }
 @media (max-width: 899.98px) {
   .live header { gap: 0 20px; padding-block: 8px; flex-wrap: nowrap; } .name { font-size: 18px; } .name span { font-size: 13px; } .wide { display: none; } #places summary { padding: 11px 14px; background: var(--glass); border-radius: 18px 24px 17px 22px / 23px 17px 24px 18px; } #places .cv { display: block; } #places nav { right: 0; }
   .live #cost { bottom: 74px; right: 8px; } .live.flying #cost { bottom: 124px; } #cost summary { width: 112px; height: 57px; } #cost summary span { top: 21px; inset-inline: 0; font-size: 13px; } #cost > div { bottom: 64px; }
-  .live #hello { top: 76px; } .live #hello p { font-size: 16px; } h1 { font-size: 32px; }
+  .live #hello { top: 76px; left: 10px; width: calc(100vw - 20px); padding: 18px 18px 6px; } .live #hello h1 { font-size: 31px; margin-bottom: 10px; } .live #hello p { font-size: 16px; } h1 { font-size: 32px; }
   .live main, .live.east main { left: 10px; right: 10px; top: 60px; width: auto; max-height: 46vh; padding: 4px 16px 12px; transform: translateY(-14px); }
   .live.peek main, .live.reading main { transform: none; } .live.reading main { max-height: 60vh; }
   .live h2 { font-size: 25px; } .ask { font-size: 17px; } figure { margin-top: 8px; } .peek figcaption { display: none; } .bar { margin-bottom: -4px; }
