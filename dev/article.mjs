@@ -11,8 +11,8 @@ import { fileURLToPath } from "node:url";
 import { slugOf, today } from "../world/slug.mjs";
 
 /** Runs a command and shows it working. */
-function run(command, args, cwd) {
-  const r = spawnSync(command, args, { cwd, stdio: "inherit" });
+function run(command, args, cwd, env) {
+  const r = spawnSync(command, args, { cwd, stdio: "inherit", env: { ...process.env, ...env } });
   if (r.status !== 0) throw Error(`${command} ${args.join(" ")} failed`);
 }
 /** Runs a command quietly and gives back what it said. */
@@ -56,8 +56,13 @@ function start(title) {
 }
 
 const freePort = () => new Promise((go, no) => { const s = createServer().once("error", no).listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => go(port)); }); });
+/** The article of this branch, if it is an article's. */
+const current = () => ask("git", ["branch", "--show-current"]).match(/^post\/(.+)$/)?.[1];
 async function check() {
-  run("npm", ["run", "build", "--silent"]);
+  // A build leaves drafts out, so the one being written is named: otherwise nothing here would look at it.
+  const slug = current();
+  run("npm", ["run", "build", "--silent"], undefined, slug && { DRAFT: slug });
+  if (slug && !existsSync(`dist/writing/${slug}/index.html`)) throw Error(`The build has no /writing/${slug}/, so there is nothing to check.`);
   const port = await freePort(), server = spawn(process.execPath, ["dev/serve.mjs", "--port", port], { stdio: ["ignore", "pipe", "inherit"] });
   try {
     await new Promise((go, no) => { server.stdout.once("data", go); server.once("exit", () => no(Error("The preview didn't start."))); });
@@ -67,7 +72,7 @@ async function check() {
 }
 
 async function publish() {
-  const branch = ask("git", ["branch", "--show-current"]), slug = branch.match(/^post\/(.+)$/)?.[1];
+  const branch = ask("git", ["branch", "--show-current"]), slug = current();
   if (!slug) throw Error(`This is ${branch || "no branch"}, not an article's. Go to its folder first.`);
   const file = homes(slug).find((f) => existsSync(f)), card = `world/public/assets/social/writing-${slug}.jpg`;
   if (!file) throw Error(`No article in world/writing is called ${slug}, as the branch is.`);
