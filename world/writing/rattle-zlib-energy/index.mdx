@@ -76,7 +76,8 @@ Does turning verification off (`proved = False`) produce a faster or cheaper bin
 
 ## Caveats
 
-- **One machine, package RAPL only.** All measurements come from one Intel Core i7-11700F (`powersave`, `balance_performance`, turbo and SMT recorded, not locked). Intel RAPL `package-0` excludes DRAM and wall-socket power, and all runtime trials are single-threaded.
+- **One Anthropic-authored example.** These numbers cover Anthropic's own `zlib` showcase in the Rattle repository, not an independent production codebase. Testing other software — especially workloads not authored as Rattle flagship examples — is worth doing before generalizing.
+- **One machine, package RAPL only (no DRAM).** All measurements come from one Intel Core i7-11700F (`powersave`, `balance_performance`, turbo and SMT recorded, not locked). Intel RAPL `package-0` excludes DRAM and wall-socket power, and all runtime trials are single-threaded.
 - **E35 incremental unproved omitted (erratum).** E35 v2's raw `builds.jsonl` includes unproved incremental runs triggered by appending comments (`// e35 nonce`). Post-run audit showed stripped comments hit Bazel's action cache and skipped final O3 codegen and linking (`0.188 s`, `12 J`), inflating the unproved incremental ratio. That figure is omitted here; the raw log remains unmodified in the repository.
 - **Rust build energy not measured.** E35 compared Rattle proved against Rattle unproved, not a clean `rustc -O3 -Clto` build of `zlib-rs` on the same machine.
 - **PGO instrumentation path.** `zlib-rs-pgo` was instrumented under `x86-64-v3` on Silesia and compiled with `target-cpu=rocketlake` (zero LLVM profile warnings), so AVX-512-only leaf functions in `zlib-rs` were not directly profiled.
@@ -84,7 +85,7 @@ Does turning verification off (`proved = False`) produce a faster or cheaper bin
 
 ## Reproducibility and sources
 
-Every raw log (`trials.jsonl`, `builds.jsonl`), frozen experiment harness, build script, analysis report, and figure generator is published in a standalone repository:
+Every raw log (`trials.jsonl`, `builds.jsonl`), frozen experiment harness, build script, analysis report, and figure generator is published in a standalone repository. Because I did not measure DRAM or other CPUs here, anyone interested in running the experiment on their own hardware — especially with DRAM or wall-socket power readings — is welcome to run it and share their data via an issue or pull request on the repository:
 
 - [rattle-zlib-energy](https://github.com/chakib-belgaid/rattle-zlib-energy) — raw E34, E35 v2, and E36b data, harnesses, and one-command reproduction (`python3 -B -m unittest discover -s tests -v`)
 - [Where the tokens go in verified code: Rattle's zlib, measured](/writing/rattle-zlib-tokens/) — companion token/character breakdown
