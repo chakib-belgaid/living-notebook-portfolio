@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 510" role="img" aria-label="Energy per 30.6 MB pass across five codecs and the AVX-512 speed versus power trade-off at level 6" font-family="inherit">
+<text x="24" y="28" font-size="16" fill="var(--ink)" font-weight="600">Energy per pass for five drivers, and the AVX-512 power trade-off</text>
+<text x="24" y="48" font-size="12" fill="var(--soft)">Non-Silesia files (30.6 MB/pass) · pooled medians across 24 paired blocks · lower is better</text>
+<rect x="24.0" y="64" width="11" height="11" rx="2" fill="var(--c0)" fill-opacity="1"/>
+<text x="40.0" y="73.5" font-size="11.5" fill="var(--ink)">Rattle assembly (AVX-512)</text>
+<rect x="206.0" y="64" width="11" height="11" rx="2" fill="var(--coral)" fill-opacity="1"/>
+<text x="222.0" y="73.5" font-size="11.5" fill="var(--ink)">Rattle faster</text>
+<rect x="320.0" y="64" width="11" height="11" rx="2" fill="var(--c3)" fill-opacity="0.95"/>
+<text x="336.0" y="73.5" font-size="11.5" fill="var(--ink)">zlib-rs (PGO)</text>
+<rect x="438.0" y="64" width="11" height="11" rx="2" fill="var(--c1)" fill-opacity="0.9"/>
+<text x="454.0" y="73.5" font-size="11.5" fill="var(--ink)">zlib-rs (no PGO)</text>
+<rect x="572.0" y="64" width="11" height="11" rx="2" fill="var(--soft)" fill-opacity="0.52"/>
+<text x="588.0" y="73.5" font-size="11.5" fill="var(--ink)">Python zlib 1.3</text>
+<line x1="136.0" y1="90.0" x2="136.0" y2="326.0" stroke="var(--line)" stroke-opacity="0.95" stroke-width="1"/>
+<text x="136.0" y="342" font-size="11" fill="var(--soft)" text-anchor="middle">0 J</text>
+<line x1="246.0" y1="90.0" x2="246.0" y2="326.0" stroke="var(--line)" stroke-opacity="0.6" stroke-width="1"/>
+<text x="246.0" y="342" font-size="11" fill="var(--soft)" text-anchor="middle">10 J</text>
+<line x1="356.0" y1="90.0" x2="356.0" y2="326.0" stroke="var(--line)" stroke-opacity="0.6" stroke-width="1"/>
+<text x="356.0" y="342" font-size="11" fill="var(--soft)" text-anchor="middle">20 J</text>
+<line x1="466.0" y1="90.0" x2="466.0" y2="326.0" stroke="var(--line)" stroke-opacity="0.6" stroke-width="1"/>
+<text x="466.0" y="342" font-size="11" fill="var(--soft)" text-anchor="middle">30 J</text>
+<line x1="576.0" y1="90.0" x2="576.0" y2="326.0" stroke="var(--line)" stroke-opacity="0.6" stroke-width="1"/>
+<text x="576.0" y="342" font-size="11" fill="var(--soft)" text-anchor="middle">40 J</text>
+<line x1="686.0" y1="90.0" x2="686.0" y2="326.0" stroke="var(--line)" stroke-opacity="0.6" stroke-width="1"/>
+<text x="686.0" y="342" font-size="11" fill="var(--soft)" text-anchor="middle">50 J</text>
+<text x="124" y="116.0" font-size="12.5" fill="var(--ink)" font-weight="600" text-anchor="end">Compress L1</text>
+<text x="124" y="131.0" font-size="10.5" fill="var(--soft)" text-anchor="end">3 passes</text>
+<rect x="136.0" y="94.3" width="22.1" height="8.2" rx="1.5" fill="var(--c0)" fill-opacity="1"><title>Compress L1 · Rattle assembly (AVX-512): 2.01 J/pass above idle</title></rect>
+<text x="163.1" y="101.7" font-size="10" fill="var(--soft)">2.01 J</text>
+<rect x="136.0" y="104.1" width="21.9" height="8.2" rx="1.5" fill="var(--coral)" fill-opacity="1"><title>Compress L1 · Rattle faster: 1.99 J/pass above idle</title></rect>
+<text x="162.9" y="111.5" font-size="10" fill="var(--coral)" font-weight="600">1.99 J</text>
+<rect x="136.0" y="113.9" width="39.4" height="8.2" rx="1.5" fill="var(--c3)" fill-opacity="0.95"><title>Compress L1 · zlib-rs (PGO): 3.58 J/pass above idle</title></rect>
+<text x="180.4" y="121.3" font-size="10" fill="var(--soft)">3.58 J</text>
+<rect x="136.0" y="123.7" width="39.3" height="8.2" rx="1.5" fill="var(--c1)" fill-opacity="0.9"><title>Compress L1 · zlib-rs (no PGO): 3.57 J/pass above idle</title></rect>
+<text x="180.3" y="131.1" font-size="10" fill="var(--soft)">3.57 J</text>
+<rect x="136.0" y="133.5" width="88.8" height="8.2" rx="1.5" fill="var(--soft)" fill-opacity="0.52"><title>Compress L1 · Python zlib 1.3: 8.07 J/pass above idle</title></rect>
+<text x="229.8" y="140.9" font-size="10" fill="var(--soft)">8.07 J</text>
+<line x1="24" y1="147.0" x2="736" y2="147.0" stroke="var(--line)" stroke-opacity="0.35" stroke-width="0.9"/>
+<text x="124" y="174.0" font-size="12.5" fill="var(--ink)" font-weight="600" text-anchor="end">Compress L6</text>
+<text x="124" y="189.0" font-size="10.5" fill="var(--soft)" text-anchor="end">2 passes</text>
+<rect x="136.0" y="152.3" width="59.1" height="8.2" rx="1.5" fill="var(--c0)" fill-opacity="1"><title>Compress L6 · Rattle assembly (AVX-512): 5.38 J/pass above idle</title></rect>
+<text x="200.1" y="159.7" font-size="10" fill="var(--soft)">5.38 J</text>
+<rect x="136.0" y="162.1" width="62.7" height="8.2" rx="1.5" fill="var(--coral)" fill-opacity="1"><title>Compress L6 · Rattle faster: 5.70 J/pass above idle</title></rect>
+<text x="203.7" y="169.5" font-size="10" fill="var(--coral)" font-weight="600">5.70 J</text>
+<rect x="136.0" y="171.9" width="120.9" height="8.2" rx="1.5" fill="var(--c3)" fill-opacity="0.95"><title>Compress L6 · zlib-rs (PGO): 10.99 J/pass above idle</title></rect>
+<text x="261.9" y="179.3" font-size="10" fill="var(--soft)">10.99 J</text>
+<rect x="136.0" y="181.7" width="121.5" height="8.2" rx="1.5" fill="var(--c1)" fill-opacity="0.9"><title>Compress L6 · zlib-rs (no PGO): 11.04 J/pass above idle</title></rect>
+<text x="262.5" y="189.1" font-size="10" fill="var(--soft)">11.04 J</text>
+<rect x="136.0" y="191.5" width="225.3" height="8.2" rx="1.5" fill="var(--soft)" fill-opacity="0.52"><title>Compress L6 · Python zlib 1.3: 20.48 J/pass above idle</title></rect>
+<text x="366.3" y="198.9" font-size="10" fill="var(--soft)">20.48 J</text>
+<line x1="24" y1="205.0" x2="736" y2="205.0" stroke="var(--line)" stroke-opacity="0.35" stroke-width="0.9"/>
+<text x="124" y="232.0" font-size="12.5" fill="var(--ink)" font-weight="600" text-anchor="end">Compress L9</text>
+<text x="124" y="247.0" font-size="10.5" fill="var(--soft)" text-anchor="end">1 pass</text>
+<rect x="136.0" y="210.3" width="140.4" height="8.2" rx="1.5" fill="var(--c0)" fill-opacity="1"><title>Compress L9 · Rattle assembly (AVX-512): 12.76 J/pass above idle</title></rect>
+<text x="281.4" y="217.7" font-size="10" fill="var(--soft)">12.76 J</text>
+<rect x="136.0" y="220.1" width="138.1" height="8.2" rx="1.5" fill="var(--coral)" fill-opacity="1"><title>Compress L9 · Rattle faster: 12.55 J/pass above idle</title></rect>
+<text x="279.1" y="227.5" font-size="10" fill="var(--coral)" font-weight="600">12.55 J</text>
+<rect x="136.0" y="229.9" width="261.4" height="8.2" rx="1.5" fill="var(--c3)" fill-opacity="0.95"><title>Compress L9 · zlib-rs (PGO): 23.76 J/pass above idle</title></rect>
+<text x="402.4" y="237.3" font-size="10" fill="var(--soft)">23.76 J</text>
+<rect x="136.0" y="239.7" width="255.0" height="8.2" rx="1.5" fill="var(--c1)" fill-opacity="0.9"><title>Compress L9 · zlib-rs (no PGO): 23.19 J/pass above idle</title></rect>
+<text x="396.0" y="247.1" font-size="10" fill="var(--soft)">23.19 J</text>
+<rect x="136.0" y="249.5" width="517.7" height="8.2" rx="1.5" fill="var(--soft)" fill-opacity="0.52"><title>Compress L9 · Python zlib 1.3: 47.06 J/pass above idle</title></rect>
+<text x="658.7" y="256.9" font-size="10" fill="var(--soft)">47.06 J</text>
+<line x1="24" y1="263.0" x2="736" y2="263.0" stroke="var(--line)" stroke-opacity="0.35" stroke-width="0.9"/>
+<text x="124" y="290.0" font-size="12.5" fill="var(--ink)" font-weight="600" text-anchor="end">Decompress</text>
+<text x="124" y="305.0" font-size="10.5" fill="var(--soft)" text-anchor="end">8 passes</text>
+<rect x="136.0" y="268.3" width="7.4" height="8.2" rx="1.5" fill="var(--c0)" fill-opacity="1"><title>Decompress · Rattle assembly (AVX-512): 0.67 J/pass above idle</title></rect>
+<text x="148.4" y="275.7" font-size="10" fill="var(--soft)">0.67 J</text>
+<rect x="136.0" y="278.1" width="7.4" height="8.2" rx="1.5" fill="var(--coral)" fill-opacity="1"><title>Decompress · Rattle faster: 0.68 J/pass above idle</title></rect>
+<text x="148.4" y="285.5" font-size="10" fill="var(--coral)" font-weight="600">0.68 J</text>
+<rect x="136.0" y="287.9" width="13.5" height="8.2" rx="1.5" fill="var(--c3)" fill-opacity="0.95"><title>Decompress · zlib-rs (PGO): 1.23 J/pass above idle</title></rect>
+<text x="154.5" y="295.3" font-size="10" fill="var(--soft)">1.23 J</text>
+<rect x="136.0" y="297.7" width="13.6" height="8.2" rx="1.5" fill="var(--c1)" fill-opacity="0.9"><title>Decompress · zlib-rs (no PGO): 1.24 J/pass above idle</title></rect>
+<text x="154.6" y="305.1" font-size="10" fill="var(--soft)">1.24 J</text>
+<rect x="136.0" y="307.5" width="26.6" height="8.2" rx="1.5" fill="var(--soft)" fill-opacity="0.52"><title>Decompress · Python zlib 1.3: 2.42 J/pass above idle</title></rect>
+<text x="167.6" y="314.9" font-size="10" fill="var(--soft)">2.42 J</text>
+<line x1="24" y1="360" x2="736" y2="360" stroke="var(--line)" stroke-width="1"/>
+<text x="24" y="382" font-size="13.5" fill="var(--ink)" font-weight="600">AVX-512 trade-off at level 6: Rattle assembly vs. Rattle faster</text>
+<text x="24" y="399" font-size="11.5" fill="var(--soft)">Higher active power consumes nearly two-thirds of the wall-time speedup</text>
+<line x1="285.0" y1="410" x2="285.0" y2="478" stroke="var(--line)" stroke-opacity="0.55" stroke-width="0.9"/>
+<line x1="375.0" y1="410" x2="375.0" y2="478" stroke="var(--line)" stroke-opacity="0.55" stroke-width="0.9"/>
+<line x1="465.0" y1="410" x2="465.0" y2="478" stroke="var(--ink)" stroke-opacity="0.8" stroke-width="1.3"/>
+<line x1="555.0" y1="410" x2="555.0" y2="478" stroke="var(--line)" stroke-opacity="0.55" stroke-width="0.9"/>
+<line x1="645.0" y1="410" x2="645.0" y2="478" stroke="var(--line)" stroke-opacity="0.55" stroke-width="0.9"/>
+<text x="24" y="426.5" font-size="11.5" fill="var(--ink)">Active time (0.346 to 0.290 s)</text>
+<rect x="321.0" y="415.0" width="144.0" height="14" rx="2" fill="var(--c0)" fill-opacity="1"><title>Active time (0.346 to 0.290 s): -16.0%</title></rect>
+<text x="315.0" y="426.0" font-size="11.5" fill="var(--ink)" font-weight="600" text-anchor="end">-16.0%</text>
+<text x="24" y="447.5" font-size="11.5" fill="var(--ink)">Active power (33.0 to 37.0 W)</text>
+<rect x="465.0" y="436.0" width="110.6" height="14" rx="2" fill="var(--c3)" fill-opacity="0.95"><title>Active power (33.0 to 37.0 W): +12.3%</title></rect>
+<text x="581.6" y="447.0" font-size="11.5" fill="var(--ink)" font-weight="600" text-anchor="start">+12.3%</text>
+<text x="24" y="468.5" font-size="11.5" fill="var(--ink)" font-weight="600">Net energy (11.40 to 10.75 J)</text>
+<rect x="413.9" y="457.0" width="51.1" height="14" rx="2" fill="var(--coral)" fill-opacity="1"><title>Net energy (11.40 to 10.75 J): -5.7%</title></rect>
+<text x="407.9" y="468.0" font-size="11.5" fill="var(--coral)" font-weight="600" text-anchor="end">-5.7%</text>
+<text x="24" y="499" font-size="11.5" fill="var(--soft)">Other tasks (assembly vs. faster energy): L1 +1.3%, L9 +1.6%, decompress -1.1%, all inconclusive.</text>
+</svg>
