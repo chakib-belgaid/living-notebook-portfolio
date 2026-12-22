@@ -1,101 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 338" role="img" aria-label="Rattle uses 45 to 48 percent less energy than profile-guided zlib-rs outside Silesia" font-family="inherit">
-<text x="24" y="28" font-size="16" fill="var(--ink)" font-weight="600">Rattle uses 45–48% less energy than profile-guided zlib-rs</text>
-<text x="24" y="48" font-size="12" fill="var(--soft)">CPU package energy above idle · ratio G / F relative to Rattle faster at 1× · two runs, 95% CI</text>
-<text x="24" y="78" font-size="11.5" fill="var(--soft)" font-weight="600">Task</text>
-<circle cx="182" cy="74" r="4" fill="var(--coral)"/>
-<text x="192" y="78" font-size="11.5" fill="var(--ink)" font-weight="600">Run 1 (seed 3601)</text>
-<rect x="330" y="70" width="8" height="8" rx="1" fill="var(--c0)"/>
-<text x="344" y="78" font-size="11.5" fill="var(--ink)" font-weight="600">Run 2 (seed 3602)</text>
-<text x="582" y="78" font-size="11.5" fill="var(--soft)" font-weight="600">Ratio</text>
-<text x="736" y="78" font-size="11.5" fill="var(--soft)" font-weight="600" text-anchor="end">95% CI</text>
-<line x1="24" y1="88" x2="736" y2="88" stroke="var(--line)" stroke-width="1"/>
-<line x1="196.9" y1="92.0" x2="196.9" y2="290.0" stroke="var(--ink)" stroke-width="1.4" stroke-opacity="0.85"/>
-<text x="196.9" y="306" font-size="11.5" fill="var(--soft)" text-anchor="middle">1×</text>
-<line x1="266.8" y1="92.0" x2="266.8" y2="290.0" stroke="var(--line)" stroke-width="0.9" stroke-opacity="0.7"/>
-<text x="266.8" y="306" font-size="11.5" fill="var(--soft)" text-anchor="middle">1.2×</text>
-<line x1="336.6" y1="92.0" x2="336.6" y2="290.0" stroke="var(--line)" stroke-width="0.9" stroke-opacity="0.7"/>
-<text x="336.6" y="306" font-size="11.5" fill="var(--soft)" text-anchor="middle">1.4×</text>
-<line x1="406.4" y1="92.0" x2="406.4" y2="290.0" stroke="var(--line)" stroke-width="0.9" stroke-opacity="0.7"/>
-<text x="406.4" y="306" font-size="11.5" fill="var(--soft)" text-anchor="middle">1.6×</text>
-<line x1="476.2" y1="92.0" x2="476.2" y2="290.0" stroke="var(--line)" stroke-width="0.9" stroke-opacity="0.7"/>
-<text x="476.2" y="306" font-size="11.5" fill="var(--soft)" text-anchor="middle">1.8×</text>
-<line x1="546.0" y1="92.0" x2="546.0" y2="290.0" stroke="var(--line)" stroke-width="0.9" stroke-opacity="0.7"/>
-<text x="546.0" y="306" font-size="11.5" fill="var(--soft)" text-anchor="middle">2×</text>
-<text x="24" y="116.0" font-size="13" fill="var(--ink)" font-weight="600">Compress · L1</text>
-<text x="24" y="132.0" font-size="11" fill="var(--soft)">×3 passes</text>
-<g><title>Compress · L1 · Run 1 (seed 3601): G/F = 1.801× (95% CI 1.748–1.845)</title>
-<line x1="458.0" y1="109.0" x2="492.0" y2="109.0" stroke="var(--coral)" stroke-width="2.4" stroke-linecap="round"/>
-<line x1="458.0" y1="105.0" x2="458.0" y2="113.0" stroke="var(--coral)" stroke-width="1.6"/>
-<line x1="492.0" y1="105.0" x2="492.0" y2="113.0" stroke="var(--coral)" stroke-width="1.6"/>
-<circle cx="476.6" cy="109.0" r="4.3" fill="var(--coral)"/>
-</g>
-<text x="582" y="113.0" font-size="12" fill="var(--coral)" font-weight="600">1.80×</text>
-<text x="736" y="113.0" font-size="11.5" fill="var(--soft)" text-anchor="end">1.75 – 1.85</text>
-<g><title>Compress · L1 · Run 2 (seed 3602): G/F = 1.798× (95% CI 1.759–1.824)</title>
-<line x1="462.0" y1="127.0" x2="484.4" y2="127.0" stroke="var(--c0)" stroke-width="2.4" stroke-linecap="round"/>
-<line x1="462.0" y1="123.0" x2="462.0" y2="131.0" stroke="var(--c0)" stroke-width="1.6"/>
-<line x1="484.4" y1="123.0" x2="484.4" y2="131.0" stroke="var(--c0)" stroke-width="1.6"/>
-<rect x="471.7" y="123.2" width="7.6" height="7.6" rx="1" fill="var(--c0)"/>
-</g>
-<text x="582" y="131.0" font-size="12" fill="var(--ink)" font-weight="600">1.80×</text>
-<text x="736" y="131.0" font-size="11.5" fill="var(--soft)" text-anchor="end">1.76 – 1.82</text>
-<line x1="24" y1="143.0" x2="736" y2="143.0" stroke="var(--line)" stroke-opacity="0.45" stroke-width="0.9"/>
-<text x="24" y="166.0" font-size="13" fill="var(--ink)" font-weight="600">Compress · L6</text>
-<text x="24" y="182.0" font-size="11" fill="var(--soft)">×2 passes</text>
-<g><title>Compress · L6 · Run 1 (seed 3601): G/F = 1.932× (95% CI 1.910–1.954)</title>
-<line x1="514.5" y1="159.0" x2="530.1" y2="159.0" stroke="var(--coral)" stroke-width="2.4" stroke-linecap="round"/>
-<line x1="514.5" y1="155.0" x2="514.5" y2="163.0" stroke="var(--coral)" stroke-width="1.6"/>
-<line x1="530.1" y1="155.0" x2="530.1" y2="163.0" stroke="var(--coral)" stroke-width="1.6"/>
-<circle cx="522.3" cy="159.0" r="4.3" fill="var(--coral)"/>
-</g>
-<text x="582" y="163.0" font-size="12" fill="var(--coral)" font-weight="600">1.93×</text>
-<text x="736" y="163.0" font-size="11.5" fill="var(--soft)" text-anchor="end">1.91 – 1.95</text>
-<g><title>Compress · L6 · Run 2 (seed 3602): G/F = 1.927× (95% CI 1.898–1.938)</title>
-<line x1="510.3" y1="177.0" x2="524.4" y2="177.0" stroke="var(--c0)" stroke-width="2.4" stroke-linecap="round"/>
-<line x1="510.3" y1="173.0" x2="510.3" y2="181.0" stroke="var(--c0)" stroke-width="1.6"/>
-<line x1="524.4" y1="173.0" x2="524.4" y2="181.0" stroke="var(--c0)" stroke-width="1.6"/>
-<rect x="516.8" y="173.2" width="7.6" height="7.6" rx="1" fill="var(--c0)"/>
-</g>
-<text x="582" y="181.0" font-size="12" fill="var(--ink)" font-weight="600">1.93×</text>
-<text x="736" y="181.0" font-size="11.5" fill="var(--soft)" text-anchor="end">1.90 – 1.94</text>
-<line x1="24" y1="193.0" x2="736" y2="193.0" stroke="var(--line)" stroke-opacity="0.45" stroke-width="0.9"/>
-<text x="24" y="216.0" font-size="13" fill="var(--ink)" font-weight="600">Compress · L9</text>
-<text x="24" y="232.0" font-size="11" fill="var(--soft)">×1 pass</text>
-<g><title>Compress · L9 · Run 1 (seed 3601): G/F = 1.892× (95% CI 1.876–1.914)</title>
-<line x1="502.6" y1="209.0" x2="515.9" y2="209.0" stroke="var(--coral)" stroke-width="2.4" stroke-linecap="round"/>
-<line x1="502.6" y1="205.0" x2="502.6" y2="213.0" stroke="var(--coral)" stroke-width="1.6"/>
-<line x1="515.9" y1="205.0" x2="515.9" y2="213.0" stroke="var(--coral)" stroke-width="1.6"/>
-<circle cx="508.2" cy="209.0" r="4.3" fill="var(--coral)"/>
-</g>
-<text x="582" y="213.0" font-size="12" fill="var(--coral)" font-weight="600">1.89×</text>
-<text x="736" y="213.0" font-size="11.5" fill="var(--soft)" text-anchor="end">1.88 – 1.91</text>
-<g><title>Compress · L9 · Run 2 (seed 3602): G/F = 1.894× (95% CI 1.886–1.915)</title>
-<line x1="506.2" y1="227.0" x2="516.3" y2="227.0" stroke="var(--c0)" stroke-width="2.4" stroke-linecap="round"/>
-<line x1="506.2" y1="223.0" x2="506.2" y2="231.0" stroke="var(--c0)" stroke-width="1.6"/>
-<line x1="516.3" y1="223.0" x2="516.3" y2="231.0" stroke="var(--c0)" stroke-width="1.6"/>
-<rect x="505.3" y="223.2" width="7.6" height="7.6" rx="1" fill="var(--c0)"/>
-</g>
-<text x="582" y="231.0" font-size="12" fill="var(--ink)" font-weight="600">1.89×</text>
-<text x="736" y="231.0" font-size="11.5" fill="var(--soft)" text-anchor="end">1.89 – 1.91</text>
-<line x1="24" y1="243.0" x2="736" y2="243.0" stroke="var(--line)" stroke-opacity="0.45" stroke-width="0.9"/>
-<text x="24" y="266.0" font-size="13" fill="var(--ink)" font-weight="600">Decompress</text>
-<text x="24" y="282.0" font-size="11" fill="var(--soft)">×8 passes</text>
-<g><title>Decompress · Run 1 (seed 3601): G/F = 1.760× (95% CI 1.727–1.811)</title>
-<line x1="450.8" y1="259.0" x2="480.1" y2="259.0" stroke="var(--coral)" stroke-width="2.4" stroke-linecap="round"/>
-<line x1="450.8" y1="255.0" x2="450.8" y2="263.0" stroke="var(--coral)" stroke-width="1.6"/>
-<line x1="480.1" y1="255.0" x2="480.1" y2="263.0" stroke="var(--coral)" stroke-width="1.6"/>
-<circle cx="462.3" cy="259.0" r="4.3" fill="var(--coral)"/>
-</g>
-<text x="582" y="263.0" font-size="12" fill="var(--coral)" font-weight="600">1.76×</text>
-<text x="736" y="263.0" font-size="11.5" fill="var(--soft)" text-anchor="end">1.73 – 1.81</text>
-<g><title>Decompress · Run 2 (seed 3602): G/F = 1.838× (95% CI 1.798–1.892)</title>
-<line x1="475.6" y1="277.0" x2="508.3" y2="277.0" stroke="var(--c0)" stroke-width="2.4" stroke-linecap="round"/>
-<line x1="475.6" y1="273.0" x2="475.6" y2="281.0" stroke="var(--c0)" stroke-width="1.6"/>
-<line x1="508.3" y1="273.0" x2="508.3" y2="281.0" stroke="var(--c0)" stroke-width="1.6"/>
-<rect x="485.9" y="273.2" width="7.6" height="7.6" rx="1" fill="var(--c0)"/>
-</g>
-<text x="582" y="281.0" font-size="12" fill="var(--ink)" font-weight="600">1.84×</text>
-<text x="736" y="281.0" font-size="11.5" fill="var(--soft)" text-anchor="end">1.80 – 1.89</text>
-<line x1="24" y1="292" x2="736" y2="292" stroke="var(--line)" stroke-width="1"/>
-<text x="24" y="328" font-size="11.5" fill="var(--soft)">Above 1×, zlib-rs with PGO used more package energy. Every run independently exceeds 1.72×.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 330" style="min-width:0;max-width:600px" role="img" aria-label="Outside Silesia, profile-guided zlib-rs uses 1.76 to 1.93 times the energy of Rattle faster in every run" font-family="inherit">
+<text x="4" y="20" font-size="15" fill="var(--ink)" font-weight="600">Rattle uses 45–48% less energy than zlib-rs</text>
+<text x="4" y="39" font-size="12" fill="var(--soft)">Energy of zlib-rs with PGO, relative to Rattle faster (1×)</text>
+<circle cx="9" cy="60" r="4.3" fill="var(--coral)"/>
+<text x="19" y="64" font-size="12" fill="var(--ink)">Run 1</text>
+<rect x="68" y="56" width="8" height="8" rx="1" fill="var(--c0)"/>
+<text x="82" y="64" font-size="12" fill="var(--ink)">Run 2</text>
+<text x="456" y="64" font-size="12" fill="var(--soft)" text-anchor="end">ratio and 95% CI</text>
+<line x1="104.0" y1="76" x2="104.0" y2="284" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="104" y="301" font-size="12" fill="var(--soft)" text-anchor="middle">1×</text>
+<line x1="151.2" y1="76" x2="151.2" y2="284" stroke="var(--line)" stroke-width="0.9"/>
+<text x="151.2" y="301" font-size="12" fill="var(--soft)" text-anchor="middle">1.2×</text>
+<line x1="198.4" y1="76" x2="198.4" y2="284" stroke="var(--line)" stroke-width="0.9"/>
+<text x="198.4" y="301" font-size="12" fill="var(--soft)" text-anchor="middle">1.4×</text>
+<line x1="245.6" y1="76" x2="245.6" y2="284" stroke="var(--line)" stroke-width="0.9"/>
+<text x="245.6" y="301" font-size="12" fill="var(--soft)" text-anchor="middle">1.6×</text>
+<line x1="292.8" y1="76" x2="292.8" y2="284" stroke="var(--line)" stroke-width="0.9"/>
+<text x="292.8" y="301" font-size="12" fill="var(--soft)" text-anchor="middle">1.8×</text>
+<line x1="340.0" y1="76" x2="340.0" y2="284" stroke="var(--line)" stroke-width="0.9"/>
+<text x="340" y="301" font-size="12" fill="var(--soft)" text-anchor="middle">2×</text>
+<text x="4" y="98" font-size="13" fill="var(--ink)" font-weight="600">Compress L1</text>
+<text x="4" y="114" font-size="11.5" fill="var(--soft)">3 passes</text>
+<g><title>Compress L1, run 1: 1.801× (95% CI 1.748–1.845)</title><line x1="280.5" y1="94" x2="303.4" y2="94" stroke="var(--coral)" stroke-width="2.6" stroke-linecap="round"/><circle cx="293.0" cy="94" r="4.3" fill="var(--coral)"/></g>
+<text x="354" y="98" font-size="12.5" fill="var(--ink)" font-weight="600">1.80×</text>
+<text x="456" y="98" font-size="11.5" fill="var(--soft)" text-anchor="end">1.75–1.85</text>
+<g><title>Compress L1, run 2: 1.798× (95% CI 1.759–1.824)</title><line x1="283.1" y1="113" x2="298.5" y2="113" stroke="var(--c0)" stroke-width="2.6" stroke-linecap="round"/><rect x="288.4" y="109.1" width="7.8" height="7.8" rx="1" fill="var(--c0)"/></g>
+<text x="354" y="117" font-size="12.5" fill="var(--ink)" font-weight="600">1.80×</text>
+<text x="456" y="117" font-size="11.5" fill="var(--soft)" text-anchor="end">1.76–1.82</text>
+<line x1="4" y1="128" x2="456" y2="128" stroke="var(--line)" stroke-opacity="0.45" stroke-width="0.9"/>
+<text x="4" y="150" font-size="13" fill="var(--ink)" font-weight="600">Compress L6</text>
+<text x="4" y="166" font-size="11.5" fill="var(--soft)">2 passes</text>
+<g><title>Compress L6, run 1: 1.932× (95% CI 1.910–1.954)</title><line x1="318.8" y1="146" x2="329.1" y2="146" stroke="var(--coral)" stroke-width="2.6" stroke-linecap="round"/><circle cx="324.0" cy="146" r="4.3" fill="var(--coral)"/></g>
+<text x="354" y="150" font-size="12.5" fill="var(--ink)" font-weight="600">1.93×</text>
+<text x="456" y="150" font-size="11.5" fill="var(--soft)" text-anchor="end">1.91–1.95</text>
+<g><title>Compress L6, run 2: 1.927× (95% CI 1.898–1.938)</title><line x1="315.9" y1="165" x2="325.4" y2="165" stroke="var(--c0)" stroke-width="2.6" stroke-linecap="round"/><rect x="318.9" y="161.1" width="7.8" height="7.8" rx="1" fill="var(--c0)"/></g>
+<text x="354" y="169" font-size="12.5" fill="var(--ink)" font-weight="600">1.93×</text>
+<text x="456" y="169" font-size="11.5" fill="var(--soft)" text-anchor="end">1.90–1.94</text>
+<line x1="4" y1="180" x2="456" y2="180" stroke="var(--line)" stroke-opacity="0.45" stroke-width="0.9"/>
+<text x="4" y="202" font-size="13" fill="var(--ink)" font-weight="600">Compress L9</text>
+<text x="4" y="218" font-size="11.5" fill="var(--soft)">1 pass</text>
+<g><title>Compress L9, run 1: 1.892× (95% CI 1.876–1.914)</title><line x1="310.7" y1="198" x2="319.7" y2="198" stroke="var(--coral)" stroke-width="2.6" stroke-linecap="round"/><circle cx="314.5" cy="198" r="4.3" fill="var(--coral)"/></g>
+<text x="354" y="202" font-size="12.5" fill="var(--ink)" font-weight="600">1.89×</text>
+<text x="456" y="202" font-size="11.5" fill="var(--soft)" text-anchor="end">1.88–1.91</text>
+<g><title>Compress L9, run 2: 1.894× (95% CI 1.886–1.915)</title><line x1="313.1" y1="217" x2="319.9" y2="217" stroke="var(--c0)" stroke-width="2.6" stroke-linecap="round"/><rect x="311.1" y="213.1" width="7.8" height="7.8" rx="1" fill="var(--c0)"/></g>
+<text x="354" y="221" font-size="12.5" fill="var(--ink)" font-weight="600">1.89×</text>
+<text x="456" y="221" font-size="11.5" fill="var(--soft)" text-anchor="end">1.89–1.91</text>
+<line x1="4" y1="232" x2="456" y2="232" stroke="var(--line)" stroke-opacity="0.45" stroke-width="0.9"/>
+<text x="4" y="254" font-size="13" fill="var(--ink)" font-weight="600">Decompress</text>
+<text x="4" y="270" font-size="11.5" fill="var(--soft)">8 passes</text>
+<g><title>Decompress, run 1: 1.760× (95% CI 1.727–1.811)</title><line x1="275.6" y1="250" x2="295.4" y2="250" stroke="var(--coral)" stroke-width="2.6" stroke-linecap="round"/><circle cx="283.4" cy="250" r="4.3" fill="var(--coral)"/></g>
+<text x="354" y="254" font-size="12.5" fill="var(--ink)" font-weight="600">1.76×</text>
+<text x="456" y="254" font-size="11.5" fill="var(--soft)" text-anchor="end">1.73–1.81</text>
+<g><title>Decompress, run 2: 1.838× (95% CI 1.798–1.892)</title><line x1="292.3" y1="269" x2="314.5" y2="269" stroke="var(--c0)" stroke-width="2.6" stroke-linecap="round"/><rect x="297.9" y="265.1" width="7.8" height="7.8" rx="1" fill="var(--c0)"/></g>
+<text x="354" y="273" font-size="12.5" fill="var(--ink)" font-weight="600">1.84×</text>
+<text x="456" y="273" font-size="11.5" fill="var(--soft)" text-anchor="end">1.80–1.89</text>
+<text x="4" y="323" font-size="11.5" fill="var(--soft)">Above 1×, zlib-rs used more CPU package energy above idle.</text>
 </svg>

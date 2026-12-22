@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 510" role="img" aria-label="Energy per 30.6 MB pass across five codecs and the AVX-512 speed versus power trade-off at level 6" font-family="inherit">
-<text x="24" y="28" font-size="16" fill="var(--ink)" font-weight="600">Energy per pass across five codecs — and the AVX-512 power trade-off</text>
-<text x="24" y="48" font-size="12" fill="var(--soft)">E36b non-Silesia corpus (30.6 MB/pass) · pooled medians across 24 paired blocks · lower is better</text>
+<text x="24" y="28" font-size="16" fill="var(--ink)" font-weight="600">Energy per pass for five drivers, and the AVX-512 power trade-off</text>
+<text x="24" y="48" font-size="12" fill="var(--soft)">Non-Silesia files (30.6 MB/pass) · pooled medians across 24 paired blocks · lower is better</text>
 <rect x="24.0" y="64" width="11" height="11" rx="2" fill="var(--c0)" fill-opacity="1"/>
 <text x="40.0" y="73.5" font-size="11.5" fill="var(--ink)">Rattle assembly (AVX-512)</text>
 <rect x="206.0" y="64" width="11" height="11" rx="2" fill="var(--coral)" fill-opacity="1"/>
@@ -91,5 +91,5 @@
 <text x="24" y="468.5" font-size="11.5" fill="var(--ink)" font-weight="600">Net energy (11.40 to 10.75 J)</text>
 <rect x="413.9" y="457.0" width="51.1" height="14" rx="2" fill="var(--coral)" fill-opacity="1"><title>Net energy (11.40 to 10.75 J): -5.7%</title></rect>
 <text x="407.9" y="468.0" font-size="11.5" fill="var(--coral)" font-weight="600" text-anchor="end">-5.7%</text>
-<text x="24" y="499" font-size="11.5" fill="var(--soft)">Other tasks (assembly vs. faster energy): L1 +1.3%, L9 +1.6%, decompress -1.1%.</text>
+<text x="24" y="499" font-size="11.5" fill="var(--soft)">Other tasks (assembly vs. faster energy): L1 +1.3%, L9 +1.6%, decompress -1.1%, all inconclusive.</text>
 </svg>

@@ -1,6 +1,6 @@
 ---
 title: "Where the joules go in verified code: Rattle's zlib, measured"
-description: "On bare-metal Linux, Rattle's verified zlib uses 45–48% less CPU energy than profile-guided Rust zlib-rs across levels 1, 6, 9, and decompression — while formal verification's entire energy bill sits at build time."
+description: "On bare-metal Linux, Rattle's verified zlib uses 45–48% less CPU energy above idle than profile-guided Rust zlib-rs. With proof checking on, a clean build costs about a hundred times as much energy."
 date: 2026-12-22
 ---
 
@@ -8,86 +8,105 @@ import Forest from "./forest.svg";
 import Codecs from "./codecs.svg";
 import Proofs from "./proofs.svg";
 
-<figure><Forest /><figcaption>E36b · Intel Core i7-11700F (CPU 2, powersave, turbo on) · 6 non-Silesia files (30.6 MB/pass) · 12 paired blocks per run · 4,000 bootstrap resamples.</figcaption></figure>
+<figure><Forest /><figcaption>Intel Core i7-11700F (CPU 2, powersave, turbo on) · 6 non-Silesia files (30.6 MB/pass) · 12 paired blocks per run · 4,000 bootstrap resamples.</figcaption></figure>
 
 ## TL;DR
 
-- **At run time, verified code does not pay an energy tax here:** `rattle-faster` uses **44.5%–48.1% less** CPU package energy above idle than profile-guided Rust (`zlib-rs`) across L1, L6, L9, and decompression on six unseen file types (`1.80×–1.93×`), and **72.0%–75.4% less** than Python (`zlib 1.3`), while writing **3.3%–18.1% smaller** archives.
-- **Proofs do not slow the binary down:** disabling proof checking leaves `rattle-faster` runtime energy unchanged (`U/F = 1.007`, equivalent within ±3%). The runtime lead comes from the codec's algorithm and codegen, not from verification.
-- **All proof energy is paid at build time:** a clean proved build costs **26.1 kJ** (`212.3 s` wall on 16 threads) versus **233 J** (`3.1 s`) unproved (**94–139×**). Re-checking the 9 zlib crates incrementally costs **3.2 kJ** (`25.9 s`).
+- **At run time, verified code does not pay an energy tax here:** on six files outside Silesia, `rattle-faster` uses **44.5%–48.1% less** CPU package energy above idle than profile-guided Rust (`zlib-rs`) across L1, L6, L9 and decompression, and its archives are **3.3%–18.1% smaller**. Against Python (`zlib 1.3`) it uses **72.0%–75.4% less**, with archives between 3.8% smaller and 0.2% larger.
+- **Proofs do not slow compression down:** at level 6, turning proof checking off leaves the runtime energy of `rattle-faster` unchanged (ratio `1.007`, equivalent within ±3%). Decompression was inconclusive. The runtime lead comes from the codec's algorithm and codegen, not from verification.
+- **Checking the proofs is paid at build time:** a clean proved build costs **26.1 kJ** (`212.3 s` wall on 16 threads) versus **233 J** (`3.1 s`) unproved (**94–139×**). That includes re-checking Rattle's logic and standard library, not only `zlib`. The energy spent writing the proofs is not measured.
 - **Full data and code:** every raw `trials.jsonl` and `builds.jsonl` log, harness, build recipe, and analysis script is open at [github.com/chakib-belgaid/rattle-zlib-energy](https://github.com/chakib-belgaid/rattle-zlib-energy).
 
 ## Context
 
-In my [previous post](/writing/rattle-zlib-tokens/), I measured where the characters go in [Rattle](https://github.com/anthropics/rattle)'s verified `zlib` example: 58% of the text is proofs and 13.5% is executable code. The open question at the end was energy.
+In my [previous post](/writing/rattle-zlib-tokens/), I measured where the characters go in [Rattle](https://github.com/anthropics/rattle)'s verified `zlib` example: 58% of the text is proofs and 13.5% is executable code. It ended by suggesting joules as the common scale for generating proofs and checking them. This post measures the checking half, and what the verified code costs to run.
 
 Formal verification is usually framed as a correctness-versus-effort trade-off. With a verified x86-64 binary in hand, two concrete energy questions follow:
 
-1. **At run time:** does Rattle's verified `zlib` burn more or less CPU energy than fast unverified codecs (`zlib-rs`, `miniz_oxide`, C `zlib 1.3` via Python) — and does the result survive *off* the Silesia corpus Rattle was tuned on, across levels 1, 6, and 9, and against profile-guided optimization (PGO)?
+1. **At run time:** does Rattle's verified `zlib` burn more or less CPU energy than unverified codecs (`zlib-rs`, `miniz_oxide`, C `zlib 1.3` via Python)? Does the result survive *off* the Silesia corpus, one of the two sets Rattle was mainly tuned on, across levels 1, 6 and 9, and against profile-guided optimization (PGO)?
 2. **At build time:** how many joules does checking the proofs actually cost?
 
 ## Method
 
 Every measurement ran on a dedicated bare-metal Linux machine (Intel Core i7-11700F, 8C/16T, Linux `7.0.0-44-generic`, `intel_pstate` active, `powersave`, EPP `balance_performance`, turbo and SMT on, network interfaces shut down during runs). Energy is Intel RAPL CPU package energy (`package-0@intel-rapl:0`) above an idle baseline.
 
-- **Equal work, equal wall time (runtime experiments E34 and E36b):** each trial spawns a fresh driver pinned to logical CPU 2 (harness on CPU 0) inside a fixed `6.0 s` window. Fixed windows capture the post-exit P-state and C-state ramp-down tail that active-only timing misses.
-- **Paired blocks:** each block pairs one `6.0 s` idle window with every `(driver, task)` trial in seeded random order (`12` blocks per run × `2` runs = `24` paired blocks, with a `60 s` cooldown between E36b runs). Primary metric: ratio of median package energy above each block's idle window, with 95% paired block-bootstrap intervals (`4,000` resamples). Decision rules require both runs to pass independently.
-- **Correctness out-of-window:** every compression output is round-trip decompressed via `zlib.decompress` *after* the `6 s` window closes. E36b measured decompression streams to `/dev/null` (removing the `37%` `/dev/shm` tmpfs write dilution observed in E34) while verifying exit code, call count, and exact byte count; warmup trials write to `/dev/shm` and check full `sha256`.
+There are three experiments. The names in brackets are their folders in the [data repository](https://github.com/chakib-belgaid/rattle-zlib-energy):
+
+- **The Silesia run** (`E34`): seven drivers at level 6 and decompression, with proofs on and off.
+- **The build run** (`E35 v2`): building `rattle-faster` with proof checking on and off.
+- **The non-Silesia run** (`E36b`): five drivers at levels 1, 6, 9 and decompression, with PGO added.
+
+All use Rattle at commit [`3237c14`](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56). The Rust codecs are `zlib-rs` 0.6.8 and `miniz_oxide` 0.9.1, built with rustc 1.98.0 for this processor. `rattle-faster` is the portable build and `rattle-assembly` the one with verified AVX-512 kernels.
+
+- **Equal work, equal wall time (both runtime experiments):** each trial spawns a fresh driver pinned to logical CPU 2 (harness on CPU 0) inside a fixed `6.0 s` window. Fixed windows capture the post-exit P-state and C-state ramp-down tail that active-only timing misses.
+- **Paired blocks:** each block pairs one `6.0 s` idle window with every `(driver, task)` trial in seeded random order (`12` blocks per run × `2` runs = `24` paired blocks). Primary metric: ratio of median package energy above each block's idle window, with 95% paired block-bootstrap intervals (`4,000` resamples). I fixed the decision rules before the runs, and a result counts only if both runs pass on their own. Otherwise I call it inconclusive.
+- **Correctness out-of-window:** every compression output is round-trip decompressed via `zlib.decompress` *after* the `6 s` window closes. In the non-Silesia run, measured decompression streams to `/dev/null` while the harness checks exit code, call count and exact byte count; warmup trials write to `/dev/shm` and check full `sha256`.
 
 ## Runtime energy outside Silesia
 
-On E34's six Silesia files (`61.7 MB`/pass, level 6), `zlib-rs` used `2.032×` `[2.013, 2.044]` the energy above idle of `rattle-faster`, Python `zlib 1.3` used `4.059×`, and `miniz_oxide` used `4.312×`. That left two fair objections: Rattle was tuned on Silesia, and `zlib-rs` had no PGO.
+On the six Silesia files (`61.7 MB`/pass, level 6), `zlib-rs` used `2.032×` `[2.013, 2.044]` the energy above idle of `rattle-faster`, Python `zlib 1.3` used `4.059×`, and `miniz_oxide` used `4.312×`. That left two fair objections: Rattle was [tuned mainly on Silesia and Canterbury](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/README.md), and `zlib-rs` had no PGO.
 
-E36b tested five drivers across four tasks (`L1 ×3`, `L6 ×2`, `L9 ×1`, `decompress ×8`) on a **6-file non-Silesia corpus (`30.60 MB`/pass)**: the Ubuntu `python3.12` x86-64 ELF binary, Python stdlib source tar, Rust/Rattle source tar, Project Gutenberg English prose (*Moby-Dick* and *War and Peace*), synthetic JSONL telemetry logs, and a synthetic SQLite B-tree database. `zlib-rs-pgo` (`G`) was trained exclusively on E34's Silesia files so there is zero train/test overlap.
+The non-Silesia run tested five drivers across four tasks (`L1 ×3`, `L6 ×2`, `L9 ×1`, `decompress ×8`) on **six other files (`30.60 MB`/pass)**: the Ubuntu `python3.12` x86-64 ELF binary, Python stdlib source tar, Rust/Rattle source tar, Project Gutenberg English prose (*Moby-Dick* and *War and Peace*), synthetic JSONL telemetry logs, and a synthetic SQLite B-tree database. The PGO build of `zlib-rs` was trained only on the Silesia files, so training and test files don't overlap.
 
-Both E36b runs passed validity with `0 / 504` invalid trials, idle CV of `0.75%` and `0.49%`, and end temperatures of `28 °C` and `27 °C`.
+Both runs were valid, with `0` invalid trials out of `504`, idle CV of `0.75%` and `0.49%`, and end temperatures of `28 °C` and `27 °C`. The first three columns are energy above idle relative to `rattle-faster`, so higher means more energy.
 
-| Task (`30.6 MB`/pass) | `zlib-rs` PGO / `F` | `zlib-rs` no-PGO / `F` | Python `zlib 1.3` / `F` | `F` energy vs. PGO `zlib-rs` | `F` size vs. `zlib-rs` |
+| Task | zlib-rs, PGO | zlib-rs, no PGO | Python zlib 1.3 | Rattle energy vs. PGO | Rattle size vs. zlib-rs |
 | --- | --- | --- | --- | --- | --- |
-| **Compress L1** (`×3`) | `1.802` `[1.771, 1.827]` | `1.797` | `4.064` | **−44.5%** | **−18.1%** |
-| **Compress L6** (`×2`) | `1.928` `[1.909, 1.940]` | `1.938` | `3.593` | **−48.1%** | **−3.3%** |
-| **Compress L9** (`×1`) | `1.893` `[1.882, 1.907]` | `1.847` | `3.749` | **−47.2%** | **−4.3%** |
-| **Decompress** (`×8`) | `1.816` `[1.773, 1.852]` | `1.835` | `3.573` | **−44.9%** | `0.0%` |
+| **Compress L1** | 1.802× [1.771, 1.827] | 1.797× | 4.064× | **−44.5%** | **−18.1%** |
+| **Compress L6** | 1.928× [1.909, 1.940] | 1.938× | 3.593× | **−48.1%** | **−3.3%** |
+| **Compress L9** | 1.893× [1.882, 1.907] | 1.847× | 3.749× | **−47.2%** | **−4.3%** |
+| **Decompress** | 1.816× [1.773, 1.852] | 1.835× | 3.573× | **−44.9%** | same |
 
-Three takeaways hold across both independent runs:
+Three takeaways:
 
-1. **Silesia tuning was not driving the `2×` gap.** Moving from Silesia L6 (`Z/F = 2.032`) to six unseen file types (`Z/F = 1.938`, `G/F = 1.928`) narrowed the lead by less than 5%. `rattle-faster` keeps nearly a `2×` energy advantage at every compression level while producing smaller archives.
-2. **Silesia-trained PGO did not close the gap.** `G/Z` stayed within ±3% equivalence at L1 (`1.003`) and L6 (`0.995`), saved `1.0%` on decompress (`0.990`, provisional), and regressed L9 by `+2.5%` (`1.025`, `0.748 s` vs. `0.717 s`).
-3. **Removing tmpfs write dilution widened the decompression lead.** Switching measured decompression output from `/dev/shm` (E34, `37%` harness overhead on `F`) to `/dev/null` (E36b, `19%` overhead) raised `Z/F` from `1.692` to `1.835` and `P/F` from `2.933` to `3.573`.
+1. **Silesia tuning does not explain the `2×` gap.** From the Silesia files to the six others, the level 6 ratio over `zlib-rs` without PGO went from `2.032×` to `1.938×`. `rattle-faster` stays close to a `2×` energy advantage at every compression level, with smaller archives than `zlib-rs`.
+2. **Silesia-trained PGO did not close the gap.** Its effect on `zlib-rs` was equivalent to none within ±3% at L1 and L6. At L9 it measured `2.5%` more energy and on decompression `1.0%` less, both inconclusive under my rules.
+3. **The decompression lead looks larger with less harness overhead.** The ratio over `zlib-rs` without PGO rose from `1.692×` to `1.835×` when output went to `/dev/null` instead of `/dev/shm`, which cut the overhead on `rattle-faster` from `37%` to `19%` of active time. The files changed too, so this is consistent with an overhead effect but does not isolate it.
 
 ## The AVX-512 speed-versus-power trade-off
 
-Comparing `rattle-assembly` (`A`, verified AVX-512 kernels) against portable `rattle-faster` (`F`) shows why wall-clock speedup and energy savings diverge on modern Intel cores.
+Comparing `rattle-assembly` against portable `rattle-faster` shows why wall-clock speedup and energy savings diverge on this CPU.
 
-<figure><Codecs /><figcaption>E36b · pooled medians across 24 paired blocks (2 runs). Top: package energy above idle per 30.6 MB pass. Bottom: AVX-512 active time, power above idle, and net energy at level 6.</figcaption></figure>
+<figure><Codecs /><figcaption>Non-Silesia run · pooled medians across 24 paired blocks (2 runs). Top: package energy above idle per 30.6 MB pass. Bottom: AVX-512 active time, power above idle, and net energy at level 6.</figcaption></figure>
 
-- **At level 6,** `rattle-assembly` cuts active time by **−16.0%** (`0.346 s` to `0.290 s`), but draws **+12.3%** more active power above idle (`33.0 W` to `37.0 W`). Nearly two-thirds of the wall-time speedup is spent on higher AVX-512 power, leaving a **−5.7%** net energy reduction (`A/F = 0.943 [0.934, 0.950]`, matching E34's `0.949` on Silesia).
-- **At levels 1 and 9,** `rattle-assembly` matches `rattle-faster` in runtime (`0.178` vs. `0.179 s` at L1; `0.373` vs. `0.373 s` at L9, byte-identical output) while pulling slightly more power, using `+1.3%` to `+1.6%` more energy.
+- **At level 6,** `rattle-assembly` cuts active time by **16.0%** (`0.346 s` to `0.290 s`), but draws **12.3%** more power above idle (`33.0 W` to `37.0 W`). Nearly two-thirds of the speedup is spent on that extra power, leaving **5.7%** less energy (ratio `0.943 [0.934, 0.950]`, close to the `0.949` on Silesia).
+- **At levels 1 and 9,** `rattle-assembly` runs as long as `rattle-faster` (`0.178` vs. `0.179 s` at L1; `0.373` vs. `0.373 s` at L9). It measured `1.3%` and `1.6%` more energy, but both results are inconclusive under my rules.
 
 ## Where formal proofs cost energy
 
-Does turning verification off (`proved = False`) produce a faster or cheaper binary? E34 tested both variants proved and unproved at run time, and E35 v2 measured Bazel build energy on 16 threads in a tmpfs chroot (`n = 2` balanced builds per cell).
+Does turning verification off (`proved = False`) produce a faster or cheaper binary? The Silesia run tested both variants proved and unproved, and the build run measured Bazel build energy on 16 threads in a tmpfs chroot (`n = 2` builds per case).
 
-<figure><Proofs /><figcaption>Left: E34 Silesia L6 runtime energy above idle (24 paired blocks). Right: E35 v2 Bazel build energy above idle on 16 threads in tmpfs (n = 2 per cell, log scale).</figcaption></figure>
+<figure><Proofs /><figcaption>Left: level 6 runtime energy above idle on Silesia (24 paired blocks). Right: Bazel build energy above idle on 16 threads in tmpfs (n = 2 per case, log scale).</figcaption></figure>
 
-- **At run time (E34):** proved and unproved `rattle-faster` are energy-equivalent (`U/F = 1.007 [0.999, 1.017]`, `11.35` vs. `11.43 J`, identical `.text` size of `256,128 B`). For `rattle-assembly`, turning proofs off makes the binary *worse* (`V/A = 1.657 [1.639, 1.664]`) because `rattle/bazel/proofs.bzl:299` ignores `--processor` on unproved builds and drops AVX-512.
-- **At build time (E35 v2):** about 99% of clean-build energy goes to proof checking. A clean proved build of `rattle-faster` takes **26,088 J** above idle (`212.3 s` wall, `2,071 s` CPU) versus **233 J** (`3.1 s` wall, `14 s` CPU) unproved — a **93.5–138.9×** multiplier. Incrementally re-checking the 9 zlib crates after an edit takes **3,172 J** (`25.9 s` wall, `292 s` CPU). Separately, the one-time bootstrap of the Rattle compiler took `141 min` and `712 kJ` gross package energy.
-- **What it means:** formal verification is not what makes Rattle's `zlib` energy-efficient at run time — the unproved binary is equally fast. The flip side is that verification's entire energy bill is amortized over runs: `25.9 kJ` of extra clean-build energy equals roughly `2,200` Silesia L6 passes (or `~4,900` passes of E36b's `30.6 MB` corpus) of the energy saved over `zlib-rs`.
+- **At run time:** for level 6 compression, proved and unproved `rattle-faster` are energy-equivalent (`11.35` vs. `11.43 J`, ratio `1.007 [0.999, 1.017]`). For decompression the ratio was `1.023 [0.994, 1.032]`, too wide to call. For `rattle-assembly`, turning proofs off makes level 6 *worse* (`1.657× [1.639, 1.664]`), because [unproved builds ignore the `processor` setting](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/bazel/proofs.bzl#L299) and drop AVX-512.
+- **At build time:** a clean proved build of `rattle-faster` takes **26,088 J** above idle (`212.3 s` wall, `2,071 s` CPU) versus **233 J** (`3.1 s` wall, `14 s` CPU) unproved, **93.5–138.9×** as much. About 99% of the clean-build energy is proof checking, and that covers Rattle's logic and standard library as well as the `zlib` crates.
+- **After a comment-only edit:** adding a comment to the 9 `zlib` crates and the driver, then rebuilding with proofs on, takes **3,172 J** (`25.9 s` wall, `292 s` CPU). Bazel skipped the final compile and link, so a real code edit should cost more.
+- **What it means:** verification is not what makes Rattle's `zlib` energy-efficient at run time, since at level 6 the unproved binary does as well. The proofs buy correctness, not joules. For scale, the extra `25.9 kJ` of a clean proved build is what `rattle-faster` saves over `zlib-rs` in about `2,200` level 6 passes of the Silesia files. The unproved build would save the same, so this is not a payback of the proofs.
 
 ## Caveats
 
 - **One Anthropic-authored example.** These numbers cover Anthropic's own `zlib` showcase in the Rattle repository, not an independent production codebase. Testing other software — especially workloads not authored as Rattle flagship examples — is worth doing before generalizing.
 - **One machine, package RAPL only (no DRAM).** All measurements come from one Intel Core i7-11700F (`powersave`, `balance_performance`, turbo and SMT recorded, not locked). Intel RAPL `package-0` excludes DRAM and wall-socket power, and all runtime trials are single-threaded.
-- **E35 incremental unproved omitted (erratum).** E35 v2's raw `builds.jsonl` includes unproved incremental runs triggered by appending comments (`// e35 nonce`). Post-run audit showed stripped comments hit Bazel's action cache and skipped final O3 codegen and linking (`0.188 s`, `12 J`), inflating the unproved incremental ratio. That figure is omitted here; the raw log remains unmodified in the repository.
-- **Rust build energy not measured.** E35 compared Rattle proved against Rattle unproved, not a clean `rustc -O3 -Clto` build of `zlib-rs` on the same machine.
-- **PGO instrumentation path.** `zlib-rs-pgo` was instrumented under `x86-64-v3` on Silesia and compiled with `target-cpu=rocketlake` (zero LLVM profile warnings), so AVX-512-only leaf functions in `zlib-rs` were not directly profiled.
-- **Decompression harness floor.** Even with `/dev/null` output, E36b `rattle-faster` decompression still spends `19%` of active time (`0.031` of `0.160 s`) in process startup, buffer touch, and reading `78 MB` of compressed streams from `/dev/shm`, making the `1.82×–1.84×` energy ratio slightly conservative relative to the `1.92×` codec call-time ratio.
+- **Faster rivals not tested.** [Rattle's own benchmark](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/benchmark/README.md) also covers zlib-ng, libdeflate and Intel's ISA-L. On its Intel machine and held-out files, `rattle-faster` is 1.58× as fast as libdeflate at level 6, but 0.98× as fast as ISA-L at level 1. I measured none of the three.
+- **Proof generation not measured.** The build figures cover checking finished proofs. Writing them, failed attempts included, is not counted.
+- **Incremental builds only cover comments (erratum).** The incremental builds were triggered by appending comments (`// e35 nonce`). The compiler strips them, so Bazel's action cache skipped the final O3 compile and link, with proofs on and off. The unproved rebuild (`0.188 s`, `12 J`) therefore did almost nothing, and I leave out the ratio between the two. The raw log is unmodified in the repository.
+- **Rust build energy not measured.** The build run compared Rattle proved against Rattle unproved, not a clean `rustc -O3 -Clto` build of `zlib-rs` on the same machine.
+- **PGO instrumentation path.** The PGO build of `zlib-rs` was instrumented under `x86-64-v3` on Silesia and compiled with `target-cpu=rocketlake`, so AVX-512-only functions in `zlib-rs` were not directly profiled.
+- **Decompression harness floor.** Even with `/dev/null` output, `rattle-faster` still spends `19%` of its active decompression time (`0.031` of `0.160 s`) in process startup, buffer touch, and reading `78 MB` of compressed streams from `/dev/shm`. The `1.835×` energy ratio over `zlib-rs` without PGO is therefore probably a little conservative: the ratio of time inside the codec is `1.92×`.
 
 ## Reproducibility and sources
 
-Every raw log (`trials.jsonl`, `builds.jsonl`), frozen experiment harness, build script, analysis report, and figure generator is published in a standalone repository. Because I did not measure DRAM or other CPUs here, anyone interested in running the experiment on their own hardware — especially with DRAM or wall-socket power readings — is welcome to run it and share their data via an issue or pull request on the repository:
+Every raw log (`trials.jsonl`, `builds.jsonl`), experiment harness, build script, analysis report, and figure generator is published in a standalone repository. Because I did not measure DRAM or other CPUs here, anyone interested in running the experiment on their own hardware, especially with DRAM or wall-socket power readings, is welcome to share their data via an issue or pull request on the repository:
 
-- [rattle-zlib-energy](https://github.com/chakib-belgaid/rattle-zlib-energy) — raw E34, E35 v2, and E36b data, harnesses, and one-command reproduction (`python3 -B -m unittest discover -s tests -v`)
-- [Where the tokens go in verified code: Rattle's zlib, measured](/writing/rattle-zlib-tokens/) — companion token/character breakdown
-- [anthropics/rattle](https://github.com/anthropics/rattle) — Rattle compiler and verified `zlib` example
-- [trifectatechfoundation/zlib-rs](https://github.com/trifectatechfoundation/zlib-rs) — Rust `zlib-rs` codec benchmarked in E34 and E36b
+- [rattle-zlib-energy](https://github.com/chakib-belgaid/rattle-zlib-energy): raw data and harnesses. `python3 -B -m unittest discover -s tests -v` recomputes every report from the raw logs; repeating the measurements needs your own machine and the build scripts.
+- [Where the tokens go in verified code: Rattle's zlib, measured](/writing/rattle-zlib-tokens/): companion character breakdown
+- [anthropics/rattle](https://github.com/anthropics/rattle): Rattle compiler and verified `zlib` example
+- [trifectatechfoundation/zlib-rs](https://github.com/trifectatechfoundation/zlib-rs): the Rust codec measured here
+
+## How much proof is enough?
+
+With proof checking on, this clean build used about 110 times as much energy. That is only 7 Wh, but it comes back with every clean build, and it leaves out the energy spent generating the proofs in the first place.
+
+Some code clearly earns that price: a decoder that reads untrusted input, for example. A lot of other code may not, and proving everything is only one end of the scale.
+
+So with a price this heavy, before even counting the generation of the proofs, **how much of a piece of software do we really need to prove?**
