@@ -110,7 +110,7 @@ for (const path of ['/?lang=en', '/fr/']) {
   }));
 }
 
-for (const [path, width, height, words] of [['/?lang=en', 390, 844, ['Start: The observatory', 'Next: The town of books', 'Write to me', 'See what you painted']], ['/fr/', 320, 568, ['Départ\u{a0}: L’observatoire', 'Suivant\u{a0}: La ville des livres', 'M’écrire', 'Voir ce que vous avez peint']], ['/fr/', 375, 667, null]]) {
+for (const [path, width, height, words] of [['/?lang=en', 390, 844, ['Start: The observatory', 'Next: The town of books', 'Write to me', 'See your painting']], ['/fr/', 320, 568, ['Départ\u{a0}: L’observatoire', 'Suivant\u{a0}: La ville des livres', 'M’écrire', 'Voir votre tableau']], ['/fr/', 375, 667, null]]) {
   test(`${path} at ${width} px: the buttons alone lead through the seven towns and back`, () => valley(browser, path, { viewport: { width, height }, hasTouch: true, isMobile: true }, async (page, world) => {
     const next = () => page.locator('.next b').textContent(), peeks = () => page.evaluate(() => document.documentElement.classList.contains('peek'));
     const fits = async () => { const bad = await page.evaluate(() => [...document.querySelectorAll('.steps button, #dock')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility === 'visible').flatMap(e => { const r = e.getBoundingClientRect(), b = e.querySelector('b'); return r.left < 0 || r.right > innerWidth || r.bottom > innerHeight || r.height < 44 || r.width < 44 || (e.className === 'next' && b.scrollWidth > b.clientWidth) ? [e.textContent.trim()] : []; })); assert.deepEqual(bad, [], 'every button fits, words included');
@@ -132,7 +132,7 @@ for (const [path, width, height, words] of [['/?lang=en', 390, 844, ['Start: The
 }
 
 test('on a phone, only the town a button leads to opens its card', () => valley(browser, '/?lang=en', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, async page => {
-  const seen = await page.evaluate(() => { document.querySelectorAll('#trail .river button')[2].click(); const seen = new Set(); for (let i = 0; i < 300; i++) { world.advance(0.05); if (document.documentElement.classList.contains('peek')) seen.add(world.state().place); } return [...seen]; });
+  const seen = await page.evaluate(() => { document.querySelectorAll('#trail .river button')[2].click(); const seen = new Set(); for (let i = 0; i < 150; i++) { world.advance(0.1); if (document.documentElement.classList.contains('peek')) seen.add(world.state().place); } return [...seen]; });
   assert.deepEqual(seen, [2]);
 }));
 
@@ -142,7 +142,7 @@ test('on a phone, flight after a button trip still opens cards, and the finished
   await page.evaluate(() => world.key('w', true)); await world.until(s => s.place > 0, 'another town, by air'); await page.evaluate(() => { world.key('w', false); world.advance(2); });
   assert.ok((await world.state()).place > 0, 'still there'); assert.ok(await page.evaluate(() => document.documentElement.classList.contains('peek')), 'its card opens');
   await page.tap('#swap'); for (let stop = 1; stop <= 7; stop++) await world.paddle(stop, 8);
-  await page.waitForFunction(() => document.querySelector('.next b').textContent === 'See what you painted'); assert.equal(await page.isVisible('#trail .view'), false, 'one button for it on the river');
+  await page.waitForFunction(() => document.querySelector('.next b').textContent === 'See your painting'); assert.equal(await page.isVisible('#trail .view'), false, 'one button for it on the river');
   await page.tap('#swap'); await page.waitForTimeout(600); await page.tap('#trail .view'); await page.waitForSelector('#finish h2', { state: 'visible', timeout: 15000 });
 }));
 

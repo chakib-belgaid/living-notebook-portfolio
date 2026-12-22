@@ -17,7 +17,7 @@ export function openTrail(box: HTMLElement, names: string[], on: { go: (town: nu
   const stop = () => p * towns.length, ahead = () => Math.floor(stop() + 0.05), behind = () => Math.ceil(stop() - 0.05) - 2;
   const steps = () => {
     const to = ahead(), from = behind(), end = to >= towns.length, first = stop() < 0.05;
-    if (end) label.textContent = view.hidden ? say("Write to me", "M’écrire") : view.textContent;
+    if (end) label.textContent = view.hidden ? say("Write to me", "M’écrire") : say("See your painting", "Voir votre tableau");
     else if (first) label.textContent = `${say("Start:", "Départ\u{a0}:")} ${names[to]}`;
     else label.innerHTML = `<i>${say("Next:", "Suivant\u{a0}:")} </i>${names[to]}`;
     box.classList.toggle("end", end);
