@@ -66,7 +66,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
   const dress = (root: T.Object3D) => root.traverse((o) => { if (o instanceof T.Mesh && o.material === paper) o.material = pet; });
   (sheet.mesh as T.Mesh).material = inked(new T.MeshLambertMaterial({ color: 0xe98a72, side: T.DoubleSide, flatShading: true }), "pet"); dress(friend.root);
   const locals = world.residents.map((q) => { const f = foldFennec(scene); dress(f.root); let long = 0; const legs = q.path.slice(1).map((p, i) => { const l = p.distanceTo(q.path[i]); long += l; return l; }); return { ...q, f, legs, long }; });
-  let mode: Mode = "canoe", still = opts.still, time = 0, target = 0, s = START, open: Living | null = null, place = -2, peek = false;
+  let mode: Mode = "canoe", still = opts.still, time = 0, target = 0, s = START, drift = 0, open: Living | null = null, place = -2, peek = false;
   const fly = { x: 0, z: 0, yaw: Math.PI, v: 0, spin: 0 }, steer = { x: 0, y: 0, on: false }, keys = new Set<string>();
   type Seat = { fold: Fold; at: T.Vector3; turn: number; tilt: number; size: number };
   const boat = (): Seat => { const p = at(s), d = heading(s), rock = 0.03 + ink.uWind.value * 0.014; return { fold: "canoe", at: p.setY(-0.1 + 0.03 * Math.sin(time * 1.4)), turn: Math.atan2(d.x, d.z), tilt: rock * Math.sin(time * 1.1), size: 0.92 }; };
@@ -130,7 +130,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     const p = mode === "canoe" ? at(s) : v3.set(fly.x, 0, fly.z).clone();
     if (mode === "wings") paintAt(p.x, p.z, 3.2, wet);
     // The roots breathe: they run, then rest.
-    flow(p.x, p.z, mode === "canoe" ? s : null, dt * (0.65 + 0.75 * Math.sin(time * 1.15) ** 2), now, high);
+    flow(p.x, p.z, mode === "canoe" ? s : null, dt * (0.85 + 0.3 * Math.sin(time * 1.15) ** 2), now, high);
     towns.forEach((v, i) => {
       show[i] = clamp(clockAt(v.s) / 11); ink.uTown.value[i] = show[i];
       if (show[i] > 0.22 && !called[i]) { called[i] = true; opts.onWake(i); }
@@ -159,7 +159,13 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     if (turning && !still) hour = (hour + (dt / DAY) * 24) % 24;
     ink.uTime.value = time;
 
-    if (!open || mode === "canoe") { const to = along(target); s += (to - s) * ease(1.9); if (Math.abs(to - s) < 0.002) s = to; }
+    if (!open || mode === "canoe") {
+      // The boat glides after the scroll, and slows down past a town even when the scroll rushes by.
+      const to = along(target), gap = Math.abs(to - s), town = Math.min(...towns.map((t) => Math.abs(t.s - s)));
+      const most = mix(3 + 0.08 * gap + 0.001 * gap * gap, 90, range(town, 3, 16));
+      drift += (Math.sign(to - s) * Math.min(gap * 1.9, most) - drift) * ease(8);
+      if (now || (gap < 0.002 && Math.abs(drift) < 0.01)) { s = to; drift = 0; } else s += drift * dt;
+    }
     if (mode === "wings" && !open) flight(dt);
     soakIn(dt); world.tick(time, sky.wind, hour);
 
@@ -259,7 +265,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     setMode(m: Mode) {
       if (m === mode) return 0;
       if (m === "wings") { const p = at(s), d = heading(s); Object.assign(fly, { x: p.x, z: p.z, yaw: Math.atan2(d.x, d.z), v: 0, spin: 0 }); }
-      else { s = Math.min(along(1), Math.max(START, nearestOnRiver(fly.x, fly.z))); target = progressAt(s); }
+      else { s = Math.min(along(1), Math.max(START, nearestOnRiver(fly.x, fly.z))); target = progressAt(s); drift = 0; }
       mode = m; refold(); wake(); return target;
     },
     open(id: string | null) {
@@ -270,7 +276,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     /** Up above the finished painting, or back down. */
     rise(on: boolean) { if (high === on) return; high = on; wake(); },
     /** Come back to a painting left earlier: which towns were awake, and where the canoe was. */
-    restore(awake: number[], p: number) { for (const i of awake) { recall(towns[i].s); called[i] = true; } target = p; s = along(p); wake(); },
+    restore(awake: number[], p: number) { for (const i of awake) { recall(towns[i].s); called[i] = true; } target = p; s = along(p); drift = 0; wake(); },
     peek(on: boolean) { peek = on; wake(); },
     steer(on: boolean, x = 0, y = 0) { steer.on = on; steer.x = x; steer.y = y; wake(); },
     key(name: string, down: boolean) { if (down) keys.add(name); else keys.delete(name); wake(); },

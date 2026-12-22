@@ -139,6 +139,17 @@ async function start() {
     const p = world.setMode(mode);
     if (mode === "canoe") travel(p); else scrolled();
   };
+  // While a project is open the river keeps still, and scrolling anywhere scrolls the project.
+  const beside = (e: Event) => reading() && !(e.target as Element).closest?.("#pages, details[open]");
+  addEventListener("wheel", (e) => { if (beside(e) && !e.ctrlKey) sheet.scrollTop += e.deltaY * (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? sheet.clientHeight : 1); }, { passive: true });
+  let finger = 0;
+  addEventListener("touchstart", (e) => { finger = e.touches[0].clientY; }, { passive: true });
+  addEventListener("touchmove", (e) => { const y = e.touches[0].clientY; if (beside(e) && e.touches.length === 1) sheet.scrollTop += finger - y; finger = y; }, { passive: true });
+  addEventListener("keydown", (e) => {
+    if (!reading() || document.activeElement !== document.body || e.ctrlKey || e.metaKey || e.altKey) return;
+    const screen = sheet.clientHeight * 0.85, by = ({ ArrowDown: 48, ArrowUp: -48, PageDown: screen, PageUp: -screen, " ": e.shiftKey ? -screen : screen, Home: -1e6, End: 1e6 } as Record<string, number>)[e.key];
+    if (by) { e.preventDefault(); sheet.scrollTop += by; }
+  });
   const stage = $("#stage"), centred = (e: PointerEvent) => [(e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1] as const;
   let held = false, down = { x: 0, y: 0, t: 0 };
   const visit = (e: MouseEvent) => { const id = world.pick(e.clientX, e.clientY); if (id) pins.get(id)?.click(); };

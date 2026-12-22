@@ -28,6 +28,8 @@ header { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 14px 20px; }
 
 .live body { height: 1500vh; background: none; }
 .live.flying body { height: 100vh; overflow: hidden; }
+/* With a project open the river keeps still. The scrollbar keeps its place, so nothing jumps. */
+.live.reading:not(.flying) { overflow: hidden; scrollbar-gutter: stable; } .live.reading #stage { touch-action: none; }
 .live #scene { display: block; position: fixed; inset: 0; background: var(--page); overflow: hidden; }
 #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .flying #stage { touch-action: none; cursor: grab; }

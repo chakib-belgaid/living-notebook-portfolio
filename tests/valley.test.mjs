@@ -128,3 +128,30 @@ test('a project from the shelf finds its own place, in any town', () => valley(b
   await page.click('#places summary'); await page.click('#places a[href="#funecs"]'); await world.until(s => s.open === 'funecs' && s.place === 5, 'Funecs opens in its town');
   assert.ok(await page.isVisible('#funecs figure svg'));
 }));
+
+test('the boat slows down at a town, and the paint gathers speed', () => valley(browser, '/?lang=en', {}, async (page, world) => {
+  // Scrolls to a stop in one go, then looks `times` times, `step` seconds apart.
+  const go = (stop, step, times) => page.evaluate(([f, step, n]) => { scrollTo({ top: f * (document.body.scrollHeight - innerHeight), behavior: 'instant' }); dispatchEvent(new Event('scroll')); return Array.from({ length: n }, () => { window.world.advance(step); const { s, awake } = window.world.state(); return { s, paint: awake[0] }; }); }, [stop / 7, step, times]);
+  const paint = (await go(1, 1, 9)).map(now => now.paint), start = paint.findIndex(p => p > 0);
+  const first = paint[start + 2] - paint[start], later = paint[start + 5] - paint[start + 3];
+  assert.ok(start >= 0 && later > first * 1.5, `the paint gathers speed: ${paint}`);
+  const town = (await go(2, 9, 1))[0].s; await go(1.5, 9, 1);
+  const way = (await go(2.5, 0.1, 35)).map(now => now.s), pace = way.slice(1).map((s, i) => ({ near: Math.abs(s - town) < 4, v: s - way[i] })), past = pace.filter(p => p.near);
+  assert.ok(way[0] < town && way.at(-1) > town + 10, 'one scroll goes past the second town');
+  assert.ok(past.length >= 5 && Math.min(...past.map(p => p.v)) < Math.max(...pace.map(p => p.v)) / 4, `the boat lingers there: ${past.length} tenths of a second`);
+}));
+
+test('with a project open, scrolling anywhere scrolls the project and the boat waits', () => valley(browser, '/?lang=en#wattch', { viewport: { width: 1280, height: 560 } }, async (page, world) => {
+  await world.until(s => s.open === 'wattch', 'the project opens'); await opened(page); await world.wait(3);
+  const look = () => page.evaluate(() => ({ river: scrollY, page: document.querySelector('#pages').scrollTop, s: Math.round(world.state().s) }));
+  // Its text unfolds first, so there is something to scroll.
+  await page.waitForFunction(() => { const p = document.querySelector('#pages'); return p.scrollHeight > p.clientHeight + 250; });
+  const from = await look();
+  const spot = await page.evaluate(() => { for (let x = innerWidth - 60; x > 0; x -= 40) if (document.elementFromPoint(x, 330)?.id === 'stage') return [x, 330]; });
+  const moved = async what => { const was = (await look()).page; await what(); await page.waitForFunction(was => document.querySelector('#pages').scrollTop > was, was); await world.wait(2); const now = await look(); assert.deepEqual([now.river, now.s], [from.river, from.s], 'the boat waits'); };
+  await page.mouse.move(...spot);
+  await moved(() => page.mouse.wheel(0, 120));
+  await page.evaluate(() => document.activeElement.blur()); await moved(() => page.keyboard.press('ArrowDown'));
+  await page.keyboard.press('Escape'); await world.until(s => !s.open, 'it closes');
+  await page.mouse.wheel(0, 300); await page.waitForFunction(was => scrollY > was, from.river);
+}));

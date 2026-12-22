@@ -91,10 +91,11 @@ export const painted = (x: number, z: number) =>
 /* ---- the journey ---- */
 export const START = 15;
 const stops = [START, ...towns.map((t) => t.s)];
-/** Scroll progress to a place on the river. It eases into every town. */
+/** Scroll progress to a place on the river. Around a town the same scroll covers far less water. */
 export function along(p: number) {
   const q = clamp(p) * (stops.length - 1), n = Math.min(stops.length - 2, Math.floor(q)), f = q - n;
-  return mix(stops[n], stops[n + 1], mix(f, smooth(f), 0.8));
+  // The first leg sets off at once; the others also leave a town slowly.
+  return mix(stops[n], stops[n + 1], n ? mix(f, f ** 3 * (f * (f * 6 - 15) + 10), 0.92) : f + 0.97 * (f ** 2 - f ** 3));
 }
 export function progressAt(s: number) {
   let lo = 0, hi = 1;

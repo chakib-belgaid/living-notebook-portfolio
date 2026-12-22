@@ -13,7 +13,7 @@ async function run(box: HTMLElement) {
   box.append(sheet);
   let from = 0;
   function draw(now: number) {
-    from ||= now; const t = ((now - from) / 1000 / SECONDS) * 275;
+    from ||= now; const u = (now - from) / 1000 / SECONDS, t = (0.3 * u + 0.7 * u * u) * 275; // slowly at first, like in the valley
     if (t >= 275) { box.classList.add("done"); sheet.remove(); return; }
     // The front is soft where the paper is still wet.
     for (let i = 0; i < late.length; i++) image.data[i * 4 + 3] = Math.max(0, Math.min(255, (t - late[i]) * 16));
