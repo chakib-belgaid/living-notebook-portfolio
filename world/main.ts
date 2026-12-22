@@ -72,7 +72,7 @@ async function start() {
   /* On a phone, the buttons row to one town: the cards of those on the way stay closed. */
   const phone = matchMedia("(max-width: 899.98px)");
   let bound = -1;
-  const passing = () => phone.matches && bound >= 0 && here !== bound;
+  const passing = () => phone.matches && mode === "canoe" && bound >= 0 && here !== bound;
   const scrolled = () => { if (bound >= 0 && Math.abs(progress() - progressOf(bound)) > 0.02) { bound = -1; settle(); } root.classList.toggle("moving", progress() > 0.015 || mode === "wings"); if (mode === "canoe") { rise(false); world.scroll(progress()); trail?.at(progress()); } };
   const travel = (p: number) => { scrollTo({ top: p * reach(), behavior: "instant" }); scrolled(); };
   addEventListener("scroll", scrolled, { passive: true });

@@ -136,6 +136,16 @@ test('on a phone, only the town a button leads to opens its card', () => valley(
   assert.deepEqual(seen, [2]);
 }));
 
+test('on a phone, flight after a button trip still opens cards, and the finished painting', () => valley(browser, '/?lang=en', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, async (page, world) => {
+  await page.locator('#trail .river button').nth(0).click(); await world.until(s => s.place === 0, 'the first town'); await page.tap('#swap');
+  // Straight on over the valley, until another town is near.
+  await page.evaluate(() => world.key('w', true)); await world.until(s => s.place > 0, 'another town, by air'); await page.evaluate(() => { world.key('w', false); world.advance(2); });
+  assert.ok((await world.state()).place > 0, 'still there'); assert.ok(await page.evaluate(() => document.documentElement.classList.contains('peek')), 'its card opens');
+  await page.tap('#swap'); for (let stop = 1; stop <= 7; stop++) await world.paddle(stop, 8);
+  await page.waitForFunction(() => document.querySelector('.next b').textContent === 'See what you painted'); assert.equal(await page.isVisible('#trail .view'), false, 'one button for it on the river');
+  await page.tap('#swap'); await page.waitForTimeout(600); await page.tap('#trail .view'); await page.waitForSelector('#finish h2', { state: 'visible', timeout: 15000 });
+}));
+
 test('without JavaScript, every project reads in full, in both languages', async () => {
   for (const path of ['/?lang=en', '/fr/']) await visit(browser, path, { javaScriptEnabled: false }, async page => {
     const all = await page.locator('#pages article').count(); assert.ok(all >= 13);

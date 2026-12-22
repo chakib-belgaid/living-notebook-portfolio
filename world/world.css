@@ -146,7 +146,7 @@ button:hover, footer summary:hover { background: var(--page); }
   footer button i { display: none; }
   .live #trail { top: auto; bottom: 4px; width: min(400px, calc(100vw - 20px)); } #trail p span { display: none; } #trail p { position: absolute; bottom: calc(92px + var(--steps)); left: 0; } .live footer { bottom: calc(46px + var(--steps)); }
   /* Previous and Next, under the river: the way to travel on a phone. */
-  .steps { display: flex; gap: 6px; padding-top: 6px; } .flying .steps, #trail.end .view { display: none; }
+  .steps { display: flex; gap: 6px; padding-top: 6px; } .flying .steps, .live:not(.flying) #trail.end .view { display: none; }
   .steps button { height: 48px; font-size: 15px; font-weight: 600; } .steps button > span { font-size: 24px; line-height: 0.8; }
   .steps .prev { flex: none; width: 52px; padding: 0; background: var(--page); } .steps .prev[hidden] { display: none; }
   .steps .next { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--coral); border-color: transparent; color: var(--page); } .night .steps .next { color: #2c3a5c; }
