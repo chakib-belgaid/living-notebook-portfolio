@@ -19,7 +19,10 @@ const labels = new Map([...document.querySelectorAll<HTMLAnchorElement>('#places
 
 async function start() {
   await ready;
-  root.classList.add("live");
+  // The text page goes at once. Only later does the panel it turns into fade in and out.
+  root.classList.add("live", "opening");
+  void getComputedStyle($("#pages")).visibility;
+  root.classList.remove("opening");
   let world: ReturnType<typeof openWorld>, still = reduced.matches, mode: Mode = "canoe", back: HTMLElement | null = null, here = -1, roof = 118, awake = (_town: number) => {}, hours = (_night: boolean) => {}, settle = () => {}, trail: ReturnType<typeof openTrail> | null = null;
   const pins = new Map<string, HTMLAnchorElement>(), pinBox = $("#pins"), place = $("#place");
   try {

@@ -10,9 +10,12 @@ const day = page => page.evaluate(() => { const h = document.querySelector('#hou
 const opened = page => page.waitForFunction(() => document.querySelector('#pages').getBoundingClientRect().width > 0 && getComputedStyle(document.querySelector('#pages')).visibility === 'visible' && getComputedStyle(document.querySelector('#pages')).opacity > 0.5, null, { timeout: 15000 });
 const sideways = page => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
-test('a town opens its short panel, then its full page', () => valley(browser, '/?lang=en', {}, async (page, world) => {
+test('a town opens its short panel, then its full page', () => valley(browser, '/?lang=en', { init: () => {
+  // What shows at the very moment the valley opens, before any frame is drawn.
+  new MutationObserver((_, o) => { if (document.documentElement.classList.contains('live')) { o.disconnect(); window.first = getComputedStyle(document.querySelector('#pages')).visibility; } }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
+} }, async (page, world) => {
+  assert.equal(await page.evaluate(() => window.first), 'hidden', 'the text page goes at once');
   await day(page);
-  await page.waitForSelector('#pages', { state: 'hidden', timeout: 5000 }); // the text fades out as the valley opens
   await world.paddle(1, 8); await opened(page);
   assert.ok(await page.isVisible('#wattch figure')); assert.equal(await page.isVisible('#wattch .honest'), false, 'details wait');
   assert.ok(await page.evaluate(() => document.activeElement === document.body), 'scrolling keeps the focus');

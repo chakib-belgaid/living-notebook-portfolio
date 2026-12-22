@@ -65,6 +65,7 @@ button:hover, footer summary:hover { background: var(--page); }
 select { font: 16px var(--sans); color: var(--ink); background: var(--page); border: 1px solid var(--line); border-radius: 8px; min-height: 44px; padding: 0 8px; width: 180px; }
 .fly { display: none; margin: 0 0 0 8px; } .flying .fly { display: block; padding: 8px 14px; background: var(--glass); border-radius: 18px; }
 .live main { display: block; position: fixed; z-index: 3; left: clamp(16px, 2.6vw, 38px); top: 84px; width: min(36vw, 400px); max-height: calc(100vh - 184px); overflow: auto; overscroll-behavior: contain; margin: 0; padding: 6px 22px 12px; background: var(--glass); backdrop-filter: blur(14px) saturate(1.25); border: 1px solid color-mix(in srgb, var(--page) 60%, transparent); border-radius: 14px; box-shadow: 0 24px 60px -34px rgb(30 45 75 / 0.5); opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity 0.5s, transform 0.6s, visibility 0s 0.6s; }
+.live.opening main { transition: none; }
 .live.east main { left: auto; right: clamp(16px, 2.6vw, 38px); }
 .live.peek main, .live.reading main { opacity: 1; visibility: visible; transform: none; transition: opacity 0.6s, transform 0.7s; }
 .live.reading main { background: color-mix(in srgb, var(--page) 94%, transparent); }
