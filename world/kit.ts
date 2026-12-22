@@ -3,8 +3,8 @@
 import * as T from "three";
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { group, lit, mix, paper, random, Sheet, TAU, type Point } from "../book/paper";
-import { inked } from "./ink";
-import { towns } from "./ground";
+import { inked, shadowed } from "./ink";
+import { reaches } from "./roots";
 
 export type Make = (g: T.Group) => void;
 type Dab = { p: Point; n: Point; size: number; color: number };
@@ -43,11 +43,11 @@ export const reeds = (seed: number): Make => (g) => {
 export const topiary = (seed: number, tones: number[], count: number, size: number, shape: (r: () => number) => { p: Point; n: Point }): Make => (g) => crown(g, seed, tones, count, size, shape, []);
 
 /* ---- baking ---- */
-type Bin = { p: number[]; c: number[]; r: number[]; a: number[] };
+type Bin = { p: number[]; c: number[]; r: number[]; a: number[]; w: number[] };
 type DabBin = Bin & { n: number[]; k: number[] };
-export type Bins = { card: Bin; lamp: Bin; line: Bin; dab: DabBin; shade: number[] };
-const bin = (): Bin => ({ p: [], c: [], r: [], a: [] });
-export const bins = (): Bins => ({ card: bin(), lamp: bin(), line: bin(), dab: { ...bin(), n: [], k: [] }, shade: [] });
+export type Bins = { card: Bin; lamp: Bin; line: Bin; dab: DabBin; shade: Bin };
+const bin = (): Bin => ({ p: [], c: [], r: [], a: [], w: [] });
+export const bins = (): Bins => ({ card: bin(), lamp: bin(), line: bin(), dab: { ...bin(), n: [], k: [] }, shade: bin() });
 
 const cards = inked(new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true }), "card");
 const lamps = inked(new T.MeshBasicMaterial({ side: T.DoubleSide, vertexColors: true }), "lamp");
@@ -55,14 +55,24 @@ const pencil = inked(new T.LineBasicMaterial({ transparent: true, depthWrite: fa
 const dabs = inked(new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true }), "dab");
 const shades = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 
-const COUNTRY = towns.length, corners = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]];
-/** `order` says when in its town's waking a thing is painted, 0 first. */
-export function pour(root: T.Object3D, b: Bins, opts: { town?: number; order?: number; sway?: number; root?: T.Vector3 } = {}) {
+const corners = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]];
+/** Which corners belong to one solid piece: corners that share a place do. */
+function pieces(pos: T.BufferAttribute | T.InterleavedBufferAttribute) {
+  const n = pos.count, up = Int32Array.from({ length: n }, (_, i) => i), seen = new Map<number, number>();
+  const top = (i: number) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+  for (let i = 0; i < n; i++) {
+    const key = (Math.round(pos.getX(i) * 500) + 50000) * 1e10 + (Math.round(pos.getY(i) * 500) + 50000) * 1e5 + Math.round(pos.getZ(i) * 500) + 50000, was = seen.get(key);
+    if (was === undefined) seen.set(key, i); else up[top(i)] = top(was);
+    if (i % 3) up[top(i)] = top(i - 1);
+  }
+  return Array.from({ length: n }, (_, i) => top(i));
+}
+export function pour(root: T.Object3D, b: Bins, opts: { sway?: number; root?: T.Vector3 } = {}) {
   root.updateMatrixWorld(true);
-  const { town = COUNTRY, order = 0, sway = 0 } = opts, foot = opts.root ?? root.getWorldPosition(new T.Vector3()), v = new T.Vector3(), q = new T.Vector3(), tint = new T.Color();
-  let top = 0.3;
+  const { sway = 0 } = opts, foot = opts.root ?? root.getWorldPosition(new T.Vector3()), v = new T.Vector3(), q = new T.Vector3(), tint = new T.Color();
+  const [feed, delay] = reaches(foot.x, foot.z); let top = 0.3;
   root.traverse((o) => { if (o instanceof T.Mesh) { const p = o.geometry.getAttribute("position"); for (let i = 0; i < p.count; i += 3) top = Math.max(top, v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).y - root.position.y); } for (const d of (o as Leafy).userData.dabs ?? []) top = Math.max(top, v.set(...d.p).applyMatrix4(o.matrixWorld).y - root.position.y); });
-  const at = opts.root ? 0 : foot.y, tag = (t: Bin, y: number, extra = 0) => { t.r.push(foot.x, foot.z, opts.root ? foot.y : at, top); t.a.push(town, order, sway * Math.max(0, y - at) ** 1.2 + extra); };
+  const at = opts.root ? 0 : foot.y, tag = (t: Bin, y: number, extra = 0) => { t.r.push(foot.x, foot.z, opts.root ? foot.y : at, top); t.a.push(feed, delay + 0.15, sway * Math.max(0, y - at) ** 1.2 + extra); };
   root.traverse((o) => {
     const leafy = (o as Leafy).userData;
     if (leafy.dabs) {
@@ -71,35 +81,40 @@ export function pour(root: T.Object3D, b: Bins, opts: { town?: number; order?: n
         v.set(...d.p).applyMatrix4(o.matrixWorld); const n = new T.Vector3(...d.n).transformDirection(o.matrixWorld), seed = Math.abs(Math.sin(v.x * 12.9 + v.y * 78.2 + v.z * 37.7) * 43758.5) % 1; tint.set(d.color);
         for (const [x, y] of corners) { b.dab.p.push(v.x, v.y, v.z); b.dab.c.push(tint.r, tint.g, tint.b); b.dab.n.push(n.x, n.y, n.z); b.dab.k.push(x, y, d.size * scale, seed); tag(b.dab, v.y); }
       }
-      for (const [c, r] of leafy.shade ?? []) { const g = new T.IcosahedronGeometry(1, 1).scale(...r).translate(...c).applyMatrix4(o.matrixWorld).getAttribute("position"); for (let i = 0; i < g.count; i++) b.shade.push(g.getX(i), g.getY(i), g.getZ(i)); }
+      for (const [c, r] of leafy.shade ?? []) { const g = new T.IcosahedronGeometry(1, 1).scale(...r).translate(...c).applyMatrix4(o.matrixWorld).getAttribute("position"); for (let i = 0; i < g.count; i++) { b.shade.p.push(g.getX(i), g.getY(i), g.getZ(i)); b.shade.w.push(foot.x, at, foot.z, 0.3); tag(b.shade, at); } }
     }
     if (!(o instanceof T.Mesh)) return;
     const t = o.material === lit ? b.lamp : b.card, pos = o.geometry.getAttribute("position"), col = o.geometry.getAttribute("color");
-    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); t.p.push(v.x, v.y, v.z); t.c.push(col.getX(i), col.getY(i), col.getZ(i)); tag(t, v.y); }
+    const part = pieces(pos), mid = new Map<number, number[]>();
+    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); t.p.push(v.x, v.y, v.z); t.c.push(col.getX(i), col.getY(i), col.getZ(i)); tag(t, v.y); const m = mid.get(part[i]) ?? [0, 0, 0, 0]; m[0] += v.x; m[1] += v.y; m[2] += v.z; m[3]++; mid.set(part[i], m); }
+    // From the ground up, with a little disorder. Glass goes in last.
+    const at3 = new Map([...mid].map(([k, [x, y, z, n]]) => [k, [x / n, y / n, z / n, Math.min(2.6, Math.max(0, y / n - at) * 0.62) + (Math.abs(Math.sin(x * 3.1 + y * 7.7 + z * 5.3)) % 1) * 0.35 + (t === b.lamp ? 0.5 : 0)]] as const));
+    for (let i = 0; i < pos.count; i++) t.w.push(...at3.get(part[i])!);
     const e = new T.EdgesGeometry(o.geometry, 28).getAttribute("position");
     for (let i = 0; i < e.count; i++) { v.fromBufferAttribute(e, i).applyMatrix4(o.matrixWorld); b.line.p.push(v.x, v.y, v.z); tag(b.line, v.y); }
   });
 }
-export function geometry(b: { p: number[]; c?: number[]; r?: number[]; a?: number[]; n?: number[]; k?: number[] }, crease = 0.9) {
+export function geometry(b: { p: number[]; c?: number[]; r?: number[]; a?: number[]; w?: number[]; n?: number[]; k?: number[] }, crease = 0.9) {
   const f = (a: number[], n: number) => new T.Float32BufferAttribute(a, n);
   let g = new T.BufferGeometry().setAttribute("position", f(b.p, 3));
   if (b.r?.length) { g.setAttribute("aRoot", f(b.r, 4)); g.setAttribute("aPart", f(b.a!, 3)); }
+  if (b.w?.length) g.setAttribute("aPiece", f(b.w, 4));
   if (b.c?.length) g.setAttribute("color", f(b.c, 3));
   if (b.k) { g.setAttribute("aCorner", f(b.k, 4)); g.setAttribute("normal", f(b.n!, 3)); }
   else if (b.c?.length) g = toCreasedNormals(g, crease);
   return g;
 }
 export function set(parent: T.Object3D, b: Bins) {
-  if (b.card.p.length) { const m = new T.Mesh(geometry(b.card), cards); m.castShadow = m.receiveShadow = true; parent.add(m); }
+  if (b.card.p.length) { const m = new T.Mesh(geometry(b.card), cards); m.castShadow = m.receiveShadow = true; m.customDepthMaterial = shadowed; parent.add(m); }
   if (b.lamp.p.length) parent.add(new T.Mesh(geometry(b.lamp), lamps));
   if (b.dab.p.length) { const m = new T.Mesh(geometry(b.dab), dabs); m.receiveShadow = true; parent.add(m); }
-  if (b.shade.length) { const m = new T.Mesh(geometry({ p: b.shade }), shades); m.castShadow = true; parent.add(m); }
+  if (b.shade.p.length) { const m = new T.Mesh(geometry(b.shade), shades); m.castShadow = true; m.customDepthMaterial = shadowed; parent.add(m); }
   if (b.line.p.length) { const m = new T.LineSegments(geometry(b.line), pencil); m.renderOrder = 2; parent.add(m); }
 }
 /** A part that moves on its own, baked around its own origin. */
-export function mover(parent: T.Object3D, make: Make, at: T.Vector3, turn = 0, size = 1, town = COUNTRY, order = 0.5) {
+export function mover(parent: T.Object3D, make: Make, at: T.Vector3, turn = 0, size = 1) {
   const g = group(parent, at.x, at.y, at.z), src = new T.Group(), b = bins();
-  make(src); pour(src, b, { town, order, root: at }); set(g, b);
+  make(src); pour(src, b, { root: at }); set(g, b);
   g.rotation.y = turn; g.scale.setScalar(size);
   return g;
 }

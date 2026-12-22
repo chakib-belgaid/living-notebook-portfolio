@@ -5,6 +5,7 @@
 import * as T from "three";
 import { random } from "../book/paper";
 import { bounds, mask, towns } from "./ground";
+import { clockMap, rootMap } from "./roots";
 
 /* Tileable noise: R broad, G fine, B brush streaks, A the tooth of the paper. */
 function noiseTexture() {
@@ -29,6 +30,7 @@ function noiseTexture() {
 }
 
 export const ink = {
+  uRoots: { value: rootMap as T.Texture }, uClock: { value: clockMap as T.Texture },
   uMask: { value: mask as T.Texture }, uNoise: { value: noiseTexture() as T.Texture },
   /** How awake each town is, 0 to 1. The last is the country between them. */
   uTown: { value: new Float32Array(towns.length + 1) },
@@ -44,6 +46,7 @@ const place = (p: string) => `(${p} - vec2(${X0.toFixed(1)}, ${Z0.toFixed(1)})) 
 
 export function inked<M extends T.Material>(m: M, kind: Kind): M {
   const rooted = kind === "card" || kind === "lamp" || kind === "line" || kind === "dab";
+  const pieced = kind === "card" || kind === "lamp";
   m.customProgramCacheKey = () => "ink-" + kind;
   // The alpha channel carries how painted a pixel is, for the easel to read.
   if (kind === "line") Object.assign(m, { blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor });
@@ -51,24 +54,24 @@ export function inked<M extends T.Material>(m: M, kind: Kind): M {
     Object.assign(s.uniforms, ink);
     s.vertexShader = s.vertexShader
       .replace("#include <common>", `#include <common>
-        attribute vec4 aRoot; attribute vec3 aPart; ${kind === "dab" ? "attribute vec4 aCorner; varying vec3 vDab;" : ""} ${kind === "water" ? "attribute vec2 aFlow; varying vec2 vFlow;" : ""}
+        attribute vec4 aRoot; attribute vec3 aPart; ${pieced ? "attribute vec4 aPiece;" : ""} ${kind === "dab" ? "attribute vec4 aCorner; varying vec3 vDab;" : ""} ${kind === "water" ? "attribute vec2 aFlow; varying vec2 vFlow;" : ""}
         varying vec3 vW, vRel, vDrop; varying vec2 vSoak;
-        uniform sampler2D uMask; uniform float uTime, uWind; uniform float uTown[${towns.length + 1}];`)
+        uniform sampler2D uMask, uClock; uniform float uTime, uWind;`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>
         vW = (modelMatrix * vec4(transformed, 1.0)).xyz;
         ${kind === "water" ? "vFlow = aFlow;" : ""}
         ${kind === "dab" ? "vDab = aCorner.xyw;" : ""}
         ${rooted ? `
-        // Each thing has its own moment and its own pace, and a drop that lands somewhere on it.
+        // Nothing happens until a root reaches its foot.
         vDrop = fract(sin(aRoot.x * vec3(12.99, 39.35, 73.16) + aRoot.y * vec3(78.23, 11.14, 52.24)) * 43758.5);
         vRel = vec3(vW.x - aRoot.x, vW.y - aRoot.z, vW.z - aRoot.y) / max(aRoot.w, 0.5);
-        float span = mix(0.09, 0.26, vDrop.x * vDrop.y);
-        float awake = clamp((uTown[int(aPart.x + 0.5)] - aPart.y * (1.0 - span)) / span, 0.0, 1.0);
-        awake = 1.0 - (1.0 - awake) * (1.0 - awake);
-        float soak = aPart.x > ${towns.length - 1}.5 ? texture2D(uMask, ${place("aRoot.xy")}).r : awake;
+        float since = max(texture2D(uClock, vec2(aPart.x, 0.5)).r - aPart.y, texture2D(uMask, ${place("aRoot.xy")}).r * 5.0 - 1.0);
+        ${pieced ? `// Built piece by piece: each drops in, a little askew, and settles.
+        float land = clamp((since - aPiece.w) / 0.62, 0.0, 1.0), back = land - 1.0, in1 = 1.0 + back * back * (2.4 * back + 1.4);
+        { vec3 q = transformed - aPiece.xyz; float tilt = (1.0 - in1) * (vDrop.x - 0.5) * 2.4; q.xy = mat2(cos(tilt), sin(tilt), -sin(tilt), cos(tilt)) * q.xy; transformed = aPiece.xyz + q * step(0.001, land) * (0.35 + 0.65 * in1); }
+        transformed.y += (1.0 - in1) * 1.5;
+        float soak = clamp((since - aPiece.w - 0.3) / 1.3, 0.0, 1.0);` : kind === "line" ? "float soak = clamp((since - 0.9) / 1.8, 0.0, 1.0);" : "float soak = clamp((since - aCorner.w * 0.5) / 1.5, 0.0, 1.0);"}
         vSoak = vec2(soak, clamp((vW.y - aRoot.z) / max(aRoot.w, 0.2), 0.0, 1.0));
-        float wake = smoothstep(0.1, 0.95, soak);
-        transformed.y += (vW.y - aRoot.z) * 0.13 * sin(wake * 9.42) * (1.0 - wake);
         float sway = aPart.z * smoothstep(0.5, 1.0, soak) * uWind;
         transformed.x += sway * 0.1 * sin(uTime * 1.4 + aRoot.x * 0.6 + aRoot.y * 0.45 + vW.y * 0.5);
         transformed.z += sway * 0.06 * sin(uTime * 1.05 + aRoot.y * 0.7 + vW.x);` : ""}`)
@@ -81,7 +84,7 @@ export function inked<M extends T.Material>(m: M, kind: Kind): M {
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", `#include <common>
         varying vec3 vW, vRel, vDrop; varying vec2 vSoak; ${kind === "dab" ? "varying vec3 vDab;" : ""} ${kind === "water" ? "varying vec2 vFlow;" : ""}
-        uniform sampler2D uMask, uNoise; uniform vec3 uPaper, uPencil, uHaze, uSun, uShade; uniform float uKey, uNight, uSnow, uWet, uTime;
+        uniform sampler2D uMask, uNoise, uRoots, uClock; uniform vec3 uPaper, uPencil, uHaze, uSun, uShade; uniform float uKey, uNight, uSnow, uWet, uTime;
         float hash(vec2 p) { return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.5); }`)
       .replace("#include <opaque_fragment>", `#include <opaque_fragment>
         vec4 n = texture2D(uNoise, vW.xz * 0.043 + vW.y * 0.06);
@@ -91,24 +94,26 @@ export function inked<M extends T.Material>(m: M, kind: Kind): M {
         float rim = length(vDab.xy) - 0.78 - (texture2D(uNoise, vDab.xy * 0.13 + vDab.z * 7.3).g - 0.5) * 0.6;
         if (rim > 0.0) discard;` : ""}
         ${kind === "dab" || kind === "card" ? "if (smoothstep(4.0, 9.0, distance(cameraPosition, vW)) < 0.15 + fine.g * 0.8) discard;" : ""}
-        float soak = ${kind === "ground" || kind === "water" ? `texture2D(uMask, ${place("vW.xz")}).r` : kind === "pet" ? "1.0" : "vSoak.x"};
+        float soak = ${kind === "pet" ? "1.0" : rooted ? "vSoak.x" : "0.0"}, wet = 0.0;
+        ${kind === "ground" || kind === "water" ? `
+        // Paint runs along the roots, thin and dark at first, then swells until neighbours touch.
+        vec2 feed = texture2D(uRoots, ${place("vW.xz")} + (fine.rg - 0.5) * 0.0022).rg;
+        float since = texture2D(uClock, vec2(feed.r, 0.5)).r - feed.g + (fine.g - 0.5) * 0.7, dab = texture2D(uMask, ${place("vW.xz")}).r;
+        float k = max(smoothstep(0.0, 0.16, since), smoothstep(0.3, 0.42, dab - (fine.g - 0.5) * 0.4)); wet = 1.0 - smoothstep(0.3, 3.2, max(since, dab * 3.2));` : ""}
         float deep = 1.0;
         ${kind === "line" ? `
         float k = smoothstep(0.4, 0.95, soak);
         // Pencil first; once painted, a broken ink line that comes and goes.
-        gl_FragColor = vec4(mix(uPencil, mix(uShade * 0.42, uPaper * 0.9, uNight * 0.25), k), mix(0.6, 0.12 + 0.5 * smoothstep(0.35, 0.7, fine.g), k));` : `
+        gl_FragColor = vec4(mix(uPencil, mix(uShade * 0.42, uPaper * 0.9, uNight * 0.25), k), mix(0.42, 0.12 + 0.5 * smoothstep(0.35, 0.7, fine.g), k));` : `
         ${kind === "ground" ? `
         // Broad strokes, each laid down whole, in no particular order.
         vec2 bp = vec2(vW.x * 0.88 + vW.z * 0.47, vW.z * 0.88 - vW.x * 0.47); bp.y += (n.r - 0.5) * 2.2;
-        float row = floor(bp.y * 1.15); float col = floor(bp.x * 0.3 + hash(vec2(row, 3.0)) * 7.0);
-        float k = smoothstep(0.0, 0.12, soak * 1.3 - hash(vec2(col, row)) * 0.72 - 0.1 - texture2D(uNoise, bp * vec2(0.05, 0.3)).b * 0.24);
-        float lap = smoothstep(0.42, 0.5, abs(fract(bp.y * 1.15) - 0.5));` : kind === "water" ? `
-        float k = smoothstep(0.0, 0.14, soak * 1.25 - texture2D(uNoise, vec2(vFlow.x * 0.03, vFlow.y * 0.5)).b * 0.75 - 0.08);` : kind === "pet" ? "float k = 1.0;" : `
+                float lap = smoothstep(0.42, 0.5, abs(fract(bp.y * 1.15) - 0.5));` : kind === "water" ? "" : kind === "pet" ? "float k = 1.0;" : `
         // Colour blooms outward from two drops: a pale wash, then a deeper one inside it.
         float d1 = distance(vRel, vec3(vDrop.x - 0.5, vDrop.y, vDrop.z - 0.5) * 0.9), d2 = distance(vRel, vec3(vDrop.z - 0.5, vDrop.x, 0.5 - vDrop.y) * 0.9) + 0.3;
         float reach = soak * 2.9 - 0.42 - (1.0 - exp(-1.1 * min(d1, d2))) - (n.r - 0.5) * 0.5 - (fine.g - 0.5) * 0.34 ${kind === "dab" ? "- vDab.z * 0.6" : ""};
         float k = smoothstep(0.0, 0.1, reach); deep = smoothstep(0.1, 0.75, reach);`}
-        vec3 pigment = diffuseColor.rgb; ${kind === "card" || kind === "dab" ? "pigment = mix(mix(vec3(dot(pigment, vec3(0.3, 0.59, 0.11))), pigment, 0.95), vec3(0.93, 0.89, 0.82), 0.17);" : ""} float lum = dot(pigment, vec3(0.3, 0.59, 0.11));
+        vec3 pigment = diffuseColor.rgb; ${kind === "card" || kind === "dab" ? "pigment = mix(mix(vec3(dot(pigment, vec3(0.3, 0.59, 0.11))), pigment, 0.95), vec3(0.93, 0.89, 0.82), 0.08);" : ""} float lum = dot(pigment, vec3(0.3, 0.59, 0.11));
         ${kind === "lamp" ? `
         // Glass by day, lamplight by night.
         vec3 wash = mix(mix(pigment, vec3(0.6, 0.72, 0.8), 0.62) * uSun * 0.9, pigment * 1.12, smoothstep(0.12, 0.6, uNight));` : `
@@ -129,8 +134,9 @@ export function inked<M extends T.Material>(m: M, kind: Kind): M {
         wash = mix(wash, mix(uHaze, uSun, 0.5), smoothstep(0.66, 0.78, s2) * 0.4 * smoothstep(0.42, 0.6, n.r));
         wash = mix(wash, wash * wash, smoothstep(0.72, 0.98, side + (n.g - 0.5) * 0.3) * 0.5);` : ""}
         // Pigment pools in some places and thins out in others.
-        float pool = 1.0 + (n.r - 0.5) * 0.95 + (fine.g - 0.5) * 0.55 + 0.25 * uWet;
+        float pool = 1.0 + (n.r - 0.5) * 0.6 + (fine.g - 0.5) * 0.26 + 0.25 * uWet;
         wash -= (wash - wash * wash) * (pool - 1.0) * ${kind === "lamp" ? "0.3" : "0.7"};
+        ${kind === "ground" || kind === "water" ? "wash = mix(wash, wash * wash * 1.05, 0.55 * wet);" : ""}
         wash = mix(mix(wash, uPaper, 0.52), wash, deep);
         wash *= 1.0 - 0.3 * k * (1.0 - k) * 4.0;
         ${kind === "dab" ? "wash = mix(wash, wash * wash, 0.35 * smoothstep(-0.16, -0.02, rim));" : ""}
@@ -144,6 +150,16 @@ export function inked<M extends T.Material>(m: M, kind: Kind): M {
   };
   return m;
 }
+
+/** Shadows of things under construction, moved like the things themselves. */
+export const shadowed = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide });
+shadowed.onBeforeCompile = (s) => {
+  s.uniforms.uClock = ink.uClock;
+  s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aPart; attribute vec4 aPiece; uniform sampler2D uClock;")
+    .replace("#include <begin_vertex>", `#include <begin_vertex>
+      float land = clamp((texture2D(uClock, vec2(aPart.x, 0.5)).r - aPart.y - aPiece.w) / 0.62, 0.0, 1.0);
+      transformed = aPiece.xyz + (transformed - aPiece.xyz) * land; transformed.y += (1.0 - land) * (1.0 - land) * 1.5;`);
+};
 
 /* ---- the easel: the finished picture on a sheet of paper ---- */
 export function easel(renderer: T.WebGLRenderer) {
@@ -160,9 +176,9 @@ export function easel(renderer: T.WebGLRenderer) {
         vec2 slow = texture2D(uNoise, q * 0.0013).rg - 0.5, quick = texture2D(uNoise, q * 0.0062 + 0.3).rg - 0.5;
         vec4 grain = texture2D(uNoise, q * 0.0056);
         // The hand is never perfectly steady.
-        vec2 uv = vUv + (slow * 9.0 + quick * 3.4) * px;
+        vec2 uv = vUv + (slow * 4.0 + quick * 1.4) * px;
         vec4 here = texture2D(tScene, uv);
-        float k = here.a, wet = 1.1 + 2.6 * smoothstep(0.42, 0.72, slow.r + 0.5);
+        float k = here.a, wet = 0.8 + 1.2 * smoothstep(0.42, 0.72, slow.r + 0.5);
         vec3 near = here.rgb, wide = vec3(0.0);
         for (int i = 0; i < 6; i++) {
           float a = float(i) * 1.0472 + 0.4; vec2 d = vec2(cos(a), sin(a));
@@ -170,17 +186,17 @@ export function easel(renderer: T.WebGLRenderer) {
           wide += texture2D(tScene, uv + d.yx * px * 5.5).rgb;
         }
         near /= 7.0; wide /= 6.0;
-        vec3 c = mix(here.rgb, near, 0.6 * k);
+        vec3 c = mix(here.rgb, near, 0.35 * k);
         // Pigment is pushed to the border of a wash and dries darker there.
-        float rim = clamp((lum(wide) - lum(c)) * 2.8, 0.0, 0.6);
-        float density = k * (rim + (grain.a - 0.5) * 0.62 + (slow.g) * 0.35);
+        float rim = clamp((lum(wide) - lum(c)) * 2.0, 0.0, 0.42);
+        float density = k * (rim + (grain.a - 0.5) * 0.2 + (slow.g) * 0.2);
         c -= (c - c * c) * density;
         // Dry brush: the tooth of the paper shows through thin paint and pencil.
-        c = mix(c, uPaper, smoothstep(0.6, 0.95, grain.a) * mix(0.42, 0.1, k));
+        c = mix(c, uPaper, smoothstep(0.6, 0.95, grain.a) * mix(0.3, 0.03, k));
         // The painting stops short of the sheet's edge.
         vec2 e = min(q, uSize - q); float border = min(e.x, e.y) - 5.0 - (texture2D(uNoise, q * 0.004).g - 0.3) * 14.0;
         c = mix(uPaper, c, smoothstep(0.0, 3.0, border));
-        c *= 0.985 + 0.03 * grain.a;
+        c *= 0.993 + 0.014 * grain.a;
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
       }`,
