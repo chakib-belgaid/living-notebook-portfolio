@@ -280,12 +280,35 @@ const game: Make = (g) => {
   pile.forEach((t, i) => t && tile(-0.64 + (i % 4) * 0.325, 0.33 + Math.floor(i / 4) * 0.32, t[0], t[1])); tile(0.01, 1.72, c.blue, "7");
   s.mesh(g);
 };
+/** A hedge maze on a tilted board. One wire finds its way through, from a battery to a light. */
+const maze: Make = (g) => {
+  const s = new Sheet(), w = new Sheet(), k = 0.44, W = 6, H = 4, lean = 0.62, C = Math.cos(lean), S = Math.sin(lean);
+  /** A point on the board: along it, up it, and off its face. */
+  const on = (u: number, v: number, off: number): Point => [(u - W / 2) * k, 0.28 + v * k * S + off * C, (H / 2 - v) * k * C + off * S];
+  const slab = (u: number, v: number, a: number, b: number, lo: number, hi: number, color: number) => {
+    const q = [[u, v], [u + a, v], [u + a, v + b], [u, v + b]], at = (i: number, h: number) => on(q[i % 4][0], q[i % 4][1], h);
+    s.quad(at(0, hi), at(1, hi), at(2, hi), at(3, hi), color, 1.05); for (let i = 0; i < 4; i++) s.quad(at(i, lo), at(i + 1, lo), at(i + 1, hi), at(i, hi), color, i % 2 ? 0.86 : 0.93);
+  };
+  slab(-0.22, -0.22, W + 0.44, H + 0.44, -0.14, 0, c.wood); slab(-0.1, -0.1, W + 0.2, H + 0.2, 0, 0.02, 0xf4f0e2);
+  for (const u of [0.2, W - 0.2]) { const top = on(u, H, -0.1); s.rod([top[0], 0, top[2] - 0.1], top, 0.07, 0.07, c.wood, 5); }
+  const way: [number, number][] = [[0, 0], [1, 0], [1, 1], [1, 2], [0, 2], [0, 3], [1, 3], [2, 3], [2, 2], [2, 1], [3, 1], [3, 0], [4, 0], [5, 0], [5, 1], [4, 1], [4, 2], [4, 3], [5, 3]];
+  const key = (a: number[], b: number[]) => [a, b].map(String).sort().join("|"), open = new Set(way.slice(1).map((p, i) => key(way[i], p)));
+  for (const [a, b] of [[[0, 1], [0, 0]], [[2, 0], [2, 1]], [[3, 2], [3, 1]], [[3, 3], [3, 2]], [[5, 2], [5, 3]]]) open.add(key(a, b)); // dead ends
+  const t = 0.16, hedge = (u: number, v: number, a: number, b: number) => slab(u - t / 2, v - t / 2, a + t, b + t, 0.02, 0.24, (u * 3 + v * 5) % 2 ? c.sage : 0x86ab86);
+  hedge(0, 0, W, 0); hedge(0, H, W, 0); hedge(0, 0, 0, H); hedge(W, 0, 0, H);
+  for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) { if (x + 1 < W && !open.has(key([x, y], [x + 1, y]))) hedge(x + 1, y, 0, 1); if (y + 1 < H && !open.has(key([x, y], [x, y + 1]))) hedge(x, y + 1, 1, 0); }
+  way.slice(1).forEach((p, i) => { const q = way[i], u = Math.min(p[0], q[0]) + 0.43, v = Math.min(p[1], q[1]) + 0.43; slab(u, v, Math.abs(p[0] - q[0]) + 0.14, Math.abs(p[1] - q[1]) + 0.14, 0.02, 0.07, c.coral); });
+  slab(0.2, 0.26, 0.5, 0.48, 0.02, 0.42, c.deep); slab(0.7, 0.4, 0.1, 0.2, 0.1, 0.32, c.gold);
+  const foot = on(5.5, 3.5, 0.02), bulb = on(5.5, 3.5, 0.34); s.rod(foot, bulb, 0.13, 0.13, c.iron, 7);
+  const [x, y, z] = bulb; w.rod([x, y, z], [x, y + 0.26, z], 0.13, 0.3, glass, 9).rod([x, y + 0.26, z], [x, y + 0.5, z], 0.3, 0.2, glass, 9).rod([x, y + 0.5, z], [x, y + 0.6, z], 0.2, 0.02, glass, 9);
+  s.mesh(g); w.mesh(g, lit);
+};
 /** What a new project can put up: how tall it is, the room it needs and what the red sheet folds into there. */
 const objects: Record<Shelf, { make: Make; pin: number; room: number; fold: Fold; size?: number }> = {
   books: { make: books(21, 7), pin: 2.3, room: 0.9, fold: "book", size: 1.1 }, camera: { make: camera, pin: 2.2, room: 0.8, fold: "flat", size: 1.1 }, cards: { make: table, pin: 3.2, room: 1.3, fold: "fan", size: 1.1 },
   chart: { make: (g) => { meterTower(g); const h = new T.Group(); h.position.set(0, 3.29, 0.51); h.rotation.z = -0.5; needle(h); g.add(h); }, pin: 4.6, room: 0.9, fold: "trace" },
   dome: { make: dome(1.2), pin: 2.1, room: 1.2, fold: "globe" }, game: { make: game, pin: 3, room: 0.95, fold: "fan" }, gate: { make: wall(1.1, 2.1, c.plum, 0.31), pin: 3.3, room: 1.4, fold: "stairs" }, horn: { make: horn, pin: 2.7, room: 0.9, fold: "fan", size: 1.2 }, lighthouse: { make: lighthouse, pin: 4.6, room: 1, fold: "flat", size: 1.05 },
-  monitor: { make: monitor, pin: 2.7, room: 1.4, fold: "heart" }, phone: { make: phone, pin: 2.5, room: 0.8, fold: "fan" }, rocket: { make: rocket, pin: 3.6, room: 0.8, fold: "plane", size: 1.2 }, tower: { make: tower, pin: 4.2, room: 1.2, fold: "stairs" }, workbench: { make: workbench, pin: 2.4, room: 1.2, fold: "plane" },
+  maze: { make: maze, pin: 2.7, room: 1.15, fold: "trace" }, monitor: { make: monitor, pin: 2.7, room: 1.4, fold: "heart" }, phone: { make: phone, pin: 2.5, room: 0.8, fold: "fan" }, rocket: { make: rocket, pin: 3.6, room: 0.8, fold: "plane", size: 1.2 }, tower: { make: tower, pin: 4.2, room: 1.2, fold: "stairs" }, workbench: { make: workbench, pin: 2.4, room: 1.2, fold: "plane" },
 };
 
 export function buildWorld(scene: T.Scene, arrivals: Arrival[] = []) {
@@ -382,7 +405,7 @@ export function buildWorld(scene: T.Scene, arrivals: Arrival[] = []) {
       const gap = (x: number, z: number) => Math.min(...taken.map(([p, q, w]) => Math.hypot(p - x, q - z) - w), ...ways.map(([p, q]) => Math.hypot(p - x, q - z) - 0.3), ...lamps.map(([p, q]) => Math.hypot(p - x, q - z) - 0.4));
       const best = (from: [number, number], to: [number, number], score: (x: number, z: number) => number) => { let top = -Infinity, at: [number, number] = from; for (let x = from[0]; x <= to[0]; x += 0.4) for (let z = from[1]; z <= to[1]; z += 0.4) { const s = score(x, z); if (s > top) { top = s; at = [x, z]; } } return at; };
       // Further back or far to the side, it would be hidden or out of the picture.
-      const [x, z] = best([-3.6, -4.4], [6.2, 4.4], (x, z) => Math.min(0.3, gap(x, z) - room) * 4 + z * 0.12 - Math.abs(x - 1) * 0.16 - Math.max(0, x - 4) * 0.35);
+      const [x, z] = best([-3.6, -4.4], [6.2, 6.4], (x, z) => Math.min(0.3, gap(x, z) - room) * 4 + z * 0.12 - Math.abs(x - 1) * 0.16 - Math.max(0, x - 4) * 0.35 - Math.max(0, z - 4.4) * Math.max(0, x + 0.6) * 0.3);
       const g = new T.Group(); g.position.copy(spot(x, z)); g.rotation.y = v.yaw + f; g.scale.setScalar(size); o.make(g); pour(g, b); taken.push([x, z, room]);
       const [sx, sz] = best([x - 2.4, z + 0.4], [x + 2.4, z + 2.2], (p, q) => Math.min(0.2, gap(p, q) - 0.6) * 4 - Math.abs(Math.abs(p - x) - 1.9) - Math.abs(q - z - 1) * 0.4);
       living.push({ id: a.id, town: n, at: spot(x, z), pin: o.pin * size, fold: o.fold, sheet: spot(sx, sz), size: 0.6 }); taken.push([sx, sz, 1]);

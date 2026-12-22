@@ -11,7 +11,7 @@ export const places = [
 export const keys = places.map((p) => p.key) as [string, ...string[]];
 
 /** Ready-made objects a new project can put up in its town. Their drawings are in towns.ts. */
-export const shelf = ["books", "camera", "cards", "chart", "dome", "game", "gate", "horn", "lighthouse", "monitor", "phone", "rocket", "tower", "workbench"] as const;
+export const shelf = ["books", "camera", "cards", "chart", "dome", "game", "gate", "horn", "lighthouse", "maze", "monitor", "phone", "rocket", "tower", "workbench"] as const;
 export type Shelf = (typeof shelf)[number];
 /** A project that found its own place in a town, as the page tells the valley. */
 export type Arrival = { id: string; town: number; stands: Shelf };

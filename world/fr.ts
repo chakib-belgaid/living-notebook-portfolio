@@ -67,6 +67,10 @@ const words: Record<string, string> = {
 
   "Model weights": "Poids du modèle",
 
+  /* Circuitmaze */
+  "Diagram. Seven levels in a tree. The player starts at level 4. A miss leads to level 2 and a pass to level 6, then on to levels 1, 3, 5 or 7. A very high or very low score crosses between levels 2 and 6.": "Schéma. Sept niveaux dans un arbre. On commence au niveau 4. Un échec mène au niveau 2 et une réussite au niveau 6, puis aux niveaux 1, 3, 5 ou 7. Un score très haut ou très bas fait passer entre les niveaux 2 et 6.",
+  "Level 4": "Niveau 4", missed: "raté", passed: "réussi", "by a lot": "de loin",
+
   /* the greenhouse */
   "What I write down, and smaller things that grew here.": "Ce que je note, et de plus petites choses qui ont poussé ici.",
   "Per-server filters for mcpfs": "Des filtres par serveur pour mcpfs", ", a proposal to OpenAI’s tool": ", une proposition pour l’outil d’OpenAI", ", a different sound for each kind of app": ", un son différent pour chaque type d’application", ", backgrounds from symmetry": ", des fonds nés de la symétrie",
