@@ -1,26 +1,37 @@
 ---
-import "../world.css";
-import { pages } from "../posts";
-const latest = (await pages()).slice(0, 4);
+import "../../world.css";
+import French from "../../French.astro";
+import Head from "../../Head.astro";
+import { pages } from "../../posts";
+export const getStaticPaths = () => [{ params: { lang: undefined } }, { params: { lang: "fr" } }];
+const latest = (await pages()).slice(0, 4), fr = Astro.currentLocale === "fr", folder = !!process.env.FOLDER;
+const about = fr
+  ? { title: "Chakib Belgaid, ingénieur IA appliquée et produit", description: "Une vallée peinte à l’aquarelle, et sept lieux qui s’éveillent à votre passage. Chacun vient d’un projet : mesure de l’énergie, IA locale, agents, jeux. Par Chakib Belgaid, docteur en génie logiciel." }
+  : { title: "Chakib Belgaid, applied AI and product engineer", description: "A valley in watercolor, and seven towns that wake as you pass. Each one comes from a project: energy measurement, local AI, agents, games. By Chakib Belgaid, Ph.D. in software engineering." };
+const person = { "@type": "Person", name: "Chakib Belgaid", url: Astro.site!.href, jobTitle: "Applied AI and product engineer", sameAs: ["https://github.com/chakib-belgaid", "https://github.com/whisperbook-app", "https://www.linkedin.com/in/chakib-belgaid/", "https://huggingface.co/chakibmed"] };
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang={fr ? "fr" : "en"}>
 <head>
-<meta charset="utf-8" />
-<title>A sketched world</title>
-<meta name="claude:search" content="A portfolio as a small world in watercolour and ink. Scrolling paddles a red paper canoe down a winding river, and seven towns wake as it comes near. Each town is built from one project in energy measurement, local AI, agents or games. The canoe can unfold into wings for free exploration. Days pass, the weather is live, there is music, and a cloud counts the carbon. Prototype of a personal website." />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="Chakib Belgaid, applied AI and product engineer with a Ph.D. in software engineering. A watercolour world that wakes as you explore it." />
+<Head {...about} path={fr ? "/fr/" : "/"} share={`/assets/social/home-${fr ? "fr" : "en"}.jpg`} facts={person} both />
+{folder && <meta name="claude:search" content="A portfolio as a small world in watercolor and ink. Scrolling paddles a red paper canoe down a winding river, and seven towns wake as it comes near. Each town is built from one project in energy measurement, local AI, agents or games. The canoe can unfold into wings for free exploration. Days pass, the weather is live, there is music, and a cloud counts the carbon. In English and French, with case studies and writing." />}
+{!fr && !folder && <script is:inline>
+  // French for who asked for it before, or whose browser speaks it. The choice made with the link in the header wins.
+  { const asked = new URLSearchParams(location.search).get("lang"), key = "notebook:locale"; let kept = null;
+    try { if (asked === "en" || asked === "fr") localStorage.setItem(key, asked); kept = localStorage.getItem(key); } catch {}
+    if ((asked ?? kept ?? navigator.language ?? "").startsWith("fr")) location.replace("/fr/" + location.hash); }
+</script>}
 </head>
 <body>
+<French>
 <div id="scene">
-  <canvas id="stage" role="img" aria-label="A winding river valley with seven small towns, in watercolour and ink. Each town wakes as you come near."></canvas>
+  <canvas id="stage" role="img" aria-label="A winding river valley with seven small towns, in watercolor and ink. Each town wakes as you come near."></canvas>
   <div id="pins"></div>
   <p id="place" aria-live="polite"></p>
   <button id="show" type="button">About this town</button>
 </div>
 <header>
-  <a class="name" href="./">Chakib Belgaid<span>Applied AI and product engineer, Ph.D.</span></a>
+  <a class="name" href="/">Chakib Belgaid<span>Applied AI and product engineer, Ph.D.</span></a>
   <details id="places">
     <summary>Places</summary>
     <nav aria-label="Places">
@@ -30,12 +41,13 @@ const latest = (await pages()).slice(0, 4);
       <p>The three gates</p><a href="#leastward">Leastward</a>
       <p>The red quarter</p><a href="#areobot">Areobot</a><a href="#innovation">Innovation engine</a>
       <p>The pop-up valley</p><a href="#wings">Borrowed Wings</a><a href="#shapes">Borrowed Shapes</a>
-      <p>The greenhouse</p><a href="#notebook">Loose pages</a><a href="#contact">Write to me</a><a class="cv" href="https://chakibbelgaid.com/resume/chakib-belgaid-product-engineer-en.pdf">CV</a>
+      <p>The greenhouse</p><a href="#notebook">Loose pages</a><a href="#contact">Write to me</a><a class="cv" href="/resume/chakib-belgaid-product-engineer-en.pdf">CV</a>{fr ? <a class="cv" data-tongue href="/?lang=en" lang="en" hreflang="en">English</a> : <a class="cv" data-tongue href="/fr/" lang="fr" hreflang="fr">Français</a>}
     </nav>
   </details>
   <a class="wide" href="/writing/">Writing</a>
   <a class="wide" href="#contact">Contact</a>
-  <a class="wide" href="https://chakibbelgaid.com/resume/chakib-belgaid-product-engineer-en.pdf">CV</a>
+  <a class="wide" href="/resume/chakib-belgaid-product-engineer-en.pdf">CV</a>
+  {fr ? <a class="wide" data-tongue href="/?lang=en" lang="en" hreflang="en">English</a> : <a class="wide" data-tongue href="/fr/" lang="fr" hreflang="fr">Français</a>}
 </header>
 <div id="trail" role="group" aria-label="Your painting so far"></div>
 <section id="finish" aria-labelledby="finish-title">
@@ -127,7 +139,7 @@ const latest = (await pages()).slice(0, 4);
 <article id="notebook"><h2>Loose pages</h2><p class="ask">What I write down, and smaller things that grew here.</p>
   
   
-  <div class="more"><div><ul>{latest.map((p) => <li><a href={`/writing/${p.id}/`}>{p.data.title}</a></li>)}
+  <div class="more"><div><ul>{latest.map((p) => <li><a href={`/writing/${p.id}/`} lang="en">{p.data.title}</a></li>)}
   <li><a href="https://github.com/openai/mcpfs/pull/39">Per-server filters for mcpfs</a>, a proposal to OpenAI’s tool</li>
   <li><a href="https://github.com/chakib-belgaid/earcons">Earcons</a>, a different sound for each kind of app</li>
   <li><a href="https://chakibbelgaid.com/fractal-brushes/">Fractal Brushes</a>, backgrounds from symmetry</li></ul>
@@ -151,6 +163,7 @@ const latest = (await pages()).slice(0, 4);
   <button id="still" type="button"><i>Pause </i>motion</button>
   <p class="fly">Press and hold where you want to go<span>, or use the arrow keys</span>.</p>
 </footer>
-<script>import "../main";</script>
+</French>
+<script>import "../../main";</script>
 </body>
 </html>

@@ -1,0 +1,84 @@
+---
+title: MCQ Scan
+ask: Que peut faire un agent IA, et qui le décide ?
+description: "Chez MCQ Scan, je pilote une plateforme no-code où plusieurs agents IA parcourent le workflow d’un client. Une bonne partie du travail consiste à décider ce qu’ils n’ont pas le droit de faire."
+town: { id: leastward, place: Les trois portes, at: 38 }
+order: 3
+updated: 2026-12-22
+part: "Lead AI Engineer, depuis 2024. J’ai piloté l’architecture, le code et le déploiement, et je coordonne une équipe technique de deux personnes sous la responsabilité du CTO."
+state: "Travail professionnel. Le code, les installations des clients et les données d’évaluation sont privés : c’est donc mon propre récit, pas un audit."
+figures:
+  - { n: "97 %", of: "des requêtes de Store Chat avaient une structure valide, dans notre évaluation interne." }
+  - { n: "95 %", of: "des attributs, pris un par un, avaient le bon sens, dans la même évaluation." }
+  - { n: "60 %", of: "de temps en moins entre la demande et le résultat, selon nos mesures internes." }
+links:
+  - { label: Leastward, href: "https://leastward.dev/" }
+  - { label: Code source de Leastward, href: "https://github.com/Mcqscan/leastward" }
+  - { label: Site de l’entreprise, href: "https://mcq-scan.com/" }
+---
+
+import French from "../../French.astro";
+import Graph from "./graph.svg";
+import Token from "./Token.astro";
+
+Des agences de publicité voulaient automatiser leurs campagnes et leurs opérations quotidiennes avec des agents IA, sans écrire de code. Mon travail relie les morceaux : les workflows qu’elles dessinent, les modèles, l’interface, et un déploiement qui tient.
+
+Un agent qui peut agir a besoin de limites. Un prompt peut les demander. Je préfère des limites que le modèle ne peut pas contourner en parlant.
+
+<span id="agentdiet"></span>
+
+## Des droits qui ne font que rétrécir
+
+J’ai lancé chez MCQ Scan un projet nommé AgentDiet, devenu Leastward. Un agent porte un jeton signé qui liste ses droits. Il peut transmettre un jeton plus petit, jamais plus grand, et la vérification a lieu là où l’outil s’exécute.
+
+<Token />
+
+J’ai conçu le modèle d’autorisation, réalisé le démonstrateur en Python et rédigé la proposition, de l’analyse de marché au budget. Le projet a obtenu en 2026 une subvention Hyper Open X, financée par France 2030.
+
+Le démonstrateur a vérifié des autorisations simulées. Fonctionner avec les protocoles MCP et A2A est l’objectif du projet.
+
+<span id="store-chat"></span>
+
+## Un assistant qui ne peut pas inventer une valeur
+
+Store Chat aide à acheter des vêtements. Quand un modèle remplit une requête, il peut inventer une valeur que la boutique ne connaît pas.
+
+On ne lui en laisse donc pas l’occasion. J’ai comparé les outils qui restreignent ce qu’un modèle peut écrire, et intégré LM Format Enforcer pour que seules les valeurs autorisées sortent. Pydantic vérifie ensuite que la requête a du sens pour le métier. Le modèle est un Llama 3.1 8B que j’ai affiné et que nous faisons tourner nous-mêmes.
+
+Un formulaire valide peut rester une mauvaise réponse. C’est pour cela que la page commence par deux nombres : 97 % pour la forme, 95 % pour le sens.
+
+## Moins d’attente
+
+<figure class="drawn"><French><Graph /></French><figcaption>Un croquis de l’idée, pas le vrai workflow d’un client.</figcaption></figure>
+
+Les étapes s’attendaient les unes les autres. J’ai dessiné ce qui dépend vraiment de quoi, lancé le reste côte à côte, confié les étapes simples à des modèles plus petits et mis en cache les appels répétés. Le temps entre la demande et le résultat a baissé de 60 %.
+
+J’ai aussi construit le suivi qui montre, pour chaque étape, les tokens, le délai, le coût et les appels d’outils.
+
+## Livrer sans le code source
+
+Un client voulait l’application dans son propre Google Cloud. Nous voulions la livrer sans remettre le code source. La première idée était une machine virtuelle, et elle a créé des frictions d’accès et de sécurité.
+
+Je l’ai empaquetée en logiciel compilé, qui tourne en serverless dans le cloud du client. Il l’héberge, et le code source reste chez nous. Ce n’est pas un verrou : du code compilé peut toujours faire l’objet d’une rétro-ingénierie.
+
+<details>
+<summary>La plateforme</summary>
+
+<ol class="steps">
+<li><b>Workflow.</b> Le client le construit sans code.</li>
+<li><b>API et interface.</b> Elles en font du travail à exécuter.</li>
+<li><b>Agents.</b> Ils sont plusieurs à se partager les étapes.</li>
+<li><b>Sortie vérifiée.</b> Chaque réponse doit respecter son schéma.</li>
+<li><b>Cloud.</b> Google Cloud Run, déployé par la CI.</li>
+</ol>
+
+</details>
+<details>
+<summary>Mes autres travaux</summary>
+
+- **Déploiement :** Cloud Run, Docker, GitHub Actions, Artifact Registry et Secret Manager.
+- **Génération d’images :** Qwen-Image-Edit-2509 et ControlNet, sur des GPU loués chez Vast.ai derrière un reverse proxy.
+- **Exploitation :** des alertes quand un service ne répond plus.
+- **Le modèle de Store Chat :** Llama 3.1 8B avec LoRA, servi par vLLM. J’ai intégré le décodage contraint, sans écrire mon propre sampler.
+
+</details>

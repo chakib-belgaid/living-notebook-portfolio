@@ -17,7 +17,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const base = process.env.TEST_URL || 'http://127.0.0.1:5199';
-const out = fileURLToPath(new URL('../.qa/visuals/', import.meta.url));
+const out = fileURLToPath(new URL('../../.qa/visuals/', import.meta.url));
 const chapters = ['intro', 'work', 'bplog', 'whisperbook', 'energy-tools', 'mcq-scan', 'about', 'contact'];
 const layouts = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },

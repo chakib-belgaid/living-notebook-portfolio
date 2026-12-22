@@ -1,0 +1,83 @@
+---
+title: Wattch
+ask: Que coûte un logiciel quand il tourne ?
+description: "Un petit démon lit les compteurs d’énergie du matériel. Votre code, vos tests et votre profileur lui demandent ce qu’ils ont consommé, et aucun d’eux ne tourne jamais en root."
+town: { id: wattch, place: L’observatoire, at: 62 }
+order: 1
+updated: 2026-12-22
+part: "J’ai conçu la séparation entre démon et clients, le protocole et la validation. Le Rust a été développé avec l’aide d’assistants IA : je lis et comprends Rust, et Python est mon langage le plus solide."
+state: "Version 0.6.2, en développement actif, Apache 2.0. Le protocole peut encore changer avant la 1.0."
+figures:
+  - { n: "19", of: "études indépendantes ont mené des expériences avec pyRAPL et pyJoules, les bibliothèques dont Wattch est issu." }
+  - { n: "1", of: "seul processus a le droit de lire le matériel. Tout le reste lui demande par une socket." }
+links:
+  - { label: Documentation, href: "https://chakibbelgaid.com/wattch/" }
+  - { label: Code source, href: "https://github.com/chakib-belgaid/wattch" }
+  - { label: Les études, href: "https://chakibbelgaid.com/wattch/research-impact" }
+---
+
+import French from "../../French.astro";
+import Daemon from "./daemon.svg";
+import Meter from "./Meter.astro";
+
+Sachez ce que vous avez mesuré avant d’optimiser. Cette idée a commencé avec pyRAPL, que j’ai conçu pour observer l’énergie consommée par des expériences Python. Les GPU et d’autres sources nous ont menés à pyJoules.
+
+Puis lire les compteurs s’est mis à demander des droits particuliers. Personne ne devrait lancer ses tests en root pour savoir ce qu’ils coûtent. Wattch coupe donc le travail en deux.
+
+## Un seul processus a la clé
+
+<figure class="drawn"><French><Daemon /></French><figcaption>Un seul petit processus touche au matériel. Les autres demandent.</figcaption></figure>
+
+Le démon lit des valeurs brutes, les horodate et les transmet. Il ne soustrait jamais de référence, ne compare pas deux versions et ne donne aucun conseil. Cette partie revient aux clients : une trace enregistrée aujourd’hui pourra être relue demain avec une meilleure idée.
+
+## Les compteurs ne s’expliquent pas tout seuls
+
+Un compteur d’énergie ne fait que monter, comme celui de la maison. Votre consommation, c’est le relevé d’après moins le relevé d’avant. Le piège est dans ce que vous additionnez.
+
+<Meter />
+
+C’est pourquoi chaque relevé de Wattch vient avec une description : son unité, s’il s’accumule, et dans quel autre relevé il est déjà compris. Le client Python s’en sert pour écarter du total les relevés imbriqués.
+
+## Du compteur à la réponse
+
+<ol class="steps">
+<li><b>Source.</b> RAPL sous Linux, NVIDIA, macOS, ou des relevés inventés pour les tests.</li>
+<li><b>Démon.</b> Il lit, horodate et numérote chaque échantillon.</li>
+<li><b>Socket.</b> Un protocole strict et versionné, qui ne quitte pas la machine.</li>
+<li><b>Client.</b> Une ligne de commande, ou une bibliothèque pour Python, Java, JavaScript et Go.</li>
+<li><b>Trace.</b> Ce qui a été mesuré, les échantillons bruts, et de quoi les rejouer.</li>
+</ol>
+
+Par-dessus viennent les tests d’énergie : des tests unitaires qui peuvent échouer parce qu’une fonction a consommé trop de joules, avec une vue dans VS Code.
+
+## Tester sans wattmètre
+
+Le matériel est bruité : un test qui le lit peut échouer sans raison. Un second démon parle le même protocole à partir d’un scénario, et raconte toujours la même histoire :
+
+```bash
+cargo run -p wattch-testd -- --scenario examples/scenarios/laptop_cpu_gpu_nested.json
+```
+
+Ces relevés sont inventés, et étiquetés comme tels. Ils prouvent que le chemin fonctionne et ne disent rien d’une vraie machine.
+
+## Ce que je ne peux pas encore affirmer
+
+- Il n’y a pas encore de mesure reproductible du surcoût face à un lecteur natif.
+- Un compteur couvre une puce entière pendant un intervalle, avec tout ce qui y tourne. Le profileur Python répartit ce total selon le temps, et le dit. Il ne mesure pas directement un processus.
+- Les puces graphiques autres que celles de NVIDIA ne sont pas prises en charge.
+
+<details>
+<summary>Ce que j’ai écarté</summary>
+
+- **Laisser chaque outil lire les compteurs lui-même.** Le privilège se répandrait partout. Une socket Unix est une frontière étroite, que l’on peut auditer.
+- **Un démon malin.** Références, joules par token, scores et conseils restent en dehors de la partie qui enregistre.
+
+</details>
+<details>
+<summary>Comment c’est vérifié</summary>
+
+- Les sources inconnues, les unités invalides et les échantillons dans le désordre sont rejetés.
+- Le démon de test suit le même protocole que le vrai, avec des scénarios fixes.
+- La CI lance les suites Rust, Python, Java, JavaScript, Go et celle de l’extension, et traite les avertissements de Clippy comme des erreurs.
+
+</details>

@@ -2,12 +2,12 @@
 // Run: node --test tests/narrative-model.test.mjs (Node strips the types).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chapterIds, resolveFragment, nextChapterId, activeNavHref, fragmentAliases, chapterOrder } from '../src/narrative/model.ts';
-import { chapters } from '../src/narrative/content.ts';
-import { hrefForTarget, inPageDestination, isCaseLink } from '../src/navigation.ts';
-import { sceneCues } from '../src/narrative/scene-adapter.ts';
-import { viewMode, motionPreference, liveByDefault, qualityChoice, qualityFor, detailFor } from '../src/narrative/preferences.ts';
-import { parseReturnRecord, parseRestoreRecord, returnQuery, caseKey, CASE_PATH, RESTORE_TTL_MS } from '../src/narrative/return-state.ts';
+import { chapterIds, resolveFragment, nextChapterId, activeNavHref, fragmentAliases, chapterOrder } from '../../src/narrative/model.ts';
+import { chapters } from '../../src/narrative/content.ts';
+import { hrefForTarget, inPageDestination, isCaseLink } from '../../src/navigation.ts';
+import { sceneCues } from '../../src/narrative/scene-adapter.ts';
+import { viewMode, motionPreference, liveByDefault, qualityChoice, qualityFor, detailFor } from '../../src/narrative/preferences.ts';
+import { parseReturnRecord, parseRestoreRecord, returnQuery, caseKey, CASE_PATH, RESTORE_TTL_MS } from '../../src/narrative/return-state.ts';
 
 test('resolveFragment: empty and #intro are the opening', () => {
   assert.deepEqual(resolveFragment(''), { chapter: 'intro', target: 'intro' });

@@ -1,0 +1,21 @@
+---
+import Page from "../Page.astro";
+import Sprout from "../Sprout.astro";
+import { studies } from "../posts";
+const all = await studies("en");
+---
+<Page title="Page not found" description="This page doesn’t exist, or doesn’t anymore." path="/404.html" hidden>
+<main id="text">
+  <Sprout name="lost" />
+  <article>
+    <h1>This branch ends here.</h1>
+    <p class="lead">This page doesn’t exist, or doesn’t anymore.</p>
+    <p lang="fr">Cette page n’existe pas, ou plus. <a href="/fr/">Aller à la vallée, en français</a></p>
+    <ul>
+      <li><a href="/">The valley</a></li>
+      {all.map((s) => <li><a href={`/work/${s.slug}/`}>{s.data.title} case study</a></li>)}
+      <li><a href="/writing/">Writing</a></li>
+    </ul>
+  </article>
+</main>
+</Page>

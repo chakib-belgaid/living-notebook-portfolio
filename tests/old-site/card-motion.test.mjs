@@ -5,7 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { setupPage } from './browser-fixture.mjs';
-import { glide } from '../src/narrative/card-motion.ts';
+import { glide } from '../../src/narrative/card-motion.ts';
 const base = process.env.TEST_URL || 'http://127.0.0.1:5199';
 let browser;
 before(async () => { browser = await chromium.launch({ ...(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}) }); });

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { soundMix } from '../src/soundscape.ts';
-import { presets } from '../src/weather.ts';
+import { soundMix } from '../../src/soundscape.ts';
+import { presets } from '../../src/weather.ts';
 
 const at = (over = {}) => soundMix({ growth: 1, hour: 13, night: 0, weather: presets.clear, season: 'summer', spot: null, narrating: false, ...over });
 const layers = ['water', 'wind', 'rain', 'birds', 'chorus', 'crickets', 'thunder', 'rainPiano', 'morningPiano', 'level'];

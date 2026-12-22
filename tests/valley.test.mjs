@@ -1,0 +1,102 @@
+// The home page: the river, the towns, the glass panel and the controls.
+import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { launch, valley, visit } from './browser.mjs';
+
+let browser;
+before(async () => { browser = await launch(); });
+after(() => browser?.close());
+const day = page => page.evaluate(() => { const h = document.querySelector('#hour'); h.value = '11'; h.onchange(); });
+const opened = page => page.waitForFunction(() => document.querySelector('#pages').getBoundingClientRect().width > 0 && getComputedStyle(document.querySelector('#pages')).visibility === 'visible' && getComputedStyle(document.querySelector('#pages')).opacity > 0.5, null, { timeout: 15000 });
+const sideways = page => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+
+test('a town opens its short panel, then its full page', () => valley(browser, '/?lang=en', {}, async (page, world) => {
+  await day(page);
+  assert.equal(await page.isVisible('#pages'), false, 'nothing before leaving');
+  await world.paddle(1, 8); await opened(page);
+  assert.ok(await page.isVisible('#wattch figure')); assert.equal(await page.isVisible('#wattch .honest'), false, 'details wait');
+  assert.ok(await page.evaluate(() => document.activeElement === document.body), 'scrolling keeps the focus');
+  await page.click('#hide'); await page.waitForSelector('#pages', { state: 'hidden' });
+  await world.paddle(2, 8); await page.waitForSelector('#show', { state: 'visible' }); assert.equal(await page.isVisible('#pages'), false, 'stays hidden at the next town');
+  await page.click('#show'); await page.waitForSelector('#whisperbook h2', { state: 'visible' });
+  await page.click('#whisperbook .open a'); await page.waitForSelector('#whisperbook .figure', { state: 'visible' });
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Whisperbook'); assert.match(page.url(), /#whisperbook$/);
+  await page.click('#whisperbook .path'); await world.until(s => s.open === 'decoding', 'the path leads next door');
+  await page.goBack(); await world.until(s => s.open === 'whisperbook', 'Back returns');
+  await page.keyboard.press('Escape'); await world.until(s => s.open === null, 'Escape closes');
+}));
+
+test('what stands in a town can be clicked, and Places goes anywhere', () => valley(browser, '/?lang=en', {}, async (page, world) => {
+  await day(page); await world.paddle(1, 8); await opened(page);
+  const spot = await page.evaluate(() => { const at = []; for (let y = 100; y < 700; y += 20) for (let x = 20; x < 1270; x += 20) if (world.pick(x, y) === 'pyjoules' && document.elementFromPoint(x, y).id === 'stage') at.push([x, y]); return at[at.length >> 1]; });
+  assert.ok(spot, 'the mill is in view'); await page.mouse.click(...spot); await page.waitForURL(/#pyjoules$/);
+  await page.keyboard.press('Escape'); await page.click('#places summary'); await page.click('#places a[href="#areobot"]');
+  await world.until(s => s.open === 'areobot' && s.place === 4, 'Areobot opens in its town');
+}));
+
+test('the painting is remembered, and seven towns open the view from above', () => valley(browser, '/?lang=en', {}, async (page, world) => {
+  assert.equal(await world.awake(), 0); await world.paddle(1); await world.paddle(2); assert.equal(await world.awake(), 2);
+  await page.locator('#trail .river button').nth(4).click(); await world.until(s => s.place === 4, 'a dot travels to its town'); await world.wait(4); assert.equal(await world.awake(), 3, 'towns passed over stay asleep');
+  await page.click('header a[href$="/writing/"]'); await page.waitForURL(/writing/); await page.goBack(); await page.waitForFunction(() => window.world, null, { timeout: 60000 }); await world.wait(1);
+  const kept = await world.state(); assert.equal(await world.awake(), 3); assert.deepEqual([kept.awake[1], kept.awake[2], kept.awake[4], kept.place], [1, 0, 1, 4]);
+  for (const stop of [3, 4, 6, 7]) await world.paddle(stop, 8); assert.equal(await world.awake(), 7);
+  await page.waitForSelector('#trail .view', { state: 'visible', timeout: 20000 }); await page.click('#trail .view'); await world.wait(8);
+  await page.waitForSelector('#finish h2', { state: 'visible', timeout: 15000 }); assert.equal(await page.evaluate(() => document.activeElement.id), 'finish-title');
+  await page.keyboard.press('Escape'); assert.equal(await page.evaluate(() => document.documentElement.classList.contains('high')), false, 'Escape comes down');
+}));
+
+test('wings fly, and the canoe resumes; days pass', () => valley(browser, '/?lang=en', {}, async (page, world) => {
+  await page.click('#swap'); await page.mouse.move(640, 120); await page.mouse.down(); await world.wait(5); await page.mouse.up(); await world.wait(1);
+  assert.equal((await world.state()).mode, 'wings'); await page.click('#swap'); await world.wait(3);
+  const after = await world.state(); assert.equal(after.mode, 'canoe'); assert.ok(after.s > 25, 'further down the river');
+  await page.evaluate(() => { const h = document.querySelector('#hour'); h.value = 'cycle'; h.onchange(); }); const from = (await world.state()).hour; await world.wait(20);
+  const passed = ((await world.state()).hour - from + 24) % 24; assert.ok(passed > 1.8 && passed < 2.8, `${passed} hours`);
+}));
+
+test('live weather, carbon and music', () => valley(browser, '/?lang=en', { weather: { temperature_2m: 3.4, weather_code: 73, cloud_cover: 90, wind_speed_10m: 9 } }, async page => {
+  await page.waitForFunction(() => /Paris 3°, snow/.test(document.querySelector('#sky summary').textContent));
+  await page.focus('#cost summary'); await page.keyboard.press('Enter'); assert.match(await page.innerText('#cost > div'), /not a hardware measurement/); await page.keyboard.press('Escape');
+  await page.click('#music'); await page.waitForFunction(() => document.querySelector('#music').textContent === 'Pause music'); await page.click('#music'); assert.equal(await page.textContent('#music'), 'Play music');
+}));
+
+test('in French: words, weather, figures and the way back to English', () => valley(browser, '/fr/', { weather: { temperature_2m: 3.4, weather_code: 73, cloud_cover: 90, wind_speed_10m: 9 } }, async (page, world) => {
+  await page.waitForFunction(() => /Paris 3°, neige/.test(document.querySelector('#sky summary').textContent));
+  assert.equal(await page.textContent('#trail span'), 'Sept villages à éveiller'); assert.match(await page.textContent('#grams'), /^\d+,\d+ m?g CO₂e$|^0/);
+  await page.click('#music'); assert.equal(await page.textContent('#music'), 'Couper la musique'); await page.click('#music'); assert.equal(await page.textContent('#music'), 'Jouer la musique');
+  await page.click('#swap'); assert.equal(await page.textContent('#swap'), 'Reprendre le canoë'); await page.click('#swap'); await world.paddle(1, 8); await opened(page);
+  assert.equal(await page.textContent('#town'), 'L’observatoire'); await page.click('#wattch .open a'); await world.until(s => s.open === 'wattch', 'opens');
+  assert.equal(await page.getAttribute('#wattch .links a', 'href'), '/fr/work/wattch/');
+  // Nothing on screen or read aloud is left in English.
+  const words = await page.evaluate(() => { document.querySelectorAll('[lang=en]').forEach(e => e.remove()); return document.body.innerText + [...document.querySelectorAll('[aria-label],[title]')].map(e => `${e.ariaLabel} ${e.title}`).join(' '); });
+  assert.deepEqual(words.match(/\b(the|with|your|and|town|awake|asleep|music|weather|read)\b/gi), null);
+}, ).then(() => valley(browser, '/fr/#leastward', {}, async page => { await page.click('header > [data-tongue]'); await page.waitForURL(/\/\?lang=en#leastward$/); await page.waitForFunction(() => window.world); assert.equal(await page.textContent('#town'), 'The three gates'); })));
+
+test('a French browser starts in French, unless English was chosen', async () => {
+  await visit(browser, '/#bplog', { locale: 'fr-FR' }, async page => { await page.waitForURL(/\/fr\/#bplog$/); });
+  await visit(browser, '/?lang=fr', {}, async page => { await page.waitForURL(/\/fr\/$/); });
+  await visit(browser, '/?lang=en', { locale: 'fr-FR' }, async page => { assert.equal(await page.getAttribute('html', 'lang'), 'en'); await page.goto(new URL('/', page.url()).href); await page.waitForLoadState(); assert.equal(await page.getAttribute('html', 'lang'), 'en', 'the choice is kept'); });
+});
+
+test('links to sections of the old site land in their town', () => valley(browser, '/?view=read&lang=en#energy-tools', {}, async (page, world) => {
+  assert.equal((await world.state()).open, 'wattch'); assert.match(page.url(), /#wattch$/);
+}));
+
+test('reduced motion opens a deep link at once, already painted', () => valley(browser, '/?lang=en#bplog', { reducedMotion: 'reduce' }, async (page, world) => {
+  await page.waitForSelector('#bplog .figure', { state: 'visible' }); const s = await world.state(); assert.ok(s.still); assert.equal(s.awake[2], 1);
+}));
+
+for (const path of ['/?lang=en', '/fr/']) {
+  test(`${path} on a phone: nothing spills, and a second project opens`, () => valley(browser, path, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, async (page, world) => {
+    await day(page); assert.ok(await sideways(page) <= 0); await world.paddle(5, 8); await opened(page); assert.ok(await sideways(page) <= 0);
+    const buttons = await page.evaluate(() => [...document.querySelectorAll('footer > *, header > *')].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect()).every(r => r.left >= 0 && r.right <= innerWidth && r.height > 30)); assert.ok(buttons, 'every control fits');
+    await page.tap('#areobot .open a:nth-child(2)'); await world.until(s => s.open === 'innovation', 'the second project'); await page.tap('#close'); await world.until(s => s.open === null, 'closes');
+    await page.tap('#places summary'); assert.ok(await page.isVisible('#places [data-tongue]'), 'the other language is in the menu');
+  }));
+}
+
+test('without JavaScript, every project reads in full, in both languages', async () => {
+  for (const path of ['/?lang=en', '/fr/']) await visit(browser, path, { javaScriptEnabled: false }, async page => {
+    assert.equal(await page.locator('#pages article:visible').count(), 12); assert.equal(await page.locator('.more:visible').count(), 12);
+    assert.equal(await page.isVisible('#trail') || await page.isVisible('#finish'), false);
+  });
+});

@@ -106,3 +106,5 @@ select { font: 16px var(--sans); color: var(--ink); background: var(--page); bor
   #sky { position: static; } #sky > div { left: 0; bottom: 60px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+/* Between a tablet and a desk, the CV and the other language move into Places. */
+@media (min-width: 900px) and (max-width: 1080px) { .live .wide:is([data-tongue], [href$="pdf"]) { display: none; } #places .cv { display: block; } }

@@ -1,6 +1,7 @@
 ---
 // The model's own problem: name the speaker, or admit you can't tell.
 // Lines from chapter 1 of Pride and Prejudice, in the order of the book.
+import French from "../../French.astro";
 const lines: [string, "Mr." | "Mrs."][] = [
   ["You want to tell me, and I have no objection to hearing it.", "Mr."],
   ["What is his name?", "Mr."],
@@ -10,6 +11,7 @@ const lines: [string, "Mr." | "Mrs."][] = [
   ["You have no compassion on my poor nerves.", "Mrs."],
 ];
 ---
+<French>
 <form class="try guess" aria-labelledby="guess-title">
   <h3 id="guess-title">Try it: Mr. or Mrs. Bennet?</h3>
   <p>Six lines from the first chapter of <cite>Pride and Prejudice</cite>, without their “he said”. Name the speaker, or leave the line unknown.</p>
@@ -22,7 +24,9 @@ const lines: [string, "Mr." | "Mrs."][] = [
   <p class="say" role="status"></p>
   <p class="small voices" hidden>A browser illustration using your device’s voices. It is not the Android app’s narration engine.</p>
 </form>
+</French>
 <script>
+  import { fr, say as tell } from "../../say";
   const form = document.querySelector<HTMLFormElement>(".guess")!, rows = [...form.querySelectorAll<HTMLElement>("li")], say = form.querySelector<HTMLElement>(".say")!;
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -31,25 +35,25 @@ const lines: [string, "Mr." | "Mrs."][] = [
       const said = row.querySelector<HTMLInputElement>("input:checked")!.value, who = row.dataset.who!;
       if (said) named++;
       if (said === who) right++;
-      row.dataset.end = !said ? "unknown" : said === who ? "right" : "wrong"; row.querySelector(".truth")!.textContent = `${!said ? "Left unknown" : said === who ? "Right" : "Wrong voice"}: it’s ${who} Bennet.`;
+      row.dataset.end = !said ? "unknown" : said === who ? "right" : "wrong"; row.querySelector(".truth")!.textContent = tell(`${!said ? "Left unknown" : said === who ? "Right" : "Wrong voice"}: it’s ${who} Bennet.`, `${!said ? "Laissée inconnue" : said === who ? "Juste" : "Mauvaise voix"} : c’est ${who === "Mr." ? "M." : "Mme"} Bennet.`);
     }
-    const left = rows.length - named, rest = left ? ` You left ${left} unknown.` : "";
-    say.textContent = !named ? "You named nobody, so no voice was wrong. A model that never answers is safe and useless; the work is in between." : right === named ? `You named ${named} of ${rows.length} and got ${named === 1 ? "it" : "them all"} right.${rest} That is the trade the model makes: fewer answers, almost none of them wrong.` : `You named ${named} of ${rows.length} and got ${right} right, so ${named - right} would be read in the wrong voice.${rest}`;
+    const left = rows.length - named, rest = left ? tell(` You left ${left} unknown.`, ` Vous en avez laissé ${left} ${left > 1 ? "inconnues" : "inconnue"}.`) : "";
+    say.textContent = !named ? tell("You named nobody, so no voice was wrong. A model that never answers is safe and useless; the work is in between.", "Vous n’avez nommé personne, donc aucune voix n’est fausse. Un modèle qui ne répond jamais est sûr et inutile ; tout le travail est entre les deux.") : right === named ? tell(`You named ${named} of ${rows.length} and got ${named === 1 ? "it" : "them all"} right.${rest} That is the trade the model makes: fewer answers, almost none of them wrong.`, `Vous en avez nommé ${named} sur ${rows.length}, sans vous tromper.${rest} C’est le choix du modèle : moins de réponses, et presque aucune fausse.`) : tell(`You named ${named} of ${rows.length} and got ${right} right, so ${named - right} would be read in the wrong voice.${rest}`, `Vous en avez nommé ${named} sur ${rows.length}, dont ${right} juste${right > 1 ? "s" : ""}. ${named - right} ${named - right > 1 ? "seraient lues" : "serait lue"} avec la mauvaise voix.${rest}`);
   });
   form.addEventListener("change", (e) => { const row = (e.target as HTMLElement).closest("li"); if (row) { delete row.dataset.end; row.querySelector(".truth")!.textContent = ""; } });
 
   // Only voices that live on this device, and only when asked.
   const hear = form.querySelector<HTMLButtonElement>(".hear")!, talk = window.speechSynthesis;
   let voices: SpeechSynthesisVoice[] = [], run = 0, on = false;
-  const find = () => { voices = talk.getVoices().filter((v) => v.localService && /^en\b/i.test(v.lang)); hear.hidden = form.querySelector<HTMLElement>(".voices")!.hidden = !voices.length; };
-  const stop = () => { run++; on = false; talk.cancel(); hear.textContent = "Hear it in two voices"; for (const r of rows) r.classList.remove("speaking"); };
+  const find = () => { voices = talk.getVoices().filter((v) => v.localService && (fr ? /^fr\b/i : /^en\b/i).test(v.lang)); hear.hidden = form.querySelector<HTMLElement>(".voices")!.hidden = !voices.length; };
+  const stop = () => { run++; on = false; talk.cancel(); hear.textContent = tell("Hear it in two voices", "L’écouter à deux voix"); for (const r of rows) r.classList.remove("speaking"); };
   if (talk) {
     find(); talk.addEventListener?.("voiceschanged", find);
     hear.addEventListener("click", () => {
       if (on) return stop();
-      talk.cancel(); on = true; const id = ++run; hear.textContent = "Stop";
+      talk.cancel(); on = true; const id = ++run; hear.textContent = tell("Stop", "Arrêter");
       rows.forEach((row, i) => {
-        const u = new SpeechSynthesisUtterance(row.querySelector("legend")!.textContent!.replace(/[“”]/g, "")), mrs = row.dataset.who === "Mrs.";
+        const u = new SpeechSynthesisUtterance(row.querySelector("legend")!.textContent!.replace(/[“”«»]/g, "")), mrs = row.dataset.who === "Mrs.";
         u.voice = mrs ? voices[1] ?? voices[0] : voices[0]; u.lang = u.voice.lang; u.pitch = voices[1] ? 1 : mrs ? 1.45 : 0.85;
         u.onstart = () => { if (id === run) rows.forEach((r) => r.classList.toggle("speaking", r === row)); };
         u.onerror = () => { if (id === run) stop(); };

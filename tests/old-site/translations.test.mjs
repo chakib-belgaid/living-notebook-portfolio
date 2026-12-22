@@ -4,9 +4,9 @@
 // product identifier listed below. Run: node --test tests/translations.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderPortfolio } from '../src/render.ts';
-import { isLocale, resolveLocale, translate } from '../src/i18n.ts';
-import { translations } from '../src/translations.ts';
+import { renderPortfolio } from '../../src/render.ts';
+import { isLocale, resolveLocale, translate } from '../../src/i18n.ts';
+import { translations } from '../../src/translations.ts';
 
 /** Kept as written in every language. */
 const untranslated = new Set([

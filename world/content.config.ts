@@ -7,7 +7,7 @@ const post = z.object({
   /** One or two sentences: the opening line, the list and search results. */
   description: z.string(),
   date: z.coerce.date(),
-  /** Drafts show with `npm run world`, never in a build. */
+  /** Drafts show with `npm run dev`, never in a build. */
   draft: z.boolean().default(false),
   /** An optional 1200 x 630 picture for link previews. */
   share: z.string().optional(),
@@ -26,13 +26,12 @@ const study = z.object({
   town: z.object({ id: z.string(), place: z.string(), at: z.number() }),
   order: z.number(),
   updated: z.coerce.date(),
-  share: z.string().optional(),
   part: z.string(),
   state: z.string(),
   figures: z.array(z.object({ n: z.string(), of: z.string() })),
   links: z.array(z.object({ label: z.string(), href: z.string() })),
 });
 export type Study = { id: string; data: z.infer<typeof study> };
-/** One folder per case study, in world/work, with its town pictures beside the text. */
-const work = defineCollection({ loader: glob({ base: "./work", pattern: "*/index.mdx", generateId: ({ entry }) => entry.split("/")[0] }), schema: study });
+/** One folder per case study, in world/work: en.mdx, fr.mdx and the town pictures. Ids are "en/wattch" and "fr/wattch". */
+const work = defineCollection({ loader: glob({ base: "./work", pattern: "*/{en,fr}.mdx", generateId: ({ entry }) => entry.replace(/^(.+)\/(en|fr)\.mdx$/, "$2/$1") }), schema: study });
 export const collections = { writing, work };

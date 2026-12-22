@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { captureScene } from '../scripts/scene-capture.mjs';
+import { captureScene } from '../../scripts/scene-capture.mjs';
 
 export async function headerLayout(page) {
   return page.evaluate(() => {

@@ -55,7 +55,7 @@ const base = process.env.TEST_URL || 'http://127.0.0.1:5199';
 const enforce = process.env.PERFORMANCE_BUDGETS === '1';
 const only = process.env.SCENARIOS?.split(',').map(s => s.trim()).filter(Boolean);
 const TRIALS = Number(process.env.TRIALS || 5);
-const outDir = fileURLToPath(new URL('../.qa/performance/', import.meta.url));
+const outDir = fileURLToPath(new URL('../../.qa/performance/', import.meta.url));
 const READY_TIMEOUT = 90000;
 // SwiftShader draws slowly and the scene's step is capped per frame, so a
 // visit of about ten simulated seconds can take minutes of wall time.

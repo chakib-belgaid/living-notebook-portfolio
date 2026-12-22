@@ -17,7 +17,7 @@ const LARGEST = { normal: 72, italic: 18 };
 
 test('the two served font files stay within 150 KB together', async () => {
   const sizes = await Promise.all(['normal', 'italic'].map(async face =>
-    (await stat(new URL(`../public/fonts/newsreader-${face}.woff2`, import.meta.url))).size));
+    (await stat(new URL(`../../public/fonts/newsreader-${face}.woff2`, import.meta.url))).size));
   assert.ok(sizes[0] + sizes[1] <= 150_000, `fonts are ${sizes.join(' + ')} bytes`);
 });
 

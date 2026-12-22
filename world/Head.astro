@@ -1,0 +1,31 @@
+---
+// What every page says about itself to browsers, search and link previews.
+const { title, name = title, description, path, share = "/assets/social/home-en.jpg", type = "website", facts, both = false, hidden = false } = Astro.props as {
+  /** The tab's title, and the shorter one for link previews. */
+  title: string; name?: string; description: string; path: string; share?: string; type?: "website" | "article"; facts?: object;
+  /** The page exists in English and in French, French under /fr. */
+  both?: boolean;
+  /** Not for search results. */
+  hidden?: boolean;
+};
+const full = (p: string) => new URL(p, Astro.site).href, fr = Astro.currentLocale === "fr", en = path.replace(/^\/fr\//, "/");
+---
+<meta charset="utf-8" />
+<title>{title}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content={description} />
+<meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)" /><meta name="theme-color" content="#3a4a6d" media="(prefers-color-scheme: dark)" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+{hidden ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={full(path)} />}
+{both && <><link rel="alternate" hreflang="en" href={full(en)} /><link rel="alternate" hreflang="fr" href={full("/fr" + en)} /><link rel="alternate" hreflang="x-default" href={full(en)} /></>}
+<link rel="alternate" type="application/rss+xml" title="Chakib Belgaid, writing" href="/writing/rss.xml" />
+<link rel="describedby" type="text/plain" href="/llms.txt" />
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content="Chakib Belgaid" />
+<meta property="og:locale" content={fr ? "fr_FR" : "en_US"} />
+<meta property="og:title" content={name} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={full(path)} />
+<meta property="og:image" content={full(share)} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+{facts && <script type="application/ld+json" is:inline set:html={JSON.stringify({ "@context": "https://schema.org", ...facts }).replace(/</g, "\\u003c")} />}

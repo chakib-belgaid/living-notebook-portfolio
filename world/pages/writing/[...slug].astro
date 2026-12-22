@@ -1,4 +1,5 @@
 ---
+import { existsSync } from "node:fs";
 import { render } from "astro:content";
 import Page from "../../Page.astro";
 import Sprout from "../../Sprout.astro";
@@ -7,7 +8,9 @@ export async function getStaticPaths() {
   const all = await pages();
   return all.map((post, i) => ({ params: { slug: post.id }, props: { post, older: all[i + 1] } }));
 }
-const { post, older } = Astro.props, { Content } = await render(post), { title, description, date, draft, share } = post.data;
+const { post, older } = Astro.props, { Content } = await render(post), { title, description, date, draft } = post.data;
+// Its own card once `npm run share-cards` has drawn one, else the valley's.
+const card = `/assets/social/writing-${post.id}.jpg`, share = post.data.share ?? (existsSync(`world/public${card}`) ? card : undefined);
 ---
 <Page title={title} description={description} path={`/writing/${post.id}/`} share={share} type="article" published={date}>
 <main id="text">

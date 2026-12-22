@@ -7,4 +7,4 @@ const slug = title.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase
 const now = new Date(), date = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
 const file = new URL(`./writing/${slug}.md`, import.meta.url);
 await writeFile(file, `---\ntitle: ${JSON.stringify(title)}\ndescription: "One or two sentences on what it says."\ndate: ${date}\ndraft: true\n---\n\nStart here.\n`, { flag: "wx" });
-console.log(`Started world/writing/${slug}.md\nSee it with: npm run world, then /writing/${slug}/\nRemove "draft: true" when it is ready.`);
+console.log(`Started world/writing/${slug}.md\nSee it with: npm run dev, then /writing/${slug}/\nRemove "draft: true" when it is ready, then draw its share card: npm run build && npm run share-cards -- ${slug}`);

@@ -4,12 +4,14 @@ import { createTransferEstimate, formatGrams } from "../src/transfer";
 import { currentWeather, placeFromTimeZone, presets, type Weather, type WeatherKind } from "../src/weather";
 import { progressOf, towns } from "./ground";
 import { openMusic } from "./music";
+import { figure as amount, say, sky as skyName } from "./say";
 import { openTrail } from "./trail";
 import { openWorld, type Mode } from "./world";
 
 const $ = <E extends HTMLElement>(s: string) => document.querySelector<E>(s)!;
 const root = document.documentElement, reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const pageIds = [...document.querySelectorAll("#pages article")].map((a) => a.id);
+const named = [...document.querySelectorAll("#places nav p")].map((p) => p.textContent!);
 const labels = new Map([...document.querySelectorAll<HTMLAnchorElement>('#places a[href^="#"]')].map((a) => [a.hash.slice(1), a.textContent!]));
 
 async function start() {
@@ -30,7 +32,7 @@ async function start() {
           if (p.show) el.style.transform = `translate(-50%, -100%) translate(${Math.round(Math.min(innerWidth - half, Math.max(half, p.x)))}px, ${Math.round(Math.max(roof, p.y))}px)`;
         }
       },
-      onPlace(n) { here = n; if (n >= 0) place.textContent = towns[n].name; place.classList.toggle("on", n >= 0); settle(); },
+      onPlace(n) { here = n; if (n >= 0) place.textContent = named[n]; place.classList.toggle("on", n >= 0); settle(); },
       onWake(n) { awake(n); trail?.wake(n); },
       onHour(_, night) { root.classList.toggle("night", night); hours(night); },
     });
@@ -56,7 +58,7 @@ async function start() {
     if (on) { root.classList.remove("peek"); $("#finish h2").focus({ preventScroll: true }); } else settle();
   }
   $("#finish").inert = true;
-  trail = openTrail($("#trail"), { go(n) { if (location.hash) close(); if (mode === "wings") swap.click(); travel(progressOf(n)); }, finish() { if (location.hash) close(); rise(true); } });
+  trail = openTrail($("#trail"), named, { go(n) { if (location.hash) close(); if (mode === "wings") swap.click(); travel(progressOf(n)); }, finish() { if (location.hash) close(); rise(true); } });
   $("#land").onclick = () => { rise(false); $("#trail button").focus({ preventScroll: true }); };
   const kept = trail.recall();
   if (kept) { world.restore(kept.awake, mode === "canoe" && !location.hash ? kept.at : 0); if (!location.hash && kept.at > 0.015) travel(kept.at); }
@@ -71,7 +73,7 @@ async function start() {
     root.classList.toggle("peek", on && !quiet); show.classList.toggle("on", on && quiet); world.peek(on && !quiet);
     roof = 118;
     if (!on) return;
-    turnTo(towns[here].id); $("#town").textContent = towns[here].name; root.classList.toggle("east", towns[here].side < 0); sheet.scrollTop = 0;
+    turnTo(towns[here].id); $("#town").textContent = named[here]; root.classList.toggle("east", towns[here].side < 0); sheet.scrollTop = 0;
     // On a phone the panel sits on top, so labels stay below it.
     if (!quiet && innerWidth < 900) roof = sheet.offsetTop + sheet.offsetHeight + 48;
   }
@@ -88,7 +90,7 @@ async function start() {
     if (at) {
       rise(false);
       const l = world.living.find((x) => x.id === at)!, v = towns[l.town];
-      root.classList.remove("peek"); show.classList.remove("on"); turnTo(at); $("#town").textContent = v.name; root.classList.toggle("east", v.side < 0);
+      root.classList.remove("peek"); show.classList.remove("on"); turnTo(at); $("#town").textContent = named[l.town]; root.classList.toggle("east", v.side < 0);
       if (mode === "canoe") travel(progressOf(l.town));
       world.open(at);
       sheet.scrollTop = 0;
@@ -120,7 +122,7 @@ async function start() {
     if (location.hash) close();
     mode = mode === "canoe" ? "wings" : "canoe";
     root.classList.toggle("flying", mode === "wings");
-    swap.innerHTML = mode === "wings" ? "<i>Back to the </i>canoe" : "Fly<i> freely</i>";
+    swap.innerHTML = mode === "wings" ? say("<i>Back to the </i>canoe", "<i>Reprendre le </i>canoë") : say("Fly<i> freely</i>", "Voler<i> librement</i>");
     const p = world.setMode(mode);
     if (mode === "canoe") travel(p); else scrolled();
   };
@@ -149,7 +151,7 @@ async function start() {
   function sky() {
     const live = kind.value === "live", w = live ? outside?.w ?? presets.partly : presets[kind.value as WeatherKind];
     world.setWeather(w);
-    says.textContent = live && outside ? `${outside.name} ${Math.round(outside.w.temperature ?? 0)}°, ${w.label.toLowerCase()}` : live ? "Weather" : w.label;
+    says.textContent = live && outside ? `${outside.name} ${Math.round(outside.w.temperature ?? 0)}°, ${skyName(w.label)}` : live ? say("Weather", "Météo") : kind.selectedOptions[0].text;
   }
   const clock = () => { const now = new Date(), real = hour.value === "cycle" || hour.value === "now"; world.setHour(real ? now.getHours() + now.getMinutes() / 60 : Number(hour.value), hour.value === "cycle"); };
   kind.onchange = sky; hour.onchange = clock;
@@ -158,9 +160,9 @@ async function start() {
   if (!saver) placeFromTimeZone().then(async (p) => {
     if (!p) throw Error("No city in the time zone");
     outside = { w: await currentWeather(p), name: p.name };
-    note.textContent = `Live weather for ${p.name}, the city your time zone names. From Open-Meteo.`;
+    note.textContent = say(`Live weather for ${p.name}, the city your time zone names. From Open-Meteo.`, `Météo en direct pour ${p.name}, la ville que nomme votre fuseau horaire. Source : Open-Meteo.`);
     sky();
-  }).catch(() => { note.textContent = "Live weather isn’t available here, so this is a sample sky. Pick another below."; });
+  }).catch(() => { note.textContent = say("Live weather isn’t available here, so this is a sample sky. Pick another below.", "La météo en direct n’est pas disponible ici, ce ciel est donc un exemple. Choisissez-en un autre ci-dessous."); });
 
   /* music, only when asked */
   const player = $<HTMLButtonElement>("#music");
@@ -170,7 +172,7 @@ async function start() {
   awake = () => { if (on) music?.call(); };
   hours = listen;
   player.onclick = async () => {
-    on = !on; player.classList.toggle("playing", on); player.innerHTML = `<i>${on ? "Pause" : "Play"} </i>music`; player.ariaLabel = on ? "Pause music" : "Play music";
+    on = !on; player.classList.toggle("playing", on); player.innerHTML = say(`<i>${on ? "Pause" : "Play"} </i>music`, `<i>${on ? "Couper" : "Jouer"} la </i>musique`); player.ariaLabel = on ? say("Pause music", "Couper la musique") : say("Play music", "Jouer la musique");
     if (on) { audio ??= new AudioContext(); music ??= openMusic(audio); await audio.resume(); music.fade(1, 1.2); listen(); }
     else { music!.fade(0, 0.5); setTimeout(() => { if (!on) void audio!.suspend(); }, 700); }
   };
@@ -181,16 +183,21 @@ async function start() {
   const tally = () => {
     if (document.hidden) return;
     const a = moved.read(), b = estimateCompute(world.work), g = [a.grams, b.grams].filter((x): x is number => x !== null).reduce((x, y) => x + y, 0);
-    figure.textContent = formatGrams(g);
+    figure.textContent = amount(formatGrams(g));
     puff.style.setProperty("--g", String(Math.min(1, g / 0.5)));
-    $("#moved").textContent = `Download: ${a.figure}. ${a.source}`;
-    $("#drawn").textContent = `Drawing: ${b.figure}. ${b.source}`;
+    $("#moved").textContent = `${say("Download:", "Téléchargement :")} ${amount(a.figure)}. ${amount(a.source)}`;
+    $("#drawn").textContent = `${say("Drawing:", "Dessin :")} ${amount(b.figure)}. ${amount(b.source)}`;
   };
   tally(); setInterval(tally, 1000);
 
-  const pause = $<HTMLButtonElement>("#still"), label = () => { pause.innerHTML = `<i>${still ? "Play" : "Pause"} </i>motion`; pause.ariaLabel = still ? "Play motion" : "Pause motion"; pause.classList.toggle("off", still); };
+  const pause = $<HTMLButtonElement>("#still"), label = () => { pause.innerHTML = say(`<i>${still ? "Play" : "Pause"} </i>motion`, `<i>${still ? "Relancer" : "Figer"} le </i>mouvement`); pause.ariaLabel = still ? say("Play motion", "Relancer le mouvement") : say("Pause motion", "Figer le mouvement"); pause.classList.toggle("off", still); };
   pause.onclick = () => { still = !still; world.setStill(still); label(); };
   label();
+  // Sections of the site before this one, for links that are still around.
+  const before: Record<string, string> = { "#energy-tools": "#wattch", "#mcq-scan": "#leastward", "#about": "#contact", "#workshop": "#notebook" };
+  if (before[location.hash]) history.replaceState(null, "", location.pathname + location.search + before[location.hash]);
+  // The other language opens at the same place.
+  for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-tongue]")) a.addEventListener("click", () => { a.hash = location.hash; });
   scrolled();
   route(false);
 }

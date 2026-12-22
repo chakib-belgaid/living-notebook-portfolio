@@ -1,5 +1,6 @@
 ---
 import type { ImageMetadata } from "astro";
+import French from "../../French.astro";
 import playing from "../../../public/assets/projects/whisperbook/now-playing.webp";
 import along from "../../../public/assets/projects/whisperbook/read-along.webp";
 import cast from "../../../public/assets/projects/whisperbook/voice-cast.webp";
@@ -11,11 +12,13 @@ const shots: [ImageMetadata, string, string][] = [
   [library, "Library", "The library screen, offline, with a book to continue and more stories below."],
 ];
 ---
+<French>
 <figure class="phones">
   <div>{shots.map(([img, name, alt]) => <a href={img.src} data-zoom><img src={img.src} width={img.width} height={img.height} alt={alt} loading="lazy" /><span>{name}</span></a>)}</div>
   <figcaption>Captured from the Android prototype, with a made-up book. Tap one to enlarge it.</figcaption>
 </figure>
 <dialog class="zoom"><form method="dialog"><button>Close</button></form><img alt="" /></dialog>
+</French>
 <script>
   const box = document.querySelector<HTMLDialogElement>(".zoom")!, big = box.querySelector("img")!;
   for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-zoom]")) a.addEventListener("click", (e) => {

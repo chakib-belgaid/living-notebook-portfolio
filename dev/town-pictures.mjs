@@ -1,8 +1,8 @@
 // Paints the town at the top of each case study: the pencil sketch, the
 // finished watercolor, both again at night, and a map of when the roots
 // reach each spot, so the page can replay them without 3D.
-//   npm run world:build && npx vite preview --outDir dist/world-preview --port 5320
-//   node dev/town-pictures.mjs http://127.0.0.1:5320/ [slug ...]
+//   npm run build && npm run preview -- --port 5320
+//   npm run town-pictures -- "http://127.0.0.1:5320/?lang=en" [slug ...]
 // Set CHROMIUM to use another browser than Playwright's own.
 import { chromium } from "playwright";
 import { mkdir, writeFile } from "node:fs/promises";
