@@ -8,11 +8,23 @@ const WIDE = 400, y = (x: number) => 20 + 8 * Math.sin(x * 0.047 + 0.6), x = (p:
 const line = Array.from({ length: 75 }, (_, i) => { const u = x(i / 74); return `${i ? "L" : "M"}${u.toFixed(1)} ${y(u).toFixed(1)}`; }).join("");
 type Kept = { awake: number[]; at: number };
 
-export function openTrail(box: HTMLElement, names: string[], on: { go: (town: number) => void; finish: () => void }) {
-  box.innerHTML = `<div class="river"><svg viewBox="0 0 ${WIDE} 40" aria-hidden="true"><path class="bed" d="${line}"/><path class="run" pathLength="1" d="${line}"/></svg>${towns.map((_, i) => `<button type="button" title="${names[i]}" style="--paint:${paints[i]};left:${(x(progressOf(i)) / WIDE) * 100}%;top:${(y(x(progressOf(i))) / 40) * 100}%"></button>`).join("")}<svg class="over" viewBox="0 0 ${WIDE} 40" aria-hidden="true"><path class="boat" d="M-11 -3Q-7 5 0 5Q7 5 11 -3Q0 1 -11 -3Z"/></svg></div><p><span></span><button type="button" class="view" hidden>${say("See what you painted", "Voir ce que vous avez peint")}</button></p>`;
+export function openTrail(box: HTMLElement, names: string[], on: { go: (town: number) => void; finish: () => void; write: () => void }) {
+  box.innerHTML = `<div class="river"><svg viewBox="0 0 ${WIDE} 40" aria-hidden="true"><path class="bed" d="${line}"/><path class="run" pathLength="1" d="${line}"/></svg>${towns.map((_, i) => `<button type="button" title="${names[i]}" style="--paint:${paints[i]};left:${(x(progressOf(i)) / WIDE) * 100}%;top:${(y(x(progressOf(i))) / 40) * 100}%"></button>`).join("")}<svg class="over" viewBox="0 0 ${WIDE} 40" aria-hidden="true"><path class="boat" d="M-11 -3Q-7 5 0 5Q7 5 11 -3Q0 1 -11 -3Z"/></svg></div><p><span></span><button type="button" class="view" hidden>${say("See what you painted", "Voir ce que vous avez peint")}</button></p><div class="steps"><button type="button" class="prev"><span aria-hidden="true">‹</span></button><button type="button" class="next"><b></b><span aria-hidden="true">›</span></button></div>`;
   const dots = [...box.querySelectorAll<HTMLButtonElement>(".river button")], run = box.querySelector<SVGElement>(".run")!, boat = box.querySelector<SVGElement>(".boat")!, says = box.querySelector("span")!, view = box.querySelector<HTMLButtonElement>(".view")!;
+  const prev = box.querySelector<HTMLButtonElement>(".prev")!, next = box.querySelector<HTMLButtonElement>(".next")!, label = next.querySelector("b")!;
   const awake = new Set<number>(); let p = 0, later = 0;
-  const count = () => { const all = awake.size === towns.length; view.hidden = !all; says.hidden = all; says.textContent = awake.size ? say(`${awake.size} of ${towns.length} towns awake`, `${awake.size} ${awake.size > 1 ? "villages éveillés" : "village éveillé"} sur ${towns.length}`) : say("Seven towns to wake", "Sept villages à éveiller"); box.classList.toggle("whole", all); };
+  /* On a phone, two buttons lead from town to town. Between two towns, they lead to the ones on either side. */
+  const stop = () => p * towns.length, ahead = () => Math.floor(stop() + 0.05), behind = () => Math.ceil(stop() - 0.05) - 2;
+  const steps = () => {
+    const to = ahead(), from = behind(), end = to >= towns.length, first = stop() < 0.05;
+    label.textContent = end ? (view.hidden ? say("Write to me", "M’écrire") : view.textContent) : `${first ? say("Start:", "Départ\u{a0}:") : say("Next:", "Suivant\u{a0}:")} ${names[to]}`;
+    box.classList.toggle("end", end);
+    if (first && document.activeElement === prev) next.focus({ preventScroll: true });
+    prev.hidden = first; prev.ariaLabel = from < 0 ? say("Back to the start", "Retour au départ") : say(`Back to ${names[from]}`, `Retour : ${names[from]}`);
+  };
+  prev.onclick = () => on.go(Math.max(-1, behind()));
+  next.onclick = () => { const to = ahead(); if (to < towns.length) on.go(to); else if (view.hidden) on.write(); else on.finish(); };
+  const count = () => { const all = awake.size === towns.length; view.hidden = !all; says.hidden = all; says.textContent = awake.size ? say(`${awake.size} of ${towns.length} towns awake`, `${awake.size} ${awake.size > 1 ? "villages éveillés" : "village éveillé"} sur ${towns.length}`) : say("Seven towns to wake", "Sept villages à éveiller"); box.classList.toggle("whole", all); steps(); };
   const mark = () => dots.forEach((d, i) => { d.classList.toggle("awake", awake.has(i)); d.ariaLabel = `${names[i]}, ${awake.has(i) ? say("awake", "en éveil") : say("asleep", "en sommeil")}`; });
   const keep = () => { try { sessionStorage.setItem("painting", JSON.stringify({ awake: [...awake], at: p } satisfies Kept)); } catch { /* storage can be off */ } };
   dots.forEach((d, i) => { d.onclick = () => on.go(i); });
@@ -20,7 +32,7 @@ export function openTrail(box: HTMLElement, names: string[], on: { go: (town: nu
   addEventListener("pagehide", keep);
   mark(); count();
   return {
-    at(to: number) { p = to; run.style.strokeDashoffset = String(1 - p); boat.style.transform = `translate(${x(p)}px, ${y(x(p)) - 9}px)`; },
+    at(to: number) { p = to; run.style.strokeDashoffset = String(1 - p); boat.style.transform = `translate(${x(p)}px, ${y(x(p)) - 9}px)`; steps(); },
     wake(n: number) {
       if (awake.has(n)) return;
       awake.add(n); mark(); keep(); clearTimeout(later);
