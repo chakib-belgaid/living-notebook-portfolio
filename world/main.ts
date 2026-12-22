@@ -69,7 +69,11 @@ async function start() {
   /* the journey */
   const reach = () => Math.max(1, document.body.scrollHeight - innerHeight);
   const progress = () => scrollY / reach();
-  const scrolled = () => { root.classList.toggle("moving", progress() > 0.015 || mode === "wings"); if (mode === "canoe") { rise(false); world.scroll(progress()); trail?.at(progress()); } };
+  /* On a phone, the buttons row to one town: the cards of those on the way stay closed. */
+  const phone = matchMedia("(max-width: 899.98px)");
+  let bound = -1;
+  const passing = () => phone.matches && mode === "canoe" && bound >= 0 && here !== bound;
+  const scrolled = () => { if (bound >= 0 && Math.abs(progress() - progressOf(bound)) > 0.02) { bound = -1; settle(); } root.classList.toggle("moving", progress() > 0.015 || mode === "wings"); if (mode === "canoe") { rise(false); world.scroll(progress()); trail?.at(progress()); } };
   const travel = (p: number) => { scrollTo({ top: p * reach(), behavior: "instant" }); scrolled(); };
   addEventListener("scroll", scrolled, { passive: true });
 
@@ -81,7 +85,7 @@ async function start() {
     if (on) { root.classList.remove("peek"); $("#finish h2").focus({ preventScroll: true }); } else setTimeout(settle, still ? 0 : 450);
   }
   $("#finish").inert = true;
-  trail = openTrail($("#trail"), named, { go(n) { if (location.hash) close(); if (mode === "wings") swap.click(); travel(progressOf(n)); }, finish() { if (location.hash) close(); rise(true); } });
+  trail = openTrail($("#trail"), named, { go(n) { if (location.hash) close(); if (mode === "wings") swap.click(); bound = n; travel(progressOf(n)); settle(); }, finish() { if (location.hash) close(); rise(true); }, write() { back = $("#trail .next"); history.pushState(null, "", "#contact"); route(); } });
   $("#land").onclick = () => { rise(false); $("#trail button").focus({ preventScroll: true }); };
   const kept = trail.recall();
   if (kept) { world.restore(kept.awake, mode === "canoe" && !location.hash ? kept.at : 0); if (!location.hash && kept.at > 0.015) travel(kept.at); }
@@ -92,7 +96,7 @@ async function start() {
   try { quiet = sessionStorage.getItem("notes") === "hidden"; } catch { /* storage can be off */ }
   const turnTo = (id: string) => { for (const p of pageIds) $("#" + p).classList.toggle("here", p === id); };
   function glance() {
-    const on = here >= 0 && stopped && !reading() && !risen() && root.classList.contains("moving");
+    const on = here >= 0 && stopped && !passing() && !reading() && !risen() && root.classList.contains("moving");
     root.classList.toggle("peek", on && !quiet); show.classList.toggle("on", on && quiet); world.peek(on && !quiet);
     roof = 118;
     if (!on) return;
