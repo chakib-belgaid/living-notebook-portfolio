@@ -12,22 +12,26 @@
     "preview": "vite preview --host 127.0.0.1",
     "book": "vite --config dev/vite.book.config.ts --host 127.0.0.1",
     "book:build": "tsc --noEmit && vite build --config dev/vite.book.config.ts",
-    "world": "vite --config dev/vite.world.config.ts --host 127.0.0.1",
-    "world:build": "tsc --noEmit && vite build --config dev/vite.world.config.ts",
+    "world": "astro dev --root world --host 127.0.0.1",
+    "world:build": "tsc --noEmit && astro build --root world",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "test:performance": "node tests/performance.mjs",
     "test:performance:budgets": "node tests/run-performance-budgets.mjs",
     "stills": "node scripts/capture-stills.mjs",
     "still:loading": "node scripts/capture-loading-still.mjs",
     "resume:pdf": "node scripts/build-resume-pdfs.mjs",
-    "share-cards": "node scripts/build-share-cards.mjs"
+    "share-cards": "node scripts/build-share-cards.mjs",
+    "post": "node world/new-post.mjs"
   },
   "dependencies": {
     "@tgwf/co2": "^0.19.0",
     "three": "^0.180.0"
   },
   "devDependencies": {
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/rss": "^4.0.20",
     "@types/three": "^0.180.0",
+    "astro": "^7.5.3",
     "playwright": "1.62.1",
     "typescript": "^5.9.2",
     "vite": "^7.1.5"

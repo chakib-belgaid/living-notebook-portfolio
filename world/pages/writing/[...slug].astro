@@ -1,0 +1,28 @@
+---
+import { render } from "astro:content";
+import Page from "../../Page.astro";
+import Sprout from "../../Sprout.astro";
+import { day, pages } from "../../posts";
+export async function getStaticPaths() {
+  const all = await pages();
+  return all.map((post, i) => ({ params: { slug: post.id }, props: { post, older: all[i + 1] } }));
+}
+const { post, older } = Astro.props, { Content } = await render(post), { title, description, date, draft, share } = post.data;
+---
+<Page title={title} description={description} path={`/writing/${post.id}/`} share={share} type="article" published={date}>
+<main id="text">
+  <Sprout name={post.id} />
+  <article>
+    <h1>{title}</h1>
+    <p class="lead">{description}</p>
+    <p class="when"><time datetime={date.toISOString().slice(0, 10)}>{day(date)}</time>{draft && ", draft"}</p>
+    <div class="text"><Content /></div>
+  </article>
+  <nav class="next" aria-label="Keep going">
+    {older && <a href={`/writing/${older.id}/`}><span>An older page</span>{older.data.title}</a>}
+    <a href="/writing/"><span>All the writing</span>Every loose page</a>
+    <a href="/#notebook"><span>Back to the valley</span>Return to the greenhouse</a>
+  </nav>
+</main>
+<script>import "../../stream";</script>
+</Page>

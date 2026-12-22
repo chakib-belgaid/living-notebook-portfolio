@@ -1,7 +1,7 @@
 // Folded-paper kit, carried over from Borrowed Wings: every model shares one
 // fibrous, two-sided, flat-shaded material, so a crease is just a split normal.
 import * as T from "three";
-import fiberUrl from "./art/fibers.webp";
+import fiberUrl from "./art/fibers.webp?url";
 
 export type Point = [number, number, number];
 export const TAU = Math.PI * 2;

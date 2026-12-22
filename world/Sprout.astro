@@ -1,0 +1,12 @@
+---
+// The drawing at the top of a page, and beside it in the list.
+import { sprout } from "./sprout";
+const { name, small = false } = Astro.props as { name: string; small?: boolean };
+const s = small ? sprout(name, 300, 150) : sprout(name);
+---
+<svg class:list={["sprout", { small }]} viewBox={`0 0 ${s.wide} ${s.tall}`} aria-hidden="true">
+  <g filter="url(#wet)">
+    {s.limbs.map((l) => <path class={`c${l.c}`} d={l.d} stroke-width={(l.w * (small ? 0.7 : 1)).toFixed(1)} pathLength="1" style={`--t:${l.t.toFixed(2)}s;--l:${(l.l / 420).toFixed(2)}s`} />)}
+    {s.blots.map((b) => <circle class={`c${b.c}`} cx={b.x.toFixed(1)} cy={b.y.toFixed(1)} r={(b.r * (small ? 0.7 : 1)).toFixed(1)} style={`--t:${b.t.toFixed(2)}s`} />)}
+  </g>
+</svg>

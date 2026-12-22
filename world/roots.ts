@@ -108,17 +108,20 @@ export function reaches(x: number, z: number): [number, number] {
 }
 
 /* ---- the clocks: seconds since the boat passed each point of the river ---- */
-const N = 512, clocks = new Float32Array(N).fill(-9), places = Array.from({ length: N }, (_, i) => riverAt((i / (N - 1)) * LENGTH));
+const N = 512, DONE = 60, clocks = new Float32Array(N).fill(-9), places = Array.from({ length: N }, (_, i) => riverAt((i / (N - 1)) * LENGTH));
 export const clockMap = new T.DataTexture(clocks, N, 1, T.RedFormat, T.FloatType);
 clockMap.needsUpdate = true;
 export const clockAt = (s: number) => clocks[Math.round((s / LENGTH) * (N - 1))];
-/** Time only runs for the paint near the traveller, so nobody misses it. */
-export function flow(x: number, z: number, s: number | null, dt: number, now: boolean) {
+/** Paint a town as it was left, for someone coming back to it. */
+export function recall(s: number) { for (let i = 0; i < N; i++) { const si = (i / (N - 1)) * LENGTH; if (si > s - 24 && si < s + 6) clocks[i] = DONE; } clockMap.needsUpdate = true; }
+/** Time only runs for the paint near the traveller, so nobody misses it. At the end it runs everywhere. */
+export function flow(x: number, z: number, s: number | null, dt: number, now: boolean, all = false) {
+  if (all) { for (let i = 0; i < N; i++) if (clocks[i] < DONE) clocks[i] = now ? DONE : Math.max(0, clocks[i]) + dt * 2.2; clockMap.needsUpdate = true; return; }
   for (let i = 0; i < N; i++) {
     const p = places[i], d = Math.hypot(p.x - x, p.z - z), si = (i / (N - 1)) * LENGTH;
     if (clocks[i] < 0 && (s === null ? d < 13 : si < s + 1.5 && si > s - 40)) clocks[i] = 0;
-    if (clocks[i] >= 0 && clocks[i] < 60 && d < 30) clocks[i] = now ? 60 : clocks[i] + dt;
+    if (clocks[i] >= 0 && clocks[i] < DONE && d < 30) clocks[i] = now ? DONE : clocks[i] + dt;
   }
-  if (s === null) for (const t of towns) if (Math.hypot(t.centre.x - x, t.centre.z - z) < 13) { const n = Math.round((t.s / LENGTH) * (N - 1)); if (clocks[n] < 0) clocks[n] = now ? 60 : 0; }
+  if (s === null) for (const t of towns) if (Math.hypot(t.centre.x - x, t.centre.z - z) < 13) { const n = Math.round((t.s / LENGTH) * (N - 1)); if (clocks[n] < 0) clocks[n] = now ? DONE : 0; }
   clockMap.needsUpdate = true;
 }

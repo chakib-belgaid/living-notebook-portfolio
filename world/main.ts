@@ -4,6 +4,7 @@ import { createTransferEstimate, formatGrams } from "../src/transfer";
 import { currentWeather, placeFromTimeZone, presets, type Weather, type WeatherKind } from "../src/weather";
 import { progressOf, towns } from "./ground";
 import { openMusic } from "./music";
+import { openTrail } from "./trail";
 import { openWorld, type Mode } from "./world";
 
 const $ = <E extends HTMLElement>(s: string) => document.querySelector<E>(s)!;
@@ -14,7 +15,7 @@ const labels = new Map([...document.querySelectorAll<HTMLAnchorElement>('#places
 async function start() {
   await ready;
   root.classList.add("live");
-  let world: ReturnType<typeof openWorld>, still = reduced.matches, mode: Mode = "canoe", back: HTMLElement | null = null, here = -1, roof = 118, awake = (_town: number) => {}, hours = (_night: boolean) => {}, settle = () => {};
+  let world: ReturnType<typeof openWorld>, still = reduced.matches, mode: Mode = "canoe", back: HTMLElement | null = null, here = -1, roof = 118, awake = (_town: number) => {}, hours = (_night: boolean) => {}, settle = () => {}, trail: ReturnType<typeof openTrail> | null = null;
   const pins = new Map<string, HTMLAnchorElement>(), pinBox = $("#pins"), place = $("#place");
   try {
     world = openWorld($<HTMLCanvasElement>("#stage"), {
@@ -30,7 +31,7 @@ async function start() {
         }
       },
       onPlace(n) { here = n; if (n >= 0) place.textContent = towns[n].name; place.classList.toggle("on", n >= 0); settle(); },
-      onWake(n) { awake(n); },
+      onWake(n) { awake(n); trail?.wake(n); },
       onHour(_, night) { root.classList.toggle("night", night); hours(night); },
     });
   } catch (error) {
@@ -43,9 +44,22 @@ async function start() {
   /* the journey */
   const reach = () => Math.max(1, document.body.scrollHeight - innerHeight);
   const progress = () => scrollY / reach();
-  const scrolled = () => { root.classList.toggle("moving", progress() > 0.015 || mode === "wings"); if (mode === "canoe") world.scroll(progress()); };
+  const scrolled = () => { root.classList.toggle("moving", progress() > 0.015 || mode === "wings"); if (mode === "canoe") { rise(false); world.scroll(progress()); trail?.at(progress()); } };
   const travel = (p: number) => { scrollTo({ top: p * reach(), behavior: "instant" }); scrolled(); };
   addEventListener("scroll", scrolled, { passive: true });
+
+  /* seven towns to wake, then the whole painting from above */
+  const risen = () => root.classList.contains("high");
+  function rise(on: boolean) {
+    if (on === risen()) return;
+    root.classList.toggle("high", on); world.rise(on); $("#finish").inert = !on;
+    if (on) { root.classList.remove("peek"); $("#finish h2").focus({ preventScroll: true }); } else settle();
+  }
+  $("#finish").inert = true;
+  trail = openTrail($("#trail"), { go(n) { if (location.hash) close(); if (mode === "wings") swap.click(); travel(progressOf(n)); }, finish() { if (location.hash) close(); rise(true); } });
+  $("#land").onclick = () => { rise(false); $("#trail button").focus({ preventScroll: true }); };
+  const kept = trail.recall();
+  if (kept) { world.restore(kept.awake, mode === "canoe" && !location.hash ? kept.at : 0); if (!location.hash && kept.at > 0.015) travel(kept.at); }
 
   /* the glass panel: a short look at the town you are in, or its full page */
   const sheet = $("#pages"), show = $("#show"), reading = () => root.classList.contains("reading");
@@ -53,7 +67,7 @@ async function start() {
   try { quiet = sessionStorage.getItem("notes") === "hidden"; } catch { /* storage can be off */ }
   const turnTo = (id: string) => { for (const p of pageIds) $("#" + p).classList.toggle("here", p === id); };
   function glance() {
-    const on = here >= 0 && !reading() && root.classList.contains("moving");
+    const on = here >= 0 && !reading() && !risen() && root.classList.contains("moving");
     root.classList.toggle("peek", on && !quiet); show.classList.toggle("on", on && quiet); world.peek(on && !quiet);
     roof = 118;
     if (!on) return;
@@ -72,6 +86,7 @@ async function start() {
     const wasOpen = root.classList.contains("reading");
     root.classList.toggle("reading", !!at);
     if (at) {
+      rise(false);
       const l = world.living.find((x) => x.id === at)!, v = towns[l.town];
       root.classList.remove("peek"); show.classList.remove("on"); turnTo(at); $("#town").textContent = v.name; root.classList.toggle("east", v.side < 0);
       if (mode === "canoe") travel(progressOf(l.town));
@@ -119,7 +134,7 @@ async function start() {
   stage.addEventListener("click", (e) => { if (e.timeStamp - down.t < 350 && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12) visit(e); });
   const steers = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
   addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { if ($<HTMLDetailsElement>("#places").open || $<HTMLDetailsElement>("#sky").open || $<HTMLDetailsElement>("#cost").open) document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); else if (location.hash) close(); return; }
+    if (e.key === "Escape") { if ($<HTMLDetailsElement>("#places").open || $<HTMLDetailsElement>("#sky").open || $<HTMLDetailsElement>("#cost").open) document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); else if (risen()) rise(false); else if (location.hash) close(); return; }
     if (mode !== "wings" || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest("select")) return;
     const n = e.key.toLowerCase();
     if (steers.includes(n)) { e.preventDefault(); world.key(n, true); }

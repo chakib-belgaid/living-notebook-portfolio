@@ -7,7 +7,7 @@ import type { ComputeWork } from "../src/compute";
 import type { Weather } from "../src/weather";
 import { along, at, bounds, heading, height, LENGTH, nearestOnRiver, OFF, paintAt, painted, progressAt, START, towns } from "./ground";
 import { easel, ink, inked } from "./ink";
-import { clockAt, flow } from "./roots";
+import { clockAt, flow, recall } from "./roots";
 import { paintAir, paintSky } from "./sky";
 import { buildWorld, type Living } from "./towns";
 
@@ -28,7 +28,7 @@ type Tone = keyof typeof skies.day;
 export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "low-power" });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.setClearColor(0x000000, 0);
-  const scene = new T.Scene(), camera = new T.PerspectiveCamera(38, 1, 0.5, 260), fog = new T.Fog(0xe9edf0, 26, 84), view = { uPx: { value: 1000 } };
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(38, 1, 0.5, 420), fog = new T.Fog(0xe9edf0, 26, 84), view = { uPx: { value: 1000 } };
   scene.fog = fog;
   const fill = new T.HemisphereLight(0xffffff, 0xb8b8b8, 1), sun = new T.DirectionalLight(0xffffff, 2);
   ink.uKey.value = 0.8;
@@ -39,7 +39,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
 
   /* ---- hours and weather ---- */
   const sky = { cloud: 0.2, rain: 0, snow: 0, fog: 0, wind: 8, storm: 0 };
-  let goal = { ...sky }, flash = 0, seen = false, quiet = false, hour = 11, turning = true, dark = false, told = -1;
+  let goal = { ...sky }, flash = 0, seen = false, quiet = false, hour = 11, turning = true, high = false, lift = 0, dark = false, told = -1;
   const S = { top: col(0), low: col(0), g: col(0), t: col(0) }, grey = col(0xbfc7ce), greyNight = col(0x4b587a), dir = new T.Vector3();
   function light() {
     const day = range(hour, 5, 7) * (1 - range(hour, 18.6, 20.4)), gold = Math.max(range(hour, 5.2, 6.6) * (1 - range(hour, 7.2, 9)), range(hour, 16.4, 18.2) * (1 - range(hour, 18.9, 20))) * 0.9;
@@ -48,7 +48,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     blend("top", S.top).lerp(g, dull * 0.75); blend("low", S.low).lerp(g, dull * 0.35);
     blend("paper", ink.uPaper.value).lerp(g, dull * 0.16); blend("pencil", ink.uPencil.value);
     blend("sun", ink.uSun.value).multiplyScalar(1 - dull * 0.1 + flash * 0.4); blend("shade", ink.uShade.value).lerp(S.t.copy(ink.uSun.value).multiplyScalar(0.8), dull * 0.45);
-    ink.uHaze.value.copy(S.low); fog.color.copy(S.low); fog.near = mix(26, 7, sky.fog); fog.far = mix(84, 36, sky.fog);
+    ink.uHaze.value.copy(S.low); fog.color.copy(S.low); fog.near = mix(mix(26, 7, sky.fog), 260, lift); fog.far = mix(mix(84, 36, sky.fog), 520, lift);
     ink.uNight.value = 1 - clamp(day + gold * 0.35); ink.uSnow.value = clamp(sky.snow * 1.6); ink.uWet.value = sky.rain; ink.uWind.value = 0.45 + sky.wind / 16;
     // One arc for the sun, and the same for the moon twelve hours later.
     const up = hour > 6 && hour < 18.5, a = up ? ((hour - 6) / 12.5) * Math.PI : ((((hour - 18.5) + 24) % 24) / 11.5) * Math.PI;
@@ -81,7 +81,12 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
   const clear = (v: T.Vector3, least: number) => { v.y = Math.max(v.y, height(v.x, v.z) + least); };
   function aim(e: number) {
     const tall = clamp(1.25 - camera.aspect), far = 1 + tall * 0.55;
-    if (open) {
+    if (high) {
+      // The whole painting, seen from above: across it on a wide screen, along it on a tall one.
+      const wide = camera.aspect > 1, half = Math.tan((camera.fov * Math.PI) / 360), z = (bounds.Z0 + bounds.Z1) / 2;
+      const d = Math.min(260, Math.max(165, (wide ? 104 : 62) / (half * camera.aspect)));
+      lookTo.set(wide ? 6 : 0, 0, wide ? z : z + 8); eyeTo.set(wide ? 6 + d * 0.6 : 0, d * 0.8, wide ? z : z + 8 + d * 0.6);
+    } else if (open) {
       const v = towns[open.town], mid = open.at.clone().lerp(open.sheet, 0.45), fx = Math.sin(v.yaw), fz = Math.cos(v.yaw), q = v.side * 2.6;
       lookTo.set(mid.x, mid.y + 1.5, mid.z); eyeTo.set(mid.x + fx * 11 * far - fz * q, mid.y + 4.2 * far, mid.z + fz * 11 * far + fx * q); clear(eyeTo, 2.4);
     } else if (mode === "wings") {
@@ -104,6 +109,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
   function frameView() {
     const wide = W >= 900, v = open && towns[open.town];
     const gx = v && wide ? -v.side * W * 0.16 : 0, gy = wide ? (v ? 0 : H * 0.05) : v ? -H * 0.24 : peek ? -H * 0.26 : H * 0.06;
+    if (high) { side = up = 0; camera.setViewOffset(W, H, 0, 0, W, H); return; }
     side = still ? gx : side + (gx - side) * 0.06; up = still ? gy : up + (gy - up) * 0.06;
     camera.setViewOffset(W, H, side, up, W, H);
   }
@@ -116,14 +122,14 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     draw(0);
   }
 
-  const v3 = new T.Vector3(), ray = new T.Raycaster(), plane = new T.Plane(new T.Vector3(0, 1, 0), -0.3), brush = { x: 0, y: 0, on: false };
+  const v3 = new T.Vector3(), S3 = new T.Vector3(), ray = new T.Raycaster(), plane = new T.Plane(new T.Vector3(0, 1, 0), -0.3), brush = { x: 0, y: 0, on: false };
   const show = towns.map(() => 0), called = towns.map(() => false);
   function soakIn(dt: number) {
     const now = still, wet = now ? 1 : dt * 0.6;
     const p = mode === "canoe" ? at(s) : v3.set(fly.x, 0, fly.z).clone();
     if (mode === "wings") paintAt(p.x, p.z, 3.2, wet);
     // The roots breathe: they run, then rest.
-    flow(p.x, p.z, mode === "canoe" ? s : null, dt * (0.65 + 0.75 * Math.sin(time * 1.15) ** 2), now);
+    flow(p.x, p.z, mode === "canoe" ? s : null, dt * (0.65 + 0.75 * Math.sin(time * 1.15) ** 2), now, high);
     towns.forEach((v, i) => {
       show[i] = clamp(clockAt(v.s) / 11); ink.uTown.value[i] = show[i];
       if (show[i] > 0.22 && !called[i]) { called[i] = true; opts.onWake(i); }
@@ -160,13 +166,21 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     let spin = to.turn - was.turn; spin = Math.atan2(Math.sin(spin), Math.cos(spin));
     seat = k >= 1 ? to : { ...to, at: was.at.clone().lerp(to.at, m), turn: was.turn + spin * m, tilt: mix(was.tilt, to.tilt, m), size: mix(was.size, to.size, m) };
     sheetRoot.position.copy(seat.at); if (k < 1) sheetRoot.position.y += Math.sin(Math.PI * m) * 2;
-    sheetRoot.rotation.set(seat.fold === "canoe" ? 0 : seat.tilt, seat.turn + (k < 1 ? Math.PI * 2 * m : 0), seat.fold === "canoe" ? seat.tilt : mode === "wings" ? -fly.spin * 0.3 : 0, "YXZ");
+    sheetRoot.rotation.set(seat.fold === "canoe" ? 0 : seat.tilt, seat.turn + (k < 1 && !(mode === "wings" && !open) ? Math.PI * 2 * m : 0), seat.fold === "canoe" ? seat.tilt : mode === "wings" ? -fly.spin * 0.3 : 0, "YXZ");
     sheetRoot.scale.setScalar(seat.size); sheet.pose(was.fold, to.fold, k, time);
+    const soaring = mode === "wings" && !open, held = soaring ? smooth(range(k, 0.3, 0.75)) : 0;
 
     // The fennec rides along, and waits on the jetty while the sheet is away.
     const f = friend.root, b = boat();
-    friend.pose(time, 1, 0.12 + 0.1 * Math.sin(time * 0.5), 0, 0, 0.75);
-    if (mode === "wings") { if (k >= 1 && !open) f.position.copy(seat.at).y -= 0.62; f.rotation.y = fly.yaw - Math.PI / 2; }
+    friend.pose(time, 1, 0.12 + 0.1 * Math.sin(time * 0.5), 0.3 * held, time * 2.6, 0.75 * (1 - held));
+    f.rotation.set(0, 0, 0, "YXZ");
+    if (soaring) {
+      // Level in the air, with the crease of the wings along its back.
+      f.position.copy(seat.at).y += Math.sin(Math.PI * m) * 2 * (k < 1 ? 1 : 0) - 0.3 * held;
+      f.rotation.set(-fly.spin * 0.3 * held, seat.turn - Math.PI / 2, -0.1 * held);
+      const back = v3.set(0.02, 0.84, 0).multiplyScalar(0.566).applyEuler(f.rotation).add(f.position);
+      sheetRoot.position.lerp(back.sub(S3.set(0, 0, 0.15).applyEuler(sheetRoot.rotation)), held);
+    } else if (mode === "wings") f.rotation.y = fly.yaw - Math.PI / 2;
     else if (open || (key === "canoe" && k < 1)) { const v = towns[open?.town ?? Math.max(0, place)], p = v.spot(3.9 - OFF, 1.4); f.position.set(p.x, 0.1, p.z); f.rotation.y = v.yaw + (v.side > 0 ? 0 : Math.PI); }
     else { f.position.copy(b.at).y += 0.02; f.rotation.y = b.turn - Math.PI / 2; }
     f.scale.multiplyScalar(0.56);
@@ -186,11 +200,13 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     }
 
     if (dt > 0 || still) k = Math.min(1, k + dt / 1.5);
-    const e = ease(open ? 1.9 : 2.4);
+    const rise = lift; lift += ((high ? 1 : 0) - lift) * ease(high ? 0.8 : 2); if (Math.abs(lift - (high ? 1 : 0)) < 0.002) lift = high ? 1 : 0;
+    if (lift !== rise) { const c = sun.shadow.camera, w = mix(24, 135, lift); Object.assign(c, { left: -w, right: w, top: w, bottom: -w, far: mix(80, 420, lift) }); c.updateProjectionMatrix(); }
+    const e = ease(high ? 0.75 : open ? 1.9 : 2.4);
     aim(now ? 9 : e); eye.lerp(eyeTo, e); look.lerp(lookTo, e);
     camera.position.copy(eye); camera.lookAt(look); frameView();
     light();
-    sun.target.position.set(look.x, 0, look.z); sun.position.copy(dir).multiplyScalar(38).add(sun.target.position);
+    sun.target.position.set(look.x, 0, look.z); sun.position.copy(dir).multiplyScalar(mix(38, 190, lift)).add(sun.target.position);
     dome.dome.position.copy(eye); dome.u.uSoak.value = 0.2 + 0.8 * clamp((clockAt(START) / 12) * 0.35 + show.reduce((a, b) => a + b, 0) * 0.5);
     air.set(look, sky.rain, sky.snow, sky.wind, S.t.copy(ink.uPencil.value).lerp(S.low, 0.25));
     if (!quiet) picture.draw(scene, camera);
@@ -198,7 +214,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     let here = -1;
     towns.forEach((v, i) => { if (mode === "canoe" ? Math.abs(s - v.s) < 7 : Math.hypot(fly.x - v.centre.x, fly.z - v.centre.z) < 11) here = i; });
     if (here !== place) { place = here; opts.onPlace(here); }
-    opts.onPins(world.living.map((l) => { v3.copy(l.at).setY(l.at.y + l.pin).project(camera); return { id: l.id, x: ((v3.x + 1) / 2) * W, y: ((1 - v3.y) / 2) * H, show: Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1 && !open && l.town === here && v3.z < 1 && show[l.town] > 0.4 }; }));
+    opts.onPins(world.living.map((l) => { v3.copy(l.at).setY(l.at.y + l.pin).project(camera); return { id: l.id, x: ((v3.x + 1) / 2) * W, y: ((1 - v3.y) / 2) * H, show: Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1 && !open && !high && l.town === here && v3.z < 1 && show[l.town] > 0.4 }; }));
   }
 
   /* ---- what drawing costs ---- */
@@ -227,7 +243,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     slow = gap > 40 && gap < 400 ? slow + 1 : Math.max(0, slow - 0.5);
     if (slow > 45 && ratio > 0.8 && !pinned) { ratio = Math.max(0.8, ratio * 0.8); slow = -60; resize(); }
     // A calm world needs half the frames a moving one does.
-    const busy = k < 1 || mode === "wings" || Math.abs(along(target) - s) > 0.03 || eye.distanceTo(eyeTo) > 0.05;
+    const busy = k < 1 || (high && lift < 1) || mode === "wings" || Math.abs(along(target) - s) > 0.03 || eye.distanceTo(eyeTo) > 0.05;
     if (!busy && spent < 0.031) return;
     time += spent; measured(spent); spent = 0;
   }
@@ -250,6 +266,10 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
       if (open && mode === "wings") { const v = towns[open.town], p = v.spot(-1, 5); fly.x = p.x; fly.z = p.z; fly.yaw = v.yaw + Math.PI; fly.v = 0; }
       refold(); wake();
     },
+    /** Up above the finished painting, or back down. */
+    rise(on: boolean) { if (high === on) return; high = on; wake(); },
+    /** Come back to a painting left earlier: which towns were awake, and where the canoe was. */
+    restore(awake: number[], p: number) { for (const i of awake) { recall(towns[i].s); called[i] = true; } target = p; s = along(p); wake(); },
     peek(on: boolean) { peek = on; wake(); },
     steer(on: boolean, x = 0, y = 0) { steer.on = on; steer.x = x; steer.y = y; wake(); },
     key(name: string, down: boolean) { if (down) keys.add(name); else keys.delete(name); wake(); },
@@ -266,7 +286,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     pick(x: number, y: number) {
       let best = "", reach = 1;
       for (const l of world.living) {
-        if (open || l.town !== place || show[l.town] < 0.35) continue;
+        if (open || high || l.town !== place || show[l.town] < 0.35) continue;
         v3.copy(l.at).setY(l.at.y + l.pin * 0.42); const px = H / 2 / Math.tan((camera.fov * Math.PI) / 360) / v3.distanceTo(camera.position); v3.project(camera);
         const d = Math.hypot(((v3.x + 1) / 2) * W - x, ((1 - v3.y) / 2) * H - y) / (px * l.pin * 0.5);
         if (d < reach) { reach = d; best = l.id; }

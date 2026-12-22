@@ -1,0 +1,36 @@
+---
+// The frame around everything that is read rather than explored.
+import "./writing.css";
+const { title, description, path, share, type = "website", published } = Astro.props as { title: string; description: string; path: string; share?: string; type?: "website" | "article"; published?: Date };
+const url = new URL(path, Astro.site).href, card = share && new URL(share, Astro.site).href;
+const facts = published && { "@context": "https://schema.org", "@type": "BlogPosting", headline: title, description, datePublished: published.toISOString().slice(0, 10), inLanguage: "en", url, ...(card && { image: card }), author: { "@type": "Person", name: "Chakib Belgaid", url: "https://chakibbelgaid.com/" } };
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>{title} | Chakib Belgaid</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content={description} />
+<link rel="canonical" href={url} />
+<link rel="alternate" type="application/rss+xml" title="Chakib Belgaid, writing" href="/writing/rss.xml" />
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content="Chakib Belgaid" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+{card && <><meta property="og:image" content={card} /><meta name="twitter:card" content="summary_large_image" /></>}
+{facts && <script type="application/ld+json" is:inline set:html={JSON.stringify(facts).replace(/</g, "\\u003c")} />}
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header>
+  <a class="name" href="/">Chakib Belgaid<span>Applied AI and product engineer, Ph.D.</span></a>
+  <nav aria-label="Main"><a href="/">The valley</a><a href="/writing/">Writing</a><a href="/#contact">Contact</a></nav>
+</header>
+<slot />
+<svg class="defs" aria-hidden="true">
+  <filter id="wet" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="8" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="9" result="s" /><feMorphology in="s" operator="erode" radius="1.4" result="e" /><feGaussianBlur in="e" stdDeviation="1.6" result="b" /><feComposite in="s" in2="b" operator="arithmetic" k2="1" k3="-0.42" result="rim" /><feMerge><feMergeNode in="rim" /></feMerge></filter>
+</svg>
+</body>
+</html>

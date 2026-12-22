@@ -1,3 +1,8 @@
+---
+import "../world.css";
+import { pages } from "../posts";
+const latest = (await pages()).slice(0, 4);
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +11,6 @@
 <meta name="claude:search" content="A portfolio as a small world in watercolour and ink. Scrolling paddles a red paper canoe down a winding river, and seven towns wake as it comes near. Each town is built from one project in energy measurement, local AI, agents or games. The canoe can unfold into wings for free exploration. Days pass, the weather is live, there is music, and a cloud counts the carbon. Prototype of a personal website." />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="description" content="Chakib Belgaid, applied AI and product engineer with a Ph.D. in software engineering. A watercolour world that wakes as you explore it." />
-<link rel="stylesheet" href="./world.css" />
 </head>
 <body>
 <div id="scene">
@@ -29,9 +33,16 @@
       <p>The greenhouse</p><a href="#notebook">Loose pages</a><a href="#contact">Write to me</a><a class="cv" href="https://chakibbelgaid.com/resume/chakib-belgaid-product-engineer-en.pdf">CV</a>
     </nav>
   </details>
+  <a class="wide" href="/writing/">Writing</a>
   <a class="wide" href="#contact">Contact</a>
   <a class="wide" href="https://chakibbelgaid.com/resume/chakib-belgaid-product-engineer-en.pdf">CV</a>
 </header>
+<div id="trail" role="group" aria-label="Your painting so far"></div>
+<section id="finish" aria-labelledby="finish-title">
+  <h2 id="finish-title" tabindex="-1">You painted the whole valley.</h2>
+  <p>Seven towns, all awake. Tell me which one you liked.</p>
+  <p class="links"><a href="#contact">Write to me</a><button id="land" type="button">Back to the river</button></p>
+</section>
 <details id="cost">
   <summary aria-label="Estimated carbon cost of this visit"><svg viewBox="0 0 150 74" aria-hidden="true"><path d="M30 66a22 22 0 0 1-2-44 30 30 0 0 1 55-8 24 24 0 0 1 38 14 19 19 0 0 1 1 38z"/></svg><span id="grams">0 g CO₂e</span></summary>
   <div>
@@ -44,7 +55,7 @@
 <section id="hello">
   <h1>I build things because I get curious.</h1>
   <p>A novel I wanted to hear on a walk became an Android app. A board game became a reinforcement learning experiment. A question about electricity became my Ph.D.</p>
-  <p class="how">Scroll to paddle. Each town wakes as you come near.</p>
+  <p class="how">Scroll to paddle. Wake all seven towns to finish the painting.</p>
 </section>
 
 <main id="pages">
@@ -113,13 +124,14 @@
   <p class="open"><a href="#areobot">Read more</a><a href="#innovation">Also here: Innovation engine</a></p>
   <div class="more"><div><p>A Terraforming Mars opponent trained over 11,200 games. It runs inside the game’s own server, with no GPU and no outside API.</p>
   <p class="links"><a href="https://areobot.onrender.com/">Play against it</a><a href="https://huggingface.co/chakibmed/areobot">Model weights</a></p></div></div></article>
-<article id="notebook"><h2>Loose pages</h2><p class="ask">Smaller things that grew here.</p>
+<article id="notebook"><h2>Loose pages</h2><p class="ask">What I write down, and smaller things that grew here.</p>
   
   
-  <div class="more"><div><ul><li><a href="https://chakibbelgaid.com/writing/rattle-zlib-tokens/">Where the tokens go in verified code</a>, a measurement</li>
+  <div class="more"><div><ul>{latest.map((p) => <li><a href={`/writing/${p.id}/`}>{p.data.title}</a></li>)}
   <li><a href="https://github.com/openai/mcpfs/pull/39">Per-server filters for mcpfs</a>, a proposal to OpenAI’s tool</li>
   <li><a href="https://github.com/chakib-belgaid/earcons">Earcons</a>, a different sound for each kind of app</li>
-  <li><a href="https://chakibbelgaid.com/fractal-brushes/">Fractal Brushes</a>, backgrounds from symmetry</li></ul></div></div></article>
+  <li><a href="https://chakibbelgaid.com/fractal-brushes/">Fractal Brushes</a>, backgrounds from symmetry</li></ul>
+  <p class="links"><a href="/writing/">All the writing</a></p></div></div></article>
 <article id="contact"><h2>Have a strange constraint? Send it over.</h2>
   
   <p class="open"><a href="#contact">Write to me</a><a href="#notebook">Also here: loose pages</a></p>
@@ -139,6 +151,6 @@
   <button id="still" type="button"><i>Pause </i>motion</button>
   <p class="fly">Press and hold where you want to go<span>, or use the arrow keys</span>.</p>
 </footer>
-<script type="module" src="./main.ts"></script>
+<script>import "../main";</script>
 </body>
 </html>

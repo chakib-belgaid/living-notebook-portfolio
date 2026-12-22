@@ -1,0 +1,19 @@
+---
+import Page from "../../Page.astro";
+import Sprout from "../../Sprout.astro";
+import { day, pages } from "../../posts";
+const all = await pages();
+---
+<Page title="Writing" description="Measurements, experiments and things that didn’t work, written down by Chakib Belgaid." path="/writing/">
+<main id="text" class="list">
+  <h1>Loose pages</h1>
+  <p class="lead">Measurements, experiments and things that didn’t work.</p>
+  <ul>
+    {all.map((p) => <li><a href={`/writing/${p.id}/`}>
+      <Sprout name={p.id} small />
+      <div><h2>{p.data.title}</h2><p>{p.data.description}</p><time datetime={p.data.date.toISOString().slice(0, 10)}>{day(p.data.date)}{p.data.draft && ", draft"}</time></div>
+    </a></li>)}
+  </ul>
+  <p class="feed"><a href="/writing/rss.xml">Follow by RSS</a></p>
+</main>
+</Page>

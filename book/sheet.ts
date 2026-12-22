@@ -34,11 +34,12 @@ const shapes: Record<Fold, Shape> = {
     return [u(i) * mix(1.25, 0.3, run / 6), rise * 0.3, 1.1 - run * 0.42];
   },
   // Two pleated maple wings, the shape the sheet takes in Borrowed Wings.
+  // They grow from a crease along the back, not from a single point.
   wings: (i, j, t) => {
     const s = Math.abs(u(i)), side = Math.sign(u(i)), a = mix(-0.5, 0.95, j / N);
     const flap = 0.34 + 0.42 * Math.sin(t * 2.6), reach = s * lobe[j] * 1.02;
     const along = Math.cos(a) * reach, pleat = (j % 2 ? 0.1 : -0.1) * s;
-    return [side * (along * Math.cos(flap) + 0.04), along * Math.sin(flap) + pleat, -Math.sin(a) * reach + 0.4];
+    return [side * (along * Math.cos(flap) + 0.04), along * Math.sin(flap) + pleat, -Math.sin(a) * reach + mix(0.42, -0.12, j / N)];
   },
   // A dart with a keel, on its way out of the book.
   plane: (i, j, t) => {
