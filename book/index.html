@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Chakib's pop-up notebook</title>
+<meta name="claude:search" content="A portfolio told as a night-time pop-up book. The visitor opens the cover and turns five pages, and paper buildings rise from blueprint drawings. One red sheet refolds into an energy trace, a heart, a staircase, wings and a paper plane. Covers software energy measurement, local AI, agents and browser games. Prototype of a personal website." />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Chakib Belgaid, applied AI and product engineer with a Ph.D. in software engineering. Energy measurement, local AI, agents and games, told as a pop-up book." />
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="./book.css" />
+</head>
+<body>
+<a class="skip" href="#words">Skip to the text</a>
+<header>
+  <a class="name" href="#cover">Chakib Belgaid</a>
+  <nav aria-label="Pages of the book">
+    <a href="#energy">Energy</a><a href="#local">Local AI</a><a href="#agents">Agents</a><a href="#play">Play</a><a href="#contact">Contact</a>
+  </nav>
+  <a class="cv" href="https://chakibbelgaid.com/resume/chakib-belgaid-product-engineer-en.pdf">CV</a>
+</header>
+<canvas id="stage" role="img" aria-label="A pop-up book. Its paper scene changes with each page."></canvas>
+<main id="words" tabindex="-1">
+
+<section id="cover" aria-labelledby="h-cover">
+  <p class="role">Applied AI and product engineer, Ph.D. in software engineering</p>
+  <h1 id="h-cover">I build things because I get curious.</h1>
+  <p>A novel I wanted to hear on a walk became an Android app. A board game became a reinforcement learning experiment. A question about electricity became my Ph.D.</p>
+  <p>So one sheet of red paper runs through this book, and each page folds it into something else.</p>
+  <p class="acts"><a class="go" href="#energy">Open the book</a><a href="#contact">Get in touch</a></p>
+</section>
+
+<section id="energy" aria-labelledby="h-energy">
+  <p class="fold">The sheet becomes an energy trace</p>
+  <h2 id="h-energy">What does software cost to run?</h2>
+  <p>My Ph.D. was about answering that. I designed <a href="https://github.com/powerapi-ng/pyRAPL">pyRAPL</a> and <a href="https://github.com/powerapi-ng/pyJoules">pyJoules</a>, developed with my research team at Inria.</p>
+  <p class="figure"><strong>19</strong><span>independent studies ran experiments with them, including papers in Nature Communications and Scientific Reports. <a href="https://chakibbelgaid.com/wattch/research-impact">See the list</a></span></p>
+  <h3><a href="https://chakibbelgaid.com/wattch/">Wattch</a></h3>
+  <p>The next step. One small daemon holds the privilege to read the hardware counters. Your code, tests and profiler never run as root, and every raw trace can be replayed.</p>
+  <p class="honest"><b>Still missing:</b> a reproducible overhead benchmark against a native reader. The Rust code was written with AI assistance.</p>
+  <a class="path" href="#agents"><span>Follow the fold to the workshop</span>Wattch gives one process the privilege it needs and no more. What if an AI agent worked that way?</a>
+</section>
+
+<section id="local" aria-labelledby="h-local">
+  <p class="fold">The sheet becomes a heart</p>
+  <h2 id="h-local">How much AI fits in a pocket?</h2>
+  <h3><a href="https://github.com/whisperbook-app/whisperbook-android">Whisperbook</a></h3>
+  <p>Turns your own books into multi-voice audiobooks on an Android phone, with no account and no upload. When its speaker model is unsure who is talking, it says nothing.</p>
+  <p class="figure"><strong>98.6%</strong><span>precision naming speakers in <i>Pride and Prejudice</i>, at 31.7% recall. Rules alone reach 14.6%.</span></p>
+  <h3><a href="https://github.com/chakib-belgaid/bp-tracker">BP Log</a></h3>
+  <p>Reads a blood-pressure monitor from a photo, offline, with a 54 KB network and no ML library. Full readings went from 40% to 91% on 55 photos of one monitor. Those photos also guided the work, so they aren't an independent test.</p>
+  <p class="honest"><b>Didn't work:</b> <a href="https://github.com/chakib-belgaid/speculative-decoding-mlx">speculative decoding on Apple Silicon</a> came out 28.3% slower in my protocol. I published it anyway.</p>
+  <a class="path" href="#play"><span>Follow the fold to the garden</span>The same instinct put Areobot, my Terraforming Mars opponent, inside the game server: about 6 MiB, no GPU.</a>
+</section>
+
+<section id="agents" aria-labelledby="h-agents">
+  <p class="fold">The sheet becomes a staircase that narrows</p>
+  <h2 id="h-agents">Who decides what an agent may do?</h2>
+  <h3><a href="https://leastward.dev/">Leastward</a></h3>
+  <p>An agent carries a signed token. It can pass on fewer rights than it holds, never more, and the server checks before the tool runs. I started it at MCQ Scan as AgentDiet: I designed the authorization model, built the demo and wrote the proposal.</p>
+  <p class="figure"><strong>2026</strong><span>Hyper Open X grant, funded by France 2030</span></p>
+  <p class="honest"><b>How it grew:</b> the first demo only simulated its decisions. The <a href="https://github.com/Mcqscan/leastward">public project</a> now checks real MCP tool calls.</p>
+  <h3><a href="https://github.com/innovation-gift/innovation">Innovation engine</a></h3>
+  <p>The same question asked of a card game. The kernel knows no game, the rules arrive as plugins, and the same seed always gives the same match.</p>
+  <a class="path" href="#local"><span>Follow the fold to the pavilion</span>These agents can't overstep. Whisperbook's model does something harder: it admits it doesn't know.</a>
+</section>
+
+<section id="play" aria-labelledby="h-play">
+  <p class="fold">The sheet becomes wings</p>
+  <h2 id="h-play">What if the constraint were the game?</h2>
+  <h3><a href="https://chakibbelgaid.com/borrowed-wings/">Borrowed Wings</a></h3>
+  <p>A 3D pop-up book you play. You have one red sheet to get a paper fox home, and a new shape costs you the old one. This site borrowed its paper from there.</p>
+  <h3><a href="https://chakibbelgaid.com/borrowed-shapes-game/">Borrowed Shapes</a></h3>
+  <p>A shadow takes the form of whatever a spark lights up. Each form is good at one thing and bad at another.</p>
+  <h3><a href="https://areobot.onrender.com/">Areobot</a></h3>
+  <p>A Terraforming Mars opponent trained over 11,200 games. It runs inside the game’s own server, with no GPU and no outside API. You can play it.</p>
+  <a class="path" href="#energy"><span>Follow the fold to the observatory</span>In the game, every fold spends the last one. Software spends something too. You just can't see it.</a>
+</section>
+
+<section id="contact" aria-labelledby="h-contact">
+  <p class="fold">The sheet becomes a paper plane</p>
+  <h2 id="h-contact">Have a strange constraint? Send it over.</h2>
+  <p>I like problems where the obvious answer is too big, too costly or not allowed.</p>
+  <p class="acts"><a class="go" href="mailto:chakib.belgaid@gmail.com">Email me</a><a href="https://www.linkedin.com/in/chakib-belgaid/">LinkedIn</a><a href="https://github.com/chakib-belgaid">GitHub</a><a href="https://huggingface.co/chakibmed">Hugging Face</a></p>
+  <p class="mail">chakib.belgaid@gmail.com</p>
+  <h3>Loose pages</h3>
+  <ul>
+    <li><a href="https://chakibbelgaid.com/writing/rattle-zlib-tokens/">Where the tokens go in verified code</a>, a measurement</li>
+    <li><a href="https://github.com/chakib-belgaid/pocket-tts-android-benchmark">Speech on an old phone</a>, a benchmark</li>
+    <li><a href="https://github.com/openai/mcpfs/pull/39">Per-server filters for mcpfs</a>, a proposal to OpenAI’s tool</li>
+    <li><a href="https://github.com/chakib-belgaid/earcons">Earcons</a>, a different sound for each kind of app</li>
+    <li><a href="https://chakibbelgaid.com/fractal-brushes/">Fractal Brushes</a>, backgrounds from symmetry</li>
+  </ul>
+</section>
+</main>
+<footer>
+  <button id="prev" type="button">Previous</button>
+  <button id="next" type="button">Next</button>
+  <button id="still" type="button" aria-pressed="false">Pause motion</button>
+</footer>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>
