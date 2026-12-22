@@ -24,9 +24,16 @@ const person = { "@type": "Person", name: "Chakib Belgaid", url: Astro.site!.hre
     try { if (asked === "en" || asked === "fr") localStorage.setItem(key, asked); kept = localStorage.getItem(key); } catch {}
     if ((asked ?? kept ?? navigator.language ?? "").startsWith("fr")) location.replace("/fr/" + location.hash); }
 </script>}
+<script is:inline>
+  // Before the valley is there: night after dark, and whether someone has begun to read.
+  { const r = document.documentElement, h = new Date().getHours() + new Date().getMinutes() / 60; r.classList.add("js"); r.classList.toggle("night", h < 6 || h >= 19.75);
+    for (const n of ["wheel", "touchmove", "keydown", "pointerdown"]) addEventListener(n, () => r.classList.add("reader"), { passive: true, once: true });
+    addEventListener("error", (e) => { if (e.target.tagName === "SCRIPT") r.classList.remove("js"); }, true); }
+</script>
 </head>
 <body>
 <French>
+<div id="opening"></div>
 <div id="scene">
   <canvas id="stage" role="img" aria-label="A winding river valley with seven small towns, in watercolor and ink. Each town wakes as you come near."></canvas>
   <div id="pins"></div>
@@ -65,8 +72,11 @@ const person = { "@type": "Person", name: "Chakib Belgaid", url: Astro.site!.hre
 <section id="hello">
   <h1>I build things because I get curious.</h1>
   <p>A novel I wanted to hear on a walk became an Android app. A board game became a reinforcement learning experiment. A question about electricity became my Ph.D.</p>
+  <p class="wait"><span>The valley is being drawn. Scroll down to read meanwhile.</span><b>Scroll down to read about the projects.</b><svg viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 6C22 1 36 9 58 5S98 2 118 6 158 8 178 4 218 3 238 6 282 7 298 4"/></svg></p>
   <p class="how">Scroll to paddle. Wake all seven towns to finish the painting.</p>
 </section>
+
+<button id="enter" type="button">The valley is ready. Come in</button>
 
 <main id="pages">
 <div class="bar"><span id="town"></span><button id="hide" type="button">Hide</button><button id="close" type="button">Back to the river</button></div>

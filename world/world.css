@@ -21,32 +21,40 @@ figcaption { font: 14px/1.4 var(--sans); color: var(--soft); margin-top: 8px; }
 .path:hover span { text-decoration: underline; }
 ul { margin: 0; padding: 0; list-style: none; } li { padding: 6px 0; }
 #scene, #cost, footer, .bar, .open { display: none; }
-main, #hello { max-width: 680px; margin: auto; padding: 24px 16px; }
+main { max-width: 680px; margin: 100svh auto 0; padding: 24px 16px; } figure { max-width: 480px; }
 article { padding: 26px 0; }
-header { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 14px 20px; }
-#hello .how { display: none; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; position: absolute; inset: 0 0 auto; z-index: 4; padding: 14px clamp(16px, 2.6vw, 38px); }
+/* While the valley loads, its first view in pencil (dev/opening-pictures.mjs), with everything where the valley has it. Below, the projects to read. */
+#opening { position: absolute; z-index: -1; inset: 0 0 auto; height: 100svh; background: url(art/opening-wide.webp) center / cover; } .night #opening { background-image: url(art/opening-wide-night.webp); }
+@media (max-aspect-ratio: 1/1) { #opening { background-image: url(art/opening-tall.webp); } .night #opening { background-image: url(art/opening-tall-night.webp); } }
+.live #opening { position: fixed; height: auto; bottom: 0; animation: gone 0s 6s forwards; } @keyframes gone { to { visibility: hidden; } }
+#hello .how, .wait span, .wait svg, #enter { display: none; } #hello .wait { position: relative; font: 600 15px/1.4 var(--sans); } .js .wait span { display: inline; } .js .wait b { display: none; }
+.js .wait svg { display: block; position: absolute; left: 0; bottom: -10px; width: 100%; height: 8px; } .wait path { fill: none; stroke: #86b9c9; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; animation: paddle 5s ease-in-out infinite; } @keyframes paddle { from { stroke-dashoffset: 1; } 60%, 80% { stroke-dashoffset: 0; } to { stroke-dashoffset: -1; } }
+.ready #enter { display: block; position: fixed; z-index: 5; left: 50%; bottom: 22px; transform: translateX(-50%); font-weight: 600; background: var(--page); border: 1.5px solid var(--coral); color: var(--coral); } .ready .wait span, .ready .wait svg { display: none; } .ready .wait b { display: inline; }
 
 .live body { height: 1500vh; background: none; }
 .live.flying body { height: 100vh; overflow: hidden; }
 /* With a project open the river keeps still. The scrollbar keeps its place, so nothing jumps. */
 .live.reading:not(.flying) { overflow: hidden; scrollbar-gutter: stable; } .live.reading #stage { touch-action: none; }
-.live #scene { display: block; position: fixed; inset: 0; background: var(--page); overflow: hidden; }
+.live #scene { display: block; position: fixed; inset: 0; background: var(--page); overflow: hidden; opacity: 0; } .live.drawn #scene { opacity: 1; transition: opacity 1.2s; }
 #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .flying #stage { touch-action: none; cursor: grab; }
-.live header { position: fixed; inset: 0 0 auto; z-index: 4; align-items: center; padding: 14px clamp(16px, 2.6vw, 38px); pointer-events: none; }
+.live header { position: fixed; pointer-events: none; }
 .live header > * { pointer-events: auto; }
 header a, header summary { text-decoration: none; padding: 11px 0; }
 header > a:hover, header summary:hover { text-decoration: underline; }
-.night.live header { text-shadow: 0 0 3px #33466f, 0 0 9px #33466f; } .night details { text-shadow: none; }
+.night header { text-shadow: 0 0 3px #33466f, 0 0 9px #33466f; } .night details { text-shadow: none; }
 .name { font: 500 21px/1.15 var(--serif); margin-right: auto; }
 .name span { display: block; font: 14px/1.35 var(--sans); color: var(--ink); }
 details { position: relative; }
+#opening { mask: url(art/torn-top.svg) top left repeat-x, url(art/torn-right.svg) top right repeat-y, url(art/torn-bottom.svg) bottom right repeat-x, url(art/torn-left.svg) bottom left repeat-y; mask-composite: intersect; }
 /* Every card is a torn piece of the same paper as the valley: its grain, its edge, and the line where the paint dried. */
-.live main, .live #hello, .live #finish, #dock::before, details > div, details > nav, .flying .fly {
+.live main, #hello, .live #finish, #dock::before, details > div, details > nav, .flying .fly {
   background: url(art/rim-top.svg) top left repeat-x, url(art/rim-right.svg) top right repeat-y, url(art/rim-bottom.svg) bottom right repeat-x, url(art/rim-left.svg) bottom left repeat-y, url(art/grain.svg), color-mix(in srgb, var(--page) 91%, transparent);
   backdrop-filter: blur(14px) saturate(1.25);
   mask: url(art/torn-top.svg) top left repeat-x, url(art/torn-right.svg) top right repeat-y, url(art/torn-bottom.svg) bottom right repeat-x, url(art/torn-left.svg) bottom left repeat-y;
-  mask-composite: intersect; border-radius: 17px 11px 19px 12px / 12px 18px 11px 17px;
+  mask-composite: intersect;
+  border-radius: 17px 11px 19px 12px / 12px 18px 11px 17px;
 }
 details > div, details > nav { position: absolute; z-index: 5; padding: 16px 18px; color: var(--ink); }
 #places nav { right: -60px; top: 44px; width: 250px; max-height: calc(100vh - 90px); overflow: auto; }
@@ -59,8 +67,8 @@ details > div, details > nav { position: absolute; z-index: 5; padding: 16px 18p
 #cost summary span { position: absolute; inset: 27px 0 auto; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #cost > div { right: 0; bottom: 82px; width: min(300px, calc(100vw - 32px)); font-size: 14px; } #cost > div p { margin-bottom: 8px; }
 @keyframes drift { to { transform: translate(-9px, 4px); } }
-.live #hello { position: fixed; z-index: 2; left: clamp(16px, 2.6vw, 38px); top: 17vh; width: min(500px, calc(100vw - 32px)); margin: 0; padding: 26px 28px 14px; transition: opacity 0.7s, transform 0.7s; pointer-events: none; }
-.live #hello h1 { font-size: clamp(32px, 4.4vw, 46px); } .live #hello .how { display: block; color: var(--ink); font-weight: 600; }
+#hello { position: absolute; z-index: 2; left: clamp(16px, 2.6vw, 38px); top: 17vh; width: min(500px, calc(100vw - 32px)); margin: 0; padding: 26px 28px 14px; transition: opacity 0.7s, transform 0.7s; pointer-events: none; }
+.live #hello { position: fixed; } .live #hello .wait { display: none; } #hello h1 { font-size: clamp(32px, 4.4vw, 46px); } .live #hello .how { display: block; color: var(--ink); font-weight: 600; }
 .live.moving #hello, .live.reading #hello { opacity: 0; transform: translateY(-14px); visibility: hidden; transition: opacity 0.7s, transform 0.7s, visibility 0s 0.7s; }
 .pin { position: absolute; left: 0; top: 0; padding: 9px 14px 9px 30px; min-height: 40px; background: var(--glass); border-radius: 18px 24px 17px 22px / 23px 17px 24px 18px; text-decoration: none; white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity 0.5s, visibility 0.5s; }
 .pin::before { content: ""; position: absolute; left: 12px; top: 15px; width: 9px; height: 9px; background: var(--coral); transform: rotate(45deg); }
@@ -123,9 +131,9 @@ button:hover, footer summary:hover { background: var(--page); }
 #finish button { background: none; border-color: transparent; padding-inline: 0; text-decoration: underline; text-decoration-color: var(--soft); text-underline-offset: 0.25em; }
 .high footer, .high #cost, .high #trail, .high #hello, .high #place, .high #show { opacity: 0; visibility: hidden; }
 @media (max-width: 899.98px) {
-  .live header { gap: 0 20px; padding-block: 8px; flex-wrap: nowrap; } .name { font-size: 18px; } .name span { font-size: 13px; } .wide { display: none; } #places summary { padding: 11px 14px; background: var(--glass); border-radius: 18px 24px 17px 22px / 23px 17px 24px 18px; } #places .cv { display: block; } #places nav { right: 0; }
+  header { gap: 0 20px; padding-block: 8px; flex-wrap: nowrap; } .name { font-size: 18px; } .name span { font-size: 13px; } .wide { display: none; } #places summary { padding: 11px 14px; background: var(--glass); border-radius: 18px 24px 17px 22px / 23px 17px 24px 18px; } #places .cv { display: block; } #places nav { right: 0; }
   .live #cost { bottom: 74px; right: 8px; } .live.flying #cost { bottom: 124px; } #cost summary { width: 112px; height: 57px; } #cost summary span { top: 21px; inset-inline: 0; font-size: 13px; } #cost > div { bottom: 64px; }
-  .live #hello { top: 76px; left: 10px; width: calc(100vw - 20px); padding: 18px 18px 6px; } .live #hello h1 { font-size: 31px; margin-bottom: 10px; } .live #hello p { font-size: 16px; } h1 { font-size: 32px; }
+  #hello { top: 76px; left: 10px; width: calc(100vw - 20px); padding: 18px 18px 6px; } #hello h1 { font-size: 31px; margin-bottom: 10px; } #hello p { font-size: 16px; } h1 { font-size: 32px; }
   .live main, .live.east main { left: 10px; right: 10px; top: 60px; width: auto; max-height: 46vh; padding: 4px 16px 12px; transform: translateY(-14px); }
   .live.peek main, .live.reading main { transform: none; } .live.reading main { max-height: 60vh; }
   .live h2 { font-size: 25px; } .ask { font-size: 17px; } figure { margin-top: 8px; } .peek figcaption { display: none; } .bar { margin-bottom: -4px; }

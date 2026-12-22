@@ -19,6 +19,12 @@ const labels = new Map([...document.querySelectorAll<HTMLAnchorElement>('#places
 
 async function start() {
   await ready;
+  // Whoever went down to read meanwhile isn't interrupted: the valley waits for them.
+  if (root.classList.contains("reader") && scrollY > innerHeight * 0.4) {
+    root.classList.add("ready");
+    await new Promise<void>((go) => { $("#enter").onclick = () => go(); addEventListener("scroll", () => { if (scrollY < 40) go(); }, { passive: true }); });
+    root.classList.remove("ready"); scrollTo({ top: 0, behavior: "instant" });
+  }
   // The text page goes at once. Only later does the panel it turns into fade in and out.
   root.classList.add("live", "opening");
   void getComputedStyle($("#pages")).visibility;
@@ -52,9 +58,11 @@ async function start() {
     });
   } catch (error) {
     console.warn("The world could not be drawn", error);
-    root.classList.remove("live");
+    root.classList.remove("live", "js");
     return;
   }
+  // Its first picture takes the place of the drawing.
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("drawn")));
   Object.assign(window, { world, openMusic });
 
   /* the journey */

@@ -115,6 +115,7 @@ test('without JavaScript, every project reads in full, in both languages', async
     const all = await page.locator('#pages article').count(); assert.ok(all >= 13);
     assert.equal(await page.locator('#pages article:visible').count(), all); assert.equal(await page.locator('.more:visible').count(), all);
     assert.equal(await page.isVisible('#trail') || await page.isVisible('#finish'), false);
+    assert.equal(await page.isVisible('.wait span') || await page.isVisible('#enter'), false, 'and nobody waits for a valley');
   });
 });
 
@@ -195,3 +196,20 @@ test('the panel changes the sky, and the note brings the one outside back', () =
   assert.equal(await page.inputValue('#hour'), '21.75'); await page.keyboard.press('Escape');
   await page.click('#still'); assert.equal(await page.getAttribute('#still', 'aria-label'), 'Play motion');
 }));
+
+test('a slow browser gets the drawing and the words first, and a reader is not interrupted', async () => {
+  let open; const gate = new Promise(go => open = go);
+  await visit(browser, '/writing/', {}, async page => {
+    await page.route(/\.js$/, async r => { await gate; await r.continue(); });
+    let first = 0; page.on('response', r => { if (/\/\?lang=en$|\.css$/.test(r.url())) r.body().then(b => first += b.length); });
+    await page.goto(new URL('/?lang=en', page.url()).href, { waitUntil: 'commit' });
+    await page.waitForSelector('.wait span'); assert.match(await page.innerText('#hello'), /curious[^]*being drawn/);
+    assert.match(await page.evaluate(() => getComputedStyle(document.querySelector('#opening')).backgroundImage), /opening-wide/);
+    await page.waitForTimeout(500); assert.ok(first > 0 && first < 130_000, `${first} bytes before the first words`);
+    const card = () => page.evaluate(() => { const b = document.querySelector('#hello').getBoundingClientRect(); return [b.x, b.y, b.width].map(Math.round); }), was = await card();
+    await page.mouse.move(700, 400); await page.mouse.wheel(0, 900); await page.waitForFunction(() => scrollY > 800); open();
+    await page.waitForSelector('#enter', { state: 'visible', timeout: 30000 }); assert.equal(await page.evaluate(() => !window.world && scrollY > 800), true, 'still reading');
+    await page.click('#enter'); await page.waitForFunction(() => window.world, null, { timeout: 60000 }); await page.waitForSelector('.drawn', { state: 'attached', timeout: 30000 });
+    assert.equal(await page.isVisible('#enter'), false); assert.deepEqual(await card(), was, 'the card stays where it was');
+  });
+});
