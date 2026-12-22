@@ -10,7 +10,8 @@ let browser;
 before(async () => { browser = await launch(); });
 after(() => browser?.close());
 const phone = { viewport: { width: 360, height: 780 }, isMobile: true };
-const sideways = page => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+// Not innerWidth: on a phone it grows with a page that is too wide, and hides it.
+const sideways = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const posts = (await readdir(join(process.env.DIST ?? 'dist', 'writing'), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => `/writing/${d.name}/`);
 
 for (const path of ['/writing/', ...posts]) test(`${path} fits a phone`, t => visit(browser, path, phone, async page => {
@@ -22,6 +23,6 @@ for (const path of ['/writing/', ...posts]) test(`${path} fits a phone`, t => vi
 
 for (const home of ['/?lang=en', '/fr/']) test(`${home}: the greenhouse holds the latest titles on a phone`, () => valley(browser, `${home}#notebook`, { ...phone, reducedMotion: 'reduce' }, async page => {
   await page.waitForSelector('#notebook li a[href^="/writing/"]', { state: 'visible' });
-  const spills = await page.evaluate(() => [...document.querySelectorAll('#notebook li a')].filter(a => [...a.getClientRects()].some(r => r.left < 0 || r.right > innerWidth)).map(a => a.textContent));
+  const spills = await page.evaluate(() => [...document.querySelectorAll('#notebook li a')].filter(a => [...a.getClientRects()].some(r => r.left < 0 || r.right > document.documentElement.clientWidth)).map(a => a.textContent));
   assert.deepEqual(spills, []); assert.ok(await sideways(page) <= 0);
 }));
