@@ -3,19 +3,24 @@
 A prototype for the next chakibbelgaid.com. It is not part of the production build.
 
 - `npm run world` serves it. `npm run world:build` writes `dist/world-preview`.
-- The world starts in pencil. Paint soaks in where the visitor goes, and painted things move.
-- Scrolling paddles the red sheet, folded as a canoe. "Fly freely" refolds it into wings.
-- Each village holds related projects. Text only opens from a living thing, or from Places.
-- The sky follows the visitor's time and, through Open-Meteo, the weather in their time zone's city.
+- The world is watercolor and ink. It starts in pencil, and each of the seven towns is painted as the visitor comes near.
+- Scrolling paddles the red sheet, folded as a canoe, down a winding river. "Fly freely" refolds it into wings.
+- Each town is built out of its project. Stopping there shows a short note with a diagram, which can be expanded or hidden.
+- A day takes four minutes and starts at the visitor's own hour. The weather is live, from Open-Meteo.
+- The music is the Keeper's Song from Borrowed Shapes, with one part per town. It only plays when asked.
 - The cloud shows the visit's estimated carbon, from `src/transfer.ts` and `src/compute.ts`.
 
 | File | What it holds |
 | --- | --- |
-| `ground.ts` | River, hills, village positions, the paint mask, scroll to place |
-| `ink.ts` | The shader that turns pencil into watercolor |
-| `build.ts` | Village models, baked into a few draws each |
-| `world.ts` | Camera, red sheet, weather, frame loop |
-| `main.ts` | Scrolling, pages, flight controls, live weather, carbon |
+| `ground.ts` | River, hills, town positions, the paint mask, scroll to place |
+| `ink.ts` | Pencil, washes and wet edges, and the paper the picture is drawn on |
+| `kit.ts` | Plants made of brush touches, and baking models into a few draws |
+| `towns.ts` | The seven towns, the land and what moves in them |
+| `sky.ts` | Painted sky, smoke, lamplight, fireflies, rain and snow |
+| `world.ts` | Camera, red sheet, waking, hours, frame loop |
+| `music.ts` | Plays `song.ts` on `instruments.ts`, with river, rain, birds and crickets |
+| `main.ts` | Scrolling, the panel, flight controls, live weather, carbon |
 
 It reuses the paper kit, models and fennec from `../book`.
-Not done yet: French, sound, case-study pages, share cards, tests.
+Checking on a slow machine: `world.advance(seconds)` in the console steps time without drawing.
+Not done yet: French, case-study pages, share cards, tests.

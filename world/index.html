@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8" />
 <title>A sketched world</title>
-<meta name="claude:search" content="A portfolio as a small paper world drawn in pencil. Scrolling paddles a red paper canoe down a river, and watercolour spreads wherever it goes. Five villages hold projects in energy measurement, local AI, agents and games. The canoe can unfold into wings for free exploration. Weather, time of day and a carbon cloud are part of the scene. Prototype of a personal website." />
+<meta name="claude:search" content="A portfolio as a small world in watercolour and ink. Scrolling paddles a red paper canoe down a winding river, and seven towns wake as it comes near. Each town is built from one project in energy measurement, local AI, agents or games. The canoe can unfold into wings for free exploration. Days pass, the weather is live, there is music, and a cloud counts the carbon. Prototype of a personal website." />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="Chakib Belgaid, applied AI and product engineer with a Ph.D. in software engineering. A pencil world that gains colour as you explore it." />
+<meta name="description" content="Chakib Belgaid, applied AI and product engineer with a Ph.D. in software engineering. A watercolour world that wakes as you explore it." />
 <link rel="stylesheet" href="./world.css" />
 </head>
 <body>
 <div id="scene">
-  <canvas id="stage" role="img" aria-label="A paper river valley with five villages. It is drawn in pencil and gains colour where you travel."></canvas>
+  <canvas id="stage" role="img" aria-label="A winding river valley with seven small towns, in watercolour and ink. Each town wakes as you come near."></canvas>
   <div id="pins"></div>
   <p id="place" aria-live="polite"></p>
+  <button id="show" type="button">About this town</button>
 </div>
 <header>
   <a class="name" href="./">Chakib Belgaid<span>Applied AI and product engineer, Ph.D.</span></a>
@@ -20,14 +21,16 @@
     <summary>Places</summary>
     <nav aria-label="Places">
       <p>The observatory</p><a href="#wattch">Wattch</a><a href="#pyjoules">pyRAPL and pyJoules</a>
-      <p>The reading pavilion</p><a href="#whisperbook">Whisperbook</a><a href="#bplog">BP Log</a><a href="#decoding">Phone experiments</a>
-      <p>The workshop</p><a href="#leastward">Leastward</a><a href="#innovation">Innovation engine</a>
-      <p>The garden</p><a href="#wings">Borrowed Wings</a><a href="#shapes">Borrowed Shapes</a><a href="#areobot">Areobot</a>
-      <p>The greenhouse</p><a href="#notebook">Loose pages</a>
+      <p>The town of books</p><a href="#whisperbook">Whisperbook</a><a href="#decoding">Phone experiments</a>
+      <p>The reading garden</p><a href="#bplog">BP Log</a>
+      <p>The three gates</p><a href="#leastward">Leastward</a>
+      <p>The red quarter</p><a href="#areobot">Areobot</a><a href="#innovation">Innovation engine</a>
+      <p>The pop-up valley</p><a href="#wings">Borrowed Wings</a><a href="#shapes">Borrowed Shapes</a>
+      <p>The greenhouse</p><a href="#notebook">Loose pages</a><a href="#contact">Write to me</a><a class="cv" href="https://chakibbelgaid.com/resume/chakib-belgaid-product-engineer-en.pdf">CV</a>
     </nav>
   </details>
-  <a href="#contact">Contact</a>
-  <a href="https://chakibbelgaid.com/resume/chakib-belgaid-product-engineer-en.pdf">CV</a>
+  <a class="wide" href="#contact">Contact</a>
+  <a class="wide" href="https://chakibbelgaid.com/resume/chakib-belgaid-product-engineer-en.pdf">CV</a>
 </header>
 <details id="cost">
   <summary aria-label="Estimated carbon cost of this visit"><svg viewBox="0 0 150 74" aria-hidden="true"><path d="M30 66a22 22 0 0 1-2-44 30 30 0 0 1 55-8 24 24 0 0 1 38 14 19 19 0 0 1 1 38z"/></svg><span id="grams">0 g CO₂e</span></summary>
@@ -41,73 +44,99 @@
 <section id="hello">
   <h1>I build things because I get curious.</h1>
   <p>A novel I wanted to hear on a walk became an Android app. A board game became a reinforcement learning experiment. A question about electricity became my Ph.D.</p>
-  <p class="how">Scroll to paddle. The world fills with color where you go.</p>
+  <p class="how">Scroll to paddle. Each town wakes as you come near.</p>
 </section>
 
 <main id="pages">
-<button id="close" type="button">Back to the river</button>
+<div class="bar"><span id="town"></span><button id="hide" type="button">Hide</button><button id="close" type="button">Back to the river</button></div>
 <article id="wattch"><h2>Wattch</h2><p class="ask">What does software cost to run?</p>
-  <p>One small daemon holds the privilege to read the hardware’s energy counters. Your code, tests and profiler never run as root, and every raw trace can be replayed.</p>
+  <figure><svg viewBox="0 0 320 150" role="img" aria-label="Diagram. Hardware energy counters are read by one privileged daemon. Your code, tests and profiler ask it through a socket, without root."><rect x="2" y="48" width="76" height="54" rx="7"/><text x="40.0" y="71.5" text-anchor="middle">Energy</text><text x="40.0" y="86.5" text-anchor="middle">counters</text><path d="M80 75L106 75M99.9 71.6L106 75L99.9 78.4"/><rect x="110" y="40" width="84" height="70" rx="7" class="key"/><text x="152.0" y="71.5" text-anchor="middle">Wattch</text><text x="152.0" y="86.5" text-anchor="middle">daemon</text><text x="152" y="128" text-anchor="middle" class="hot">privileged</text><path d="M196 68L232 26M225.5 28.5L232 26L230.6 32.8"/><path d="M196 75L232 75M225.9 71.6L232 75L225.9 78.4"/><path d="M196 82L232 124M230.6 117.2L232 124L225.5 121.5"/><rect x="236" y="8" width="82" height="34" rx="7"/><text x="277.0" y="29.0" text-anchor="middle">Your code</text><rect x="236" y="58" width="82" height="34" rx="7"/><text x="277.0" y="79.0" text-anchor="middle">Your tests</text><rect x="236" y="108" width="82" height="34" rx="7"/><text x="277.0" y="129.0" text-anchor="middle">Profiler</text></svg><figcaption>Only one small process touches the hardware. Everyone else asks.</figcaption></figure>
+  <p class="open"><a href="#wattch">Read more</a><a href="#pyjoules">Also here: pyRAPL and pyJoules</a></p>
+  <div class="more"><div><p>One small daemon holds the privilege to read the hardware’s energy counters. Your code, tests and profiler never run as root, and every raw trace can be replayed.</p>
   <p class="honest"><b>Still missing:</b> a reproducible overhead benchmark against a native reader. The Rust code was written with AI assistance.</p>
   <p class="links"><a href="https://chakibbelgaid.com/wattch/">Documentation</a><a href="https://github.com/chakib-belgaid/wattch">Source</a></p>
-  <a class="path" href="#leastward"><span>Follow the river to Leastward</span>Wattch gives one process the privilege it needs and no more. What if an AI agent worked that way?</a></article>
+  <a class="path" href="#leastward"><span>Follow the river to Leastward</span>Wattch gives one process the privilege it needs and no more. What if an AI agent worked that way?</a></div></div></article>
 <article id="pyjoules"><h2>pyRAPL and pyJoules</h2><p class="ask">The question that became my Ph.D.</p>
-  <p>I designed both Python libraries and developed them with my research team at Inria, to measure the energy a piece of code uses.</p>
+  
+  
+  <div class="more"><div><p>I designed both Python libraries and developed them with my research team at Inria, to measure the energy a piece of code uses.</p>
   <p class="figure"><strong>19</strong><span>independent studies ran experiments with them, including papers in Nature Communications and Scientific Reports.</span></p>
   <p class="links"><a href="https://chakibbelgaid.com/wattch/research-impact">The studies</a><a href="https://github.com/powerapi-ng/pyRAPL">pyRAPL</a><a href="https://github.com/powerapi-ng/pyJoules">pyJoules</a></p>
-  <a class="path" href="#wattch"><span>Next door, Wattch</span>Reading those counters needs special rights. The next tool puts them in one small place.</a></article>
+  <a class="path" href="#wattch"><span>Next door, Wattch</span>Reading those counters needs special rights. The next tool puts them in one small place.</a></div></div></article>
 <article id="whisperbook"><h2>Whisperbook</h2><p class="ask">Can a phone read me a novel without uploading it?</p>
-  <p>It turns your own books into multi-voice audiobooks on an Android phone, with no account and no upload. When its speaker model is unsure who is talking, it says nothing.</p>
+  <figure><svg viewBox="0 0 320 150" role="img" aria-label="Diagram. Rules and a small model look at each line of a novel. If they are sure who speaks, the line gets that character’s voice. If not, it stays unknown."><rect x="2" y="46" width="84" height="58" rx="7"/><text x="44.0" y="71.5" text-anchor="middle">A line of</text><text x="44.0" y="86.5" text-anchor="middle">the novel</text><path d="M88 75L112 75M105.9 71.6L112 75L105.9 78.4"/><rect x="116" y="40" width="82" height="70" rx="7" class="key"/><text x="157.0" y="64.0" text-anchor="middle">Rules,</text><text x="157.0" y="79.0" text-anchor="middle">then a small</text><text x="157.0" y="94.0" text-anchor="middle">model</text><path d="M200 62L232 36M225.1 37.3L232 36L229.3 42.5"/><path d="M200 88L232 114M229.3 107.5L232 114L225.1 112.7" class="thin"/><text x="208" y="34" text-anchor="middle" class="hot">sure</text><text x="206" y="126" text-anchor="middle">not sure</text><rect x="236" y="14" width="82" height="42" rx="7"/><text x="277.0" y="31.5" text-anchor="middle">Elizabeth’s</text><text x="277.0" y="46.5" text-anchor="middle">voice</text><rect x="236" y="94" width="82" height="42" rx="7" class="thin"/><text x="277.0" y="119.0" text-anchor="middle">Unknown</text></svg><figcaption>A wrong voice spoils a book, so an unsure model stays silent.</figcaption></figure>
+  <p class="open"><a href="#whisperbook">Read more</a><a href="#decoding">Also here: phone experiments</a></p>
+  <div class="more"><div><p>It turns your own books into multi-voice audiobooks on an Android phone, with no account and no upload. When its speaker model is unsure who is talking, it says nothing.</p>
   <p class="figure"><strong>98.6%</strong><span>precision naming speakers in <i>Pride and Prejudice</i>, at 31.7% recall. Rules alone reach 14.6%.</span></p>
   <p class="links"><a href="https://chakibbelgaid.com/work/whispbook/">Case study</a><a href="https://github.com/whisperbook-app/whisperbook-android">Source</a><a href="https://huggingface.co/chakibmed/literary-speaker-attribution-ettin-150m">Speaker model</a></p>
-  <a class="path" href="#decoding"><span>Next door, phone experiments</span>Getting there meant trying things that didn’t work.</a></article>
+  <a class="path" href="#decoding"><span>Next door, phone experiments</span>Getting there meant trying things that didn’t work.</a></div></div></article>
 <article id="bplog"><h2>BP Log</h2><p class="ask">Can a photo save some typing?</p>
-  <p>It reads a blood-pressure monitor from a photo, offline, with a 54 KB network and no ML library. You check the values before they are saved.</p>
+  <figure><svg viewBox="0 0 320 150" role="img" aria-label="Diagram. A photo of the monitor goes through digit finding and a 54 kilobyte network. You check the reading, then it is saved."><rect x="2" y="42" width="62" height="66" rx="7"/><rect x="11" y="52" width="44" height="36" rx="3" class="thin"/><text x="33" y="67" text-anchor="middle">120</text><text x="33" y="82" text-anchor="middle">80</text><text x="33" y="126" text-anchor="middle">photo</text><path d="M66 75L84 75M77.9 71.6L84 75L77.9 78.4"/><rect x="88" y="48" width="62" height="54" rx="7"/><text x="119.0" y="71.5" text-anchor="middle">Find the</text><text x="119.0" y="86.5" text-anchor="middle">digits</text><path d="M152 75L168 75M161.9 71.6L168 75L161.9 78.4"/><rect x="172" y="48" width="62" height="54" rx="7"/><text x="203.0" y="71.5" text-anchor="middle">54 KB</text><text x="203.0" y="86.5" text-anchor="middle">network</text><path d="M236 75L252 75M245.9 71.6L252 75L245.9 78.4"/><rect x="256" y="42" width="62" height="66" rx="7" class="key"/><text x="287.0" y="71.5" text-anchor="middle">You</text><text x="287.0" y="86.5" text-anchor="middle">check it</text><text x="287" y="126" text-anchor="middle" class="hot">then saved</text></svg><figcaption>All of it happens on the phone, offline.</figcaption></figure>
+  <p class="open"><a href="#bplog">Read more</a></p>
+  <div class="more"><div><p>It reads a blood-pressure monitor from a photo, offline, with a 54 KB network and no ML library. You check the values before they are saved.</p>
   <p class="figure"><strong>91%</strong><span>of 55 photos of one monitor read in full, up from 40%.</span></p>
   <p class="honest"><b>Keep in mind:</b> those photos also guided the work, so they aren’t an independent test.</p>
   <p class="links"><a href="https://github.com/chakib-belgaid/bp-tracker">Code and evaluation</a></p>
-  <a class="path" href="#areobot"><span>Follow the river to Areobot</span>The same instinct put a game opponent inside the game’s own server: about 6 MiB, no GPU.</a></article>
+  <a class="path" href="#areobot"><span>Follow the river to Areobot</span>The same instinct put a game opponent inside the game’s own server: about 6 MiB, no GPU.</a></div></div></article>
 <article id="decoding"><h2>Phone experiments</h2><p class="ask">What didn’t work, and what barely did.</p>
-  <p>Speculative decoding on Apple Silicon came out 28.3% slower in my protocol. I published it anyway.</p>
+  
+  
+  <div class="more"><div><p>Speculative decoding on Apple Silicon came out 28.3% slower in my protocol. I published it anyway.</p>
   <p>Pocket TTS on a OnePlus 6T speaks at about the speed of real time, on two CPU threads. One run per setting, so not an average.</p>
-  <p class="links"><a href="https://github.com/chakib-belgaid/speculative-decoding-mlx">Decoding experiment</a><a href="https://github.com/chakib-belgaid/pocket-tts-android-benchmark">Speech benchmark</a></p></article>
+  <p class="links"><a href="https://github.com/chakib-belgaid/speculative-decoding-mlx">Decoding experiment</a><a href="https://github.com/chakib-belgaid/pocket-tts-android-benchmark">Speech benchmark</a></p></div></div></article>
 <article id="leastward"><h2>Leastward</h2><p class="ask">Who decides what an agent may do?</p>
-  <p>An agent carries a signed token. It can pass on fewer rights than it holds, never more, and the server checks before the tool runs. That is why each gate here is narrower than the last.</p>
+  <figure><svg viewBox="0 0 320 150" role="img" aria-label="Diagram. You hold three rights. You pass two to an agent, which passes one to a helper. The server checks the token before the tool runs."><rect x="2" y="8" width="206" height="34" rx="7"/><text x="105.0" y="29.0" text-anchor="middle">You: read, write, send</text><path d="M80 43L80 55M83.4 48.9L80 55L76.6 48.9"/><rect x="2" y="58" width="150" height="34" rx="7"/><text x="77.0" y="79.0" text-anchor="middle">Agent: read, write</text><path d="M50 93L50 105M53.4 98.9L50 105L46.6 98.9"/><rect x="2" y="108" width="98" height="34" rx="7"/><text x="51.0" y="129.0" text-anchor="middle">Helper: read</text><path d="M102 125L132 125M125.9 121.6L132 125L125.9 128.4"/><rect x="136" y="104" width="86" height="42" rx="7" class="key"/><text x="179.0" y="121.5" text-anchor="middle">The server</text><text x="179.0" y="136.5" text-anchor="middle">checks</text><path d="M224 125L254 125M247.9 121.6L254 125L247.9 128.4"/><rect x="258" y="106" width="60" height="38" rx="7"/><text x="288.0" y="129.0" text-anchor="middle">Tool</text><text x="276" y="62" text-anchor="middle" class="hot">rights only</text><text x="276" y="77" text-anchor="middle" class="hot">get smaller</text></svg><figcaption>Each hand-over can drop rights. None can add any.</figcaption></figure>
+  <p class="open"><a href="#leastward">Read more</a></p>
+  <div class="more"><div><p>An agent carries a signed token. It can pass on fewer rights than it holds, never more, and the server checks before the tool runs. That is why each gate here is narrower than the last.</p>
   <p>I started it at MCQ Scan as AgentDiet. I designed the authorization model, built the demo and wrote the proposal.</p>
   <p class="figure"><strong>2026</strong><span>Hyper Open X grant, funded by France 2030.</span></p>
   <p class="links"><a href="https://leastward.dev/">Website</a><a href="https://github.com/Mcqscan/leastward">Source</a></p>
-  <a class="path" href="#whisperbook"><span>Back up the river to Whisperbook</span>These agents can’t overstep. Whisperbook’s model does something harder: it admits it doesn’t know.</a></article>
+  <a class="path" href="#whisperbook"><span>Back up the river to Whisperbook</span>These agents can’t overstep. Whisperbook’s model does something harder: it admits it doesn’t know.</a></div></div></article>
 <article id="innovation"><h2>Innovation engine</h2><p class="ask">Can a card game be replayed move by move?</p>
-  <p>The kernel knows no game, the rules arrive as plugins, and the same seed always gives the same match. Each seat sees its own version of a turn: you see the card you drew, I only see that you drew one.</p>
-  <p class="links"><a href="https://github.com/innovation-gift/innovation">Engine</a><a href="https://github.com/innovation-gift/innovation-client">Web table</a></p></article>
+  
+  
+  <div class="more"><div><p>The kernel knows no game, the rules arrive as plugins, and the same seed always gives the same match. Each seat sees its own version of a turn: you see the card you drew, I only see that you drew one.</p>
+  <p class="links"><a href="https://github.com/innovation-gift/innovation">Engine</a><a href="https://github.com/innovation-gift/innovation-client">Web table</a></p></div></div></article>
 <article id="wings"><h2>Borrowed Wings</h2><p class="ask">What if the constraint were the game?</p>
-  <p>A 3D pop-up book you play. You have one red sheet to get a paper fox home, and a new shape costs you the old one. The sheet you are traveling on came from there.</p>
+  <figure><svg viewBox="0 0 320 150" role="img" aria-label="Diagram. One red sheet of paper can become a canoe, wings or stairs, but only one of them at a time."><path class="key" d="M8 52L58 46L64 98L12 102Z"/><text x="36" y="126" text-anchor="middle">one sheet</text><path d="M72 66L108 34M101.2 35.6L108 34L105.6 40.6" class="thin"/><path d="M72 75L108 75M101.9 71.6L108 75L101.9 78.4"/><path d="M72 84L108 118M105.8 111.3L108 118L101.2 116.2" class="thin"/><path class="thin" d="M118 24L186 24L170 42L134 42Z"/><path class="key" d="M152 82L116 62L134 90ZM152 82L188 62L170 90Z"/><path class="thin" d="M120 132V122H140V113H160V104H182V132Z"/><text x="202" y="38" text-anchor="start">canoe</text><text x="202" y="80" text-anchor="start" class="hot">wings, for now</text><text x="202" y="123" text-anchor="start">stairs</text></svg><figcaption>A new shape costs you the one you had.</figcaption></figure>
+  <p class="open"><a href="#wings">Read more</a><a href="#shapes">Also here: Borrowed Shapes</a></p>
+  <div class="more"><div><p>A 3D pop-up book you play. You have one red sheet to get a paper fox home, and a new shape costs you the old one. The sheet you are traveling on came from there.</p>
   <p class="links"><a href="https://chakibbelgaid.com/borrowed-wings/">Play it</a><a href="https://github.com/chakib-belgaid/borrowed-wings">Source</a></p>
-  <a class="path" href="#wattch"><span>Back up the river to Wattch</span>In the game, every fold spends the last one. Software spends something too. You just can’t see it.</a></article>
+  <a class="path" href="#wattch"><span>Back up the river to Wattch</span>In the game, every fold spends the last one. Software spends something too. You just can’t see it.</a></div></div></article>
 <article id="shapes"><h2>Borrowed Shapes</h2><p class="ask">A shadow, a spark and a dark lighthouse.</p>
-  <p>The shadow takes the form of whatever the spark lights up. Each form is good at one thing and bad at another.</p>
-  <p class="links"><a href="https://chakibbelgaid.com/borrowed-shapes-game/">Play it</a></p></article>
+  
+  
+  <div class="more"><div><p>The shadow takes the form of whatever the spark lights up. Each form is good at one thing and bad at another.</p>
+  <p class="links"><a href="https://chakibbelgaid.com/borrowed-shapes-game/">Play it</a></p></div></div></article>
 <article id="areobot"><h2>Areobot</h2><p class="ask">Can a board game teach a machine patience?</p>
-  <p>A Terraforming Mars opponent trained over 11,200 games. It runs inside the game’s own server, with no GPU and no outside API.</p>
-  <p class="links"><a href="https://areobot.onrender.com/">Play against it</a><a href="https://huggingface.co/chakibmed/areobot">Model weights</a></p></article>
+  <figure><svg viewBox="0 0 320 150" role="img" aria-label="Diagram. The game rules and the Areobot model, about 6 mebibytes, live inside the same game server. No GPU and no outside API are used."><rect x="2" y="8" width="214" height="134" rx="10"/><text x="109" y="30" text-anchor="middle">The game’s own server</text><rect x="16" y="52" width="78" height="56" rx="7"/><text x="55.0" y="76.5" text-anchor="middle">Game</text><text x="55.0" y="91.5" text-anchor="middle">rules</text><rect x="124" y="52" width="78" height="56" rx="7" class="key"/><text x="163.0" y="76.5" text-anchor="middle">Areobot</text><text x="163.0" y="91.5" text-anchor="middle">~6 MiB</text><path d="M96 70L120 70M113.9 66.6L120 70L113.9 73.4"/><path d="M122 92L98 92M104.1 95.4L98 92L104.1 88.6"/><text x="109" y="130" text-anchor="middle">a turn, and a move back</text><text x="228" y="66" text-anchor="start">no GPU</text><text x="228" y="90" text-anchor="start">no outside API</text></svg><figcaption>The opponent sits where the game already runs.</figcaption></figure>
+  <p class="open"><a href="#areobot">Read more</a><a href="#innovation">Also here: Innovation engine</a></p>
+  <div class="more"><div><p>A Terraforming Mars opponent trained over 11,200 games. It runs inside the game’s own server, with no GPU and no outside API.</p>
+  <p class="links"><a href="https://areobot.onrender.com/">Play against it</a><a href="https://huggingface.co/chakibmed/areobot">Model weights</a></p></div></div></article>
 <article id="notebook"><h2>Loose pages</h2><p class="ask">Smaller things that grew here.</p>
-  <ul><li><a href="https://chakibbelgaid.com/writing/rattle-zlib-tokens/">Where the tokens go in verified code</a>, a measurement</li>
+  
+  
+  <div class="more"><div><ul><li><a href="https://chakibbelgaid.com/writing/rattle-zlib-tokens/">Where the tokens go in verified code</a>, a measurement</li>
   <li><a href="https://github.com/openai/mcpfs/pull/39">Per-server filters for mcpfs</a>, a proposal to OpenAI’s tool</li>
   <li><a href="https://github.com/chakib-belgaid/earcons">Earcons</a>, a different sound for each kind of app</li>
-  <li><a href="https://chakibbelgaid.com/fractal-brushes/">Fractal Brushes</a>, backgrounds from symmetry</li></ul></article>
+  <li><a href="https://chakibbelgaid.com/fractal-brushes/">Fractal Brushes</a>, backgrounds from symmetry</li></ul></div></div></article>
 <article id="contact"><h2>Have a strange constraint? Send it over.</h2>
-  <p>I like problems where the obvious answer is too big, too costly or not allowed.</p>
+  
+  <p class="open"><a href="#contact">Write to me</a><a href="#notebook">Also here: loose pages</a></p>
+  <div class="more"><div><p>I like problems where the obvious answer is too big, too costly or not allowed.</p>
   <p><a href="mailto:chakib.belgaid@gmail.com">chakib.belgaid@gmail.com</a></p>
-  <p class="links"><a href="https://www.linkedin.com/in/chakib-belgaid/">LinkedIn</a><a href="https://github.com/chakib-belgaid">GitHub</a><a href="https://huggingface.co/chakibmed">Hugging Face</a></p></article>
+  <p class="links"><a href="https://www.linkedin.com/in/chakib-belgaid/">LinkedIn</a><a href="https://github.com/chakib-belgaid">GitHub</a><a href="https://huggingface.co/chakibmed">Hugging Face</a></p></div></div></article>
 </main>
+<svg class="defs" aria-hidden="true"><filter id="hand"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
 <footer>
-  <button id="swap" type="button">Fly freely</button>
+  <button id="swap" type="button">Fly<i> freely</i></button>
   <details id="sky"><summary>Weather</summary><div>
     <p id="sky-note">Looking outside…</p>
     <label>Weather <select id="kind"><option value="live">As it is outside</option><option value="clear">Clear</option><option value="cloudy">Overcast</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option><option value="storm">Storm</option></select></label>
-    <label>Time <select id="hour"><option value="now">Now</option><option value="11">Day</option><option value="18.5">Evening</option><option value="23">Night</option></select></label>
+    <label>Time <select id="hour"><option value="cycle">Days pass</option><option value="now">Your time</option><option value="11">Day</option><option value="17.8">Evening</option><option value="23">Night</option></select></label>
   </div></details>
-  <button id="still" type="button">Pause motion</button>
+  <button id="music" type="button"><i>Play </i>music</button>
+  <button id="still" type="button"><i>Pause </i>motion</button>
   <p class="fly">Press and hold where you want to go<span>, or use the arrow keys</span>.</p>
 </footer>
 <script type="module" src="./main.ts"></script>

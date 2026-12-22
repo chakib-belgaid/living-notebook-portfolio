@@ -2,17 +2,19 @@ import { ready } from "../book/paper";
 import { estimateCompute } from "../src/compute";
 import { createTransferEstimate, formatGrams } from "../src/transfer";
 import { currentWeather, placeFromTimeZone, presets, type Weather, type WeatherKind } from "../src/weather";
-import { progressOf, villages } from "./ground";
+import { progressOf, towns } from "./ground";
+import { openMusic } from "./music";
 import { openWorld, type Mode } from "./world";
 
 const $ = <E extends HTMLElement>(s: string) => document.querySelector<E>(s)!;
 const root = document.documentElement, reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const pageIds = [...document.querySelectorAll("#pages article")].map((a) => a.id);
+const labels = new Map([...document.querySelectorAll<HTMLAnchorElement>('#places a[href^="#"]')].map((a) => [a.hash.slice(1), a.textContent!]));
 
 async function start() {
   await ready;
   root.classList.add("live");
-  let world: ReturnType<typeof openWorld>, still = reduced.matches, mode: Mode = "canoe", back: HTMLElement | null = null;
+  let world: ReturnType<typeof openWorld>, still = reduced.matches, mode: Mode = "canoe", back: HTMLElement | null = null, here = -1, roof = 118, awake = (_town: number) => {}, hours = (_night: boolean) => {}, settle = () => {};
   const pins = new Map<string, HTMLAnchorElement>(), pinBox = $("#pins"), place = $("#place");
   try {
     world = openWorld($<HTMLCanvasElement>("#stage"), {
@@ -20,21 +22,23 @@ async function start() {
       onPins(list) {
         for (const p of list) {
           let el = pins.get(p.id);
-          if (!el) { el = document.createElement("a"); el.href = "#" + p.id; el.className = "pin"; el.textContent = p.label; pinBox.append(el); pins.set(p.id, el); }
+          if (!el) { el = document.createElement("a"); el.href = "#" + p.id; el.className = "pin"; el.textContent = labels.get(p.id) ?? p.id; pinBox.append(el); pins.set(p.id, el); }
           el.classList.toggle("on", p.show);
           // Keep a whole label on screen, even for something near the edge.
           const half = el.offsetWidth / 2 + 10;
-          if (p.show) el.style.transform = `translate(-50%, -100%) translate(${Math.round(Math.min(innerWidth - half, Math.max(half, p.x)))}px, ${Math.round(Math.max(118, p.y))}px)`;
+          if (p.show) el.style.transform = `translate(-50%, -100%) translate(${Math.round(Math.min(innerWidth - half, Math.max(half, p.x)))}px, ${Math.round(Math.max(roof, p.y))}px)`;
         }
       },
-      onPlace(n) { place.textContent = n < 0 ? "" : villages[n].name; place.classList.toggle("on", n >= 0); },
+      onPlace(n) { here = n; if (n >= 0) place.textContent = towns[n].name; place.classList.toggle("on", n >= 0); settle(); },
+      onWake(n) { awake(n); },
+      onHour(_, night) { root.classList.toggle("night", night); hours(night); },
     });
   } catch (error) {
     console.warn("The world could not be drawn", error);
     root.classList.remove("live");
     return;
   }
-  Object.assign(window, { world });
+  Object.assign(window, { world, openMusic });
 
   /* the journey */
   const reach = () => Math.max(1, document.body.scrollHeight - innerHeight);
@@ -43,22 +47,40 @@ async function start() {
   const travel = (p: number) => { scrollTo({ top: p * reach(), behavior: "instant" }); scrolled(); };
   addEventListener("scroll", scrolled, { passive: true });
 
-  /* pages */
-  const sheet = $("#pages");
+  /* the glass panel: a short look at the town you are in, or its full page */
+  const sheet = $("#pages"), show = $("#show"), reading = () => root.classList.contains("reading");
+  let quiet = false, wait = 0;
+  try { quiet = sessionStorage.getItem("notes") === "hidden"; } catch { /* storage can be off */ }
+  const turnTo = (id: string) => { for (const p of pageIds) $("#" + p).classList.toggle("here", p === id); };
+  function glance() {
+    const on = here >= 0 && !reading() && root.classList.contains("moving");
+    root.classList.toggle("peek", on && !quiet); show.classList.toggle("on", on && quiet); world.peek(on && !quiet);
+    roof = 118;
+    if (!on) return;
+    turnTo(towns[here].id); $("#town").textContent = towns[here].name; root.classList.toggle("east", towns[here].side < 0); sheet.scrollTop = 0;
+    // On a phone the panel sits on top, so labels stay below it.
+    if (!quiet && innerWidth < 900) roof = sheet.offsetTop + sheet.offsetHeight + 48;
+  }
+  // Wait until the traveller has actually stopped by.
+  settle = () => { clearTimeout(wait); if (here < 0) glance(); else wait = window.setTimeout(glance, still ? 0 : 450); };
+  const hush = (v: boolean) => { quiet = v; try { sessionStorage.setItem("notes", v ? "hidden" : "shown"); } catch { /* fine */ } glance(); (v ? show : $("#hide")).focus({ preventScroll: true }); };
+  $("#hide").onclick = () => hush(true);
+  show.onclick = () => hush(false);
+
   function route(focus = true) {
     const id = location.hash.slice(1), at = pageIds.includes(id) ? id : "";
     const wasOpen = root.classList.contains("reading");
     root.classList.toggle("reading", !!at);
-    for (const p of pageIds) $("#" + p).classList.toggle("here", p === at);
     if (at) {
-      const l = world.living.find((x) => x.id === at)!;
-      if (mode === "canoe") travel(progressOf(l.village));
+      const l = world.living.find((x) => x.id === at)!, v = towns[l.town];
+      root.classList.remove("peek"); show.classList.remove("on"); turnTo(at); $("#town").textContent = v.name; root.classList.toggle("east", v.side < 0);
+      if (mode === "canoe") travel(progressOf(l.town));
       world.open(at);
       sheet.scrollTop = 0;
       if (focus) { const h = $(`#${at} h2`); h.tabIndex = -1; h.focus({ preventScroll: true }); }
     } else {
-      world.open(null);
-      if (wasOpen && focus) (back?.isConnected ? back : $("#places summary")).focus({ preventScroll: true });
+      world.open(null); glance();
+      if (wasOpen && focus) (back?.isConnected && back.offsetParent ? back : $("#places summary")).focus({ preventScroll: true });
     }
   }
   const close = () => { history.pushState(null, "", location.pathname + location.search); route(); };
@@ -83,7 +105,7 @@ async function start() {
     if (location.hash) close();
     mode = mode === "canoe" ? "wings" : "canoe";
     root.classList.toggle("flying", mode === "wings");
-    swap.textContent = mode === "wings" ? "Back to the canoe" : "Fly freely";
+    swap.innerHTML = mode === "wings" ? "<i>Back to the </i>canoe" : "Fly<i> freely</i>";
     const p = world.setMode(mode);
     if (mode === "canoe") travel(p); else scrolled();
   };
@@ -110,13 +132,13 @@ async function start() {
   const kind = $<HTMLSelectElement>("#kind"), hour = $<HTMLSelectElement>("#hour"), says = $("#sky summary"), note = $("#sky-note");
   let outside: { w: Weather; name: string } | null = null;
   function sky() {
-    const live = kind.value === "live", w = live ? outside?.w ?? presets.partly : presets[kind.value as WeatherKind], now = new Date();
-    const night = world.setSky(w, hour.value === "now" ? now.getHours() + now.getMinutes() / 60 : Number(hour.value));
-    root.classList.toggle("night", night);
+    const live = kind.value === "live", w = live ? outside?.w ?? presets.partly : presets[kind.value as WeatherKind];
+    world.setWeather(w);
     says.textContent = live && outside ? `${outside.name} ${Math.round(outside.w.temperature ?? 0)}°, ${w.label.toLowerCase()}` : live ? "Weather" : w.label;
   }
-  kind.onchange = hour.onchange = sky;
-  sky();
+  const clock = () => { const now = new Date(), real = hour.value === "cycle" || hour.value === "now"; world.setHour(real ? now.getHours() + now.getMinutes() / 60 : Number(hour.value), hour.value === "cycle"); };
+  kind.onchange = sky; hour.onchange = clock;
+  sky(); clock();
   const saver = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
   if (!saver) placeFromTimeZone().then(async (p) => {
     if (!p) throw Error("No city in the time zone");
@@ -124,6 +146,20 @@ async function start() {
     note.textContent = `Live weather for ${p.name}, the city your time zone names. From Open-Meteo.`;
     sky();
   }).catch(() => { note.textContent = "Live weather isn’t available here, so this is a sample sky. Pick another below."; });
+
+  /* music, only when asked */
+  const player = $<HTMLButtonElement>("#music");
+  let audio: AudioContext | null = null, music: ReturnType<typeof openMusic> | null = null, on = false;
+  const listen = () => { if (!on || !audio || document.hidden) return; music!.town(here); music!.air({ night: root.classList.contains("night"), rain: world.weather.rain, wind: world.weather.wind }); music!.ahead(audio.currentTime + 1.6); };
+  setInterval(listen, 400);
+  awake = () => { if (on) music?.call(); };
+  hours = listen;
+  player.onclick = async () => {
+    on = !on; player.classList.toggle("playing", on); player.innerHTML = `<i>${on ? "Pause" : "Play"} </i>music`; player.ariaLabel = on ? "Pause music" : "Play music";
+    if (on) { audio ??= new AudioContext(); music ??= openMusic(audio); await audio.resume(); music.fade(1, 1.2); listen(); }
+    else { music!.fade(0, 0.5); setTimeout(() => { if (!on) void audio!.suspend(); }, 700); }
+  };
+  document.addEventListener("visibilitychange", () => { if (audio && on) void (document.hidden ? audio.suspend() : audio.resume()); });
 
   /* the carbon cloud */
   const moved = createTransferEstimate(), figure = $("#grams"), puff = $("#cost svg");
@@ -137,7 +173,7 @@ async function start() {
   };
   tally(); setInterval(tally, 1000);
 
-  const pause = $<HTMLButtonElement>("#still"), label = () => { pause.textContent = still ? "Play motion" : "Pause motion"; };
+  const pause = $<HTMLButtonElement>("#still"), label = () => { pause.innerHTML = `<i>${still ? "Play" : "Pause"} </i>motion`; pause.ariaLabel = still ? "Play motion" : "Pause motion"; pause.classList.toggle("off", still); };
   pause.onclick = () => { still = !still; world.setStill(still); label(); };
   label();
   scrolled();

@@ -1,72 +1,112 @@
-// Where everything is: one river, five villages, and how much of the sheet of
+// Where everything is: a winding river, seven towns, and how much of the
 // paper has been painted so far.
 import * as T from "three";
 import { clamp, mix, smooth, range } from "../book/paper";
 
-export const START = 9, END = -140;
-const X0 = -36, X1 = 36, Z0 = -168, Z1 = 26;
-export const bounds = { X0, X1, Z0, Z1 };
+export const bounds = { X0: -66, X1: 66, Z0: -146, Z1: 86 };
+const { X0, X1, Z0, Z1 } = bounds;
 
-export type Village = { id: string; name: string; z: number; side: 1 | -1 };
-export const villages: Village[] = [
-  { id: "energy", name: "The observatory", z: -20, side: 1 },
-  { id: "local", name: "The reading pavilion", z: -48, side: -1 },
-  { id: "agents", name: "The workshop", z: -76, side: 1 },
-  { id: "play", name: "The garden", z: -104, side: -1 },
-  { id: "contact", name: "The greenhouse", z: -132, side: 1 },
+/* ---- the river ---- */
+const bends: [number, number][] = [
+  [0, 80], [0, 66], [3, 52], [14, 37], [30, 26], [38, 9], [30, -9], [10, -15], [-14, -14], [-34, -24], [-42, -43], [-30, -60], [-8, -63],
+  [16, -62], [36, -73], [41, -92], [27, -108], [5, -110], [-16, -108], [-32, -116], [-46, -132],
 ];
-export const riverX = (z: number) => 4.6 * Math.sin(z * 0.056) + 2.6 * Math.sin(z * 0.023 + 1);
-export const centre = (v: Village) => new T.Vector3(riverX(v.z) + v.side * 9.6, 0.2, v.z);
+const river = new T.CatmullRomCurve3(bends.map(([x, z]) => new T.Vector3(x, 0, z)), false, "centripetal");
+river.arcLengthDivisions = 1200;
+export const LENGTH = river.getLength();
+const STEPS = 900, trail = Array.from({ length: STEPS + 1 }, (_, i) => river.getPointAt(i / STEPS));
+/** A point on the river, `s` units from its start. */
+export const at = (s: number) => river.getPointAt(clamp(s / LENGTH));
+export const heading = (s: number) => river.getTangentAt(clamp(s / LENGTH));
 
-const wobble = (x: number, z: number) =>
-  0.5 + 0.25 * Math.sin(x * 0.23 + z * 0.11) + 0.25 * Math.sin(z * 0.19 - x * 0.13 + 2);
+// Distance to the river, on a one-unit grid.
+const DX = X1 - X0 + 1, DZ = Z1 - Z0 + 1, dist = new Float32Array(DX * DZ);
+for (let j = 0; j < DZ; j++) for (let i = 0; i < DX; i++) {
+  let best = 1e9;
+  for (let n = 0; n <= STEPS; n += 2) { const p = trail[n], d = (p.x - X0 - i) ** 2 + (p.z - Z0 - j) ** 2; if (d < best) best = d; }
+  dist[j * DX + i] = Math.sqrt(best);
+}
+export function toRiver(x: number, z: number) {
+  const u = Math.min(DX - 1.001, Math.max(0, x - X0)), v = Math.min(DZ - 1.001, Math.max(0, z - Z0)), i = Math.floor(u), j = Math.floor(v), n = j * DX + i;
+  return mix(mix(dist[n], dist[n + 1], u - i), mix(dist[n + DX], dist[n + DX + 1], u - i), v - j);
+}
+
+/* ---- the towns ---- */
+export type Town = {
+  id: string; name: string; side: 1 | -1; tint: number;
+  /** How far along the river its jetty is. */
+  s: number; centre: T.Vector3; yaw: number;
+  /** From the town's own plan (x away from the river, z towards the visitor) to the world. */
+  spot: (x: number, z: number) => T.Vector3;
+};
+const plan: [id: string, name: string, x: number, z: number, side: 1 | -1, tint: number][] = [
+  ["wattch", "The observatory", 14, 37, 1, 0xdfd6a0],
+  ["whisperbook", "The town of books", 38, 9, 1, 0xd9cfa6],
+  ["bplog", "The reading garden", 10, -15, 1, 0xc3dcc4],
+  ["leastward", "The three gates", -34, -24, -1, 0xe3cfa2],
+  ["areobot", "The red quarter", -8, -63, -1, 0xdf9c7c],
+  ["wings", "The pop-up valley", 41, -92, -1, 0xe6c6c0],
+  ["contact", "The greenhouse", -16, -108, 1, 0xb5d3a2],
+];
+export const OFF = 10;
+export const towns: Town[] = plan.map(([id, name, x, z, side, tint]) => {
+  let n = 0;
+  trail.forEach((p, i) => { if (Math.hypot(p.x - x, p.z - z) < Math.hypot(trail[n].x - x, trail[n].z - z)) n = i; });
+  const s = (n / STEPS) * LENGTH, p = trail[n], d = heading(s), r = { x: -d.z * side, z: d.x * side };
+  const spot = (a: number, b: number) => new T.Vector3(p.x + r.x * (OFF + a) - d.x * b, 0, p.z + r.z * (OFF + a) - d.z * b);
+  return { id, name, side, tint, s, centre: spot(0, 0), yaw: Math.atan2(-d.x, -d.z), spot };
+});
+
+const wobble = (x: number, z: number) => 0.5 + 0.25 * Math.sin(x * 0.19 + z * 0.11) + 0.25 * Math.sin(z * 0.17 - x * 0.13 + 2);
 export function height(x: number, z: number) {
-  const d = Math.abs(x - riverX(z));
+  const d = toRiver(x, z);
   let open = 1;
-  for (const v of villages) open = Math.min(open, range(Math.hypot(x - riverX(v.z) - v.side * 9.6, (z - v.z) * 0.9), 7.5, 15));
-  const hills = range(d, 8, 27) * (2.2 + 6.2 * wobble(x, z)) * open;
-  return -1 + 1.2 * range(d, 2.5, 4.3) + hills + 0.14 * wobble(x * 5, z * 5) * range(d, 4, 6);
+  for (const t of towns) open = Math.min(open, range(Math.hypot(x - t.centre.x, z - t.centre.z), 9, 18));
+  const edge = range(Math.max(Math.abs(x) - 44, Z0 + 16 - z), 0, 20);
+  const hills = range(d, 9, 24) * (1 + 4.4 * wobble(x, z)) * open + edge * 6 * wobble(z, x) * open;
+  return -1 + 1.2 * range(d, 2.7, 4.6) + hills + 0.1 * wobble(x * 5, z * 5) * range(d, 4, 6);
 }
 
 /* ---- the painted mask ---- */
-const COLS = 144, ROWS = 388;
-const amount = new Float32Array(COLS * ROWS), bytes = new Uint8Array(COLS * ROWS);
-export const mask = new T.DataTexture(bytes, COLS, ROWS, T.RedFormat);
+const COLS = X1 - X0, ROWS = Z1 - Z0, FINE = 2;
+const W = COLS * FINE, H = ROWS * FINE, amount = new Float32Array(W * H), bytes = new Uint8Array(W * H);
+export const mask = new T.DataTexture(bytes, W, H, T.RedFormat);
 mask.minFilter = mask.magFilter = T.LinearFilter;
 mask.needsUpdate = true;
-const cell = { x: (X1 - X0) / COLS, z: (Z1 - Z0) / ROWS };
-
 /** Lets paint soak in around a point: full in the middle, thin at the rim. */
-export function paintAt(x: number, z: number, radius: number, flow: number) {
-  const i0 = Math.max(0, Math.floor((x - radius - X0) / cell.x)), i1 = Math.min(COLS - 1, Math.ceil((x + radius - X0) / cell.x));
-  const j0 = Math.max(0, Math.floor((z - radius - Z0) / cell.z)), j1 = Math.min(ROWS - 1, Math.ceil((z + radius - Z0) / cell.z));
+export function paintAt(x: number, z: number, radius: number, flow: number, most = 1) {
+  const i0 = Math.max(0, Math.floor((x - radius - X0) * FINE)), i1 = Math.min(W - 1, Math.ceil((x + radius - X0) * FINE));
+  const j0 = Math.max(0, Math.floor((z - radius - Z0) * FINE)), j1 = Math.min(H - 1, Math.ceil((z + radius - Z0) * FINE));
   let touched = false;
-  for (let j = j0; j <= j1; j++)
-    for (let i = i0; i <= i1; i++) {
-      const d = Math.hypot(X0 + (i + 0.5) * cell.x - x, Z0 + (j + 0.5) * cell.z - z) / radius;
-      const want = 1 - smooth((d - 0.45) / 0.55), n = j * COLS + i;
-      if (want <= amount[n]) continue;
-      amount[n] = Math.min(want, amount[n] + flow * want);
-      bytes[n] = amount[n] * 255;
-      touched = true;
-    }
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const d = Math.hypot(X0 + (i + 0.5) / FINE - x, Z0 + (j + 0.5) / FINE - z) / radius;
+    const want = most * (1 - smooth((d - 0.25) / 0.75)), n = j * W + i;
+    if (want <= amount[n]) continue;
+    amount[n] = Math.min(want, amount[n] + flow);
+    bytes[n] = amount[n] * 255;
+    touched = true;
+  }
   if (touched) mask.needsUpdate = true;
 }
-export function painted(x: number, z: number) {
-  const i = clamp((x - X0) / (X1 - X0)) * (COLS - 1), j = clamp((z - Z0) / (Z1 - Z0)) * (ROWS - 1);
-  return amount[Math.round(j) * COLS + Math.round(i)];
-}
+export const painted = (x: number, z: number) =>
+  amount[Math.round(clamp((z - Z0) / ROWS) * (H - 1)) * W + Math.round(clamp((x - X0) / COLS) * (W - 1))];
 
 /* ---- the journey ---- */
-const stops = [START, ...villages.map((v) => v.z + 1.5)];
-/** Scroll progress to a place on the river. It eases into every village. */
+export const START = 15;
+const stops = [START, ...towns.map((t) => t.s)];
+/** Scroll progress to a place on the river. It eases into every town. */
 export function along(p: number) {
-  const q = clamp(p) * (stops.length - 1), n = Math.min(stops.length - 2, Math.floor(q));
-  return mix(stops[n], stops[n + 1], smooth(q - n));
+  const q = clamp(p) * (stops.length - 1), n = Math.min(stops.length - 2, Math.floor(q)), f = q - n;
+  return mix(stops[n], stops[n + 1], mix(f, smooth(f), 0.8));
 }
-export function progressAt(z: number) {
+export function progressAt(s: number) {
   let lo = 0, hi = 1;
-  for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (along(m) > z) lo = m; else hi = m; }
+  for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (along(m) < s) lo = m; else hi = m; }
   return (lo + hi) / 2;
 }
-export const progressOf = (village: number) => (village + 1) / (stops.length - 1);
+export const progressOf = (town: number) => (town + 1) / (stops.length - 1);
+export function nearestOnRiver(x: number, z: number) {
+  let n = 0;
+  trail.forEach((p, i) => { if (Math.hypot(p.x - x, p.z - z) < Math.hypot(trail[n].x - x, trail[n].z - z)) n = i; });
+  return (n / STEPS) * LENGTH;
+}
