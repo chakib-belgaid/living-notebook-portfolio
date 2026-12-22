@@ -1,12 +1,11 @@
 import { ready } from "../book/paper";
 import { estimateCompute } from "../src/compute";
 import { createTransferEstimate, formatGrams } from "../src/transfer";
-import { currentWeather, placeFromTimeZone, presets, type Weather, type WeatherKind } from "../src/weather";
 import { progressOf, towns } from "./ground";
 import { openMusic } from "./music";
 import type { Arrival, Shelf } from "./places";
-import { figure as amount, say, sky as skyName } from "./say";
-import { seasonOn, type Season } from "./season";
+import { figure as amount, say } from "./say";
+import { makeYours } from "./yours";
 import { openTrail } from "./trail";
 import { openWorld, type Mode } from "./world";
 
@@ -24,8 +23,9 @@ async function start() {
   root.classList.add("live", "opening");
   void getComputedStyle($("#pages")).visibility;
   root.classList.remove("opening");
-  let world: ReturnType<typeof openWorld>, still = reduced.matches, mode: Mode = "canoe", back: HTMLElement | null = null, here = -1, roof = 118, awake = (_town: number) => {}, hours = (_night: boolean) => {}, settle = () => {}, trail: ReturnType<typeof openTrail> | null = null;
+  let world: ReturnType<typeof openWorld>, still = reduced.matches, mode: Mode = "canoe", back: HTMLElement | null = null, here = -1, roof = 118, awake = (_town: number) => {}, hours = (_night: boolean) => {}, yours: ReturnType<typeof makeYours> | null = null, settle = () => {}, trail: ReturnType<typeof openTrail> | null = null;
   const pins = new Map<string, HTMLAnchorElement>(), pinBox = $("#pins"), place = $("#place");
+  const count = () => { if (trail) yours?.awake(trail.awake(), towns.length); };
   try {
     world = openWorld($<HTMLCanvasElement>("#stage"), {
       still,
@@ -47,8 +47,8 @@ async function start() {
         }
       },
       onPlace(n) { here = n; if (n >= 0) place.textContent = named[n]; place.classList.toggle("on", n >= 0); settle(); },
-      onWake(n) { awake(n); trail?.wake(n); },
-      onHour(_, night) { root.classList.toggle("night", night); hours(night); },
+      onWake(n) { awake(n); trail?.wake(n); count(); },
+      onHour(h, night) { yours?.hour(h); root.classList.toggle("night", night); hours(night); },
     });
   } catch (error) {
     console.warn("The world could not be drawn", error);
@@ -161,7 +161,7 @@ async function start() {
   stage.addEventListener("click", (e) => { if (e.timeStamp - down.t < 350 && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12) visit(e); });
   const steers = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"];
   addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { if ($<HTMLDetailsElement>("#places").open || $<HTMLDetailsElement>("#sky").open || $<HTMLDetailsElement>("#cost").open) document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); else if (risen()) rise(false); else if (location.hash) close(); return; }
+    if (e.key === "Escape") { if ($<HTMLDetailsElement>("#places").open || $<HTMLDetailsElement>("#yours").open || $<HTMLDetailsElement>("#cost").open) document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); else if (risen()) rise(false); else if (location.hash) close(); return; }
     // While a project is open, the arrows scroll it.
     if (mode !== "wings" || reading() || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest("select")) return;
     const n = e.key.toLowerCase();
@@ -171,31 +171,9 @@ async function start() {
   addEventListener("blur", () => { steers.forEach((n) => world.key(n, false)); world.steer(false); });
   document.addEventListener("click", (e) => document.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((d) => { if (!d.contains(e.target as Node)) d.open = false; }));
 
-  /* the season outside, by the date and the hemisphere */
-  const season = $<HTMLSelectElement>("#season");
-  let latitude = 48;
-  const turn = () => world.setSeason(season.value === "live" ? seasonOn(new Date(), latitude) : season.value === "cycle" ? null : season.value as Season);
-  season.onchange = turn; turn();
-
-  /* the sky outside */
-  const kind = $<HTMLSelectElement>("#kind"), hour = $<HTMLSelectElement>("#hour"), says = $("#sky summary"), note = $("#sky-note");
-  let outside: { w: Weather; name: string } | null = null;
-  function sky() {
-    const live = kind.value === "live", w = live ? outside?.w ?? presets.partly : presets[kind.value as WeatherKind];
-    world.setWeather(w);
-    says.textContent = live && outside ? `${outside.name} ${Math.round(outside.w.temperature ?? 0)}°, ${skyName(w.label)}` : live ? say("Weather", "Météo") : kind.selectedOptions[0].text;
-  }
-  const clock = () => { const now = new Date(), real = hour.value === "cycle" || hour.value === "now"; world.setHour(real ? now.getHours() + now.getMinutes() / 60 : Number(hour.value), hour.value === "cycle"); };
-  kind.onchange = sky; hour.onchange = clock;
-  sky(); clock();
-  const saver = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
-  if (!saver) placeFromTimeZone().then(async (p) => {
-    if (!p) throw Error("No city in the time zone");
-    latitude = p.latitude; turn();
-    outside = { w: await currentWeather(p), name: p.name };
-    note.textContent = say(`Live weather for ${p.name}, the city your time zone names. From Open-Meteo.`, `Météo en direct pour ${p.name}, la ville que nomme votre fuseau horaire. Source : Open-Meteo.`);
-    sky();
-  }).catch(() => { note.textContent = say("Live weather isn’t available here, so this is a sample sky. Pick another below.", "La météo en direct n’est pas disponible ici, ce ciel est donc un exemple. Choisissez-en un autre ci-dessous."); });
+  /* the sky, the season and a clean sheet */
+  yours = makeYours(world, () => { world.wash(); trail?.clear(); count(); });
+  count();
 
   /* music, only when asked */
   const player = $<HTMLButtonElement>("#music");
@@ -204,8 +182,10 @@ async function start() {
   setInterval(listen, 400);
   awake = () => { if (on) music?.call(); };
   hours = listen;
+  const tell = () => { player.title = player.ariaLabel = on ? say("Pause music", "Couper la musique") : say("Play music", "Jouer la musique"); player.classList.toggle("off", !on); };
+  tell();
   player.onclick = async () => {
-    on = !on; player.classList.toggle("playing", on); player.innerHTML = say(`<i>${on ? "Pause" : "Play"} </i>music`, `<i>${on ? "Couper" : "Jouer"} la </i>musique`); player.ariaLabel = on ? say("Pause music", "Couper la musique") : say("Play music", "Jouer la musique");
+    on = !on; tell();
     if (on) { audio ??= new AudioContext(); music ??= openMusic(audio); await audio.resume(); music.fade(1, 1.2); listen(); }
     else { music!.fade(0, 0.5); setTimeout(() => { if (!on) void audio!.suspend(); }, 700); }
   };
@@ -223,8 +203,7 @@ async function start() {
   };
   tally(); setInterval(tally, 1000);
 
-  const pause = $<HTMLButtonElement>("#still"), label = () => { pause.innerHTML = say(`<i>${still ? "Play" : "Pause"} </i>motion`, `<i>${still ? "Relancer" : "Figer"} le </i>mouvement`); pause.ariaLabel = still ? say("Play motion", "Relancer le mouvement") : say("Pause motion", "Figer le mouvement"); pause.classList.toggle("off", still); };
-  $("#wash").onclick = () => { world.wash(); trail?.clear(); };
+  const pause = $<HTMLButtonElement>("#still"), label = () => { pause.title = pause.ariaLabel = still ? say("Play motion", "Relancer le mouvement") : say("Pause motion", "Figer le mouvement"); pause.classList.toggle("off", still); };
   pause.onclick = () => { still = !still; world.setStill(still); label(); };
   label();
   // Sections of the site before this one, for links that are still around.

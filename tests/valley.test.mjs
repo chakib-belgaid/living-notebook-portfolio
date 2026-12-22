@@ -7,7 +7,7 @@ import { seasonOn } from '../world/season.ts';
 let browser;
 before(async () => { browser = await launch(); });
 after(() => browser?.close());
-const day = page => page.evaluate(() => { const h = document.querySelector('#hour'); h.value = '11'; h.onchange(); });
+const day = page => page.evaluate(() => { const h = document.querySelector('#hour'); h.value = '11'; h.oninput(); });
 const opened = page => page.waitForFunction(() => document.querySelector('#pages').getBoundingClientRect().width > 0 && getComputedStyle(document.querySelector('#pages')).visibility === 'visible' && getComputedStyle(document.querySelector('#pages')).opacity > 0.5, null, { timeout: 15000 });
 const sideways = page => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
@@ -58,20 +58,20 @@ test('wings fly, and the canoe resumes; days pass', () => valley(browser, '/?lan
   await page.mouse.move(640, 120); await page.mouse.down(); await world.wait(5); await page.mouse.up(); await world.wait(1);
   assert.equal((await world.state()).mode, 'wings'); await page.click('#swap'); await world.wait(3);
   const after = await world.state(); assert.equal(after.mode, 'canoe'); assert.ok(after.s > 25, 'further down the river');
-  await page.evaluate(() => { const h = document.querySelector('#hour'); h.value = 'cycle'; h.onchange(); }); const from = (await world.state()).hour; await world.wait(20);
+  await page.evaluate(() => document.querySelector('.chip[data-set="hour"][value="cycle"]').click()); const from = (await world.state()).hour; await world.wait(20);
   const passed = ((await world.state()).hour - from + 24) % 24; assert.ok(passed > 1.8 && passed < 2.8, `${passed} hours`);
 }));
 
 test('live weather, carbon and music', () => valley(browser, '/?lang=en', { weather: { temperature_2m: 3.4, weather_code: 73, cloud_cover: 90, wind_speed_10m: 9 } }, async page => {
-  await page.waitForFunction(() => /Paris 3°, snow/.test(document.querySelector('#sky summary').textContent));
+  await page.waitForFunction(() => document.querySelector('#sky-note').textContent === '3°CParis now');
   await page.focus('#cost summary'); await page.keyboard.press('Enter'); assert.match(await page.innerText('#cost > div'), /not a hardware measurement/); await page.keyboard.press('Escape');
-  await page.click('#music'); await page.waitForFunction(() => document.querySelector('#music').textContent === 'Pause music'); await page.click('#music'); assert.equal(await page.textContent('#music'), 'Play music');
+  await page.click('#music'); assert.equal(await page.getAttribute('#music', 'aria-label'), 'Pause music'); await page.click('#music'); assert.equal(await page.getAttribute('#music', 'aria-label'), 'Play music');
 }));
 
 test('in French: words, weather, figures and the way back to English', () => valley(browser, '/fr/', { weather: { temperature_2m: 3.4, weather_code: 73, cloud_cover: 90, wind_speed_10m: 9 } }, async (page, world) => {
-  await page.waitForFunction(() => /Paris 3°, neige/.test(document.querySelector('#sky summary').textContent));
+  await page.waitForFunction(() => /^3.°CParis$/.test(document.querySelector('#sky-note').textContent));
   assert.equal(await page.textContent('#trail span'), 'Sept villages à éveiller'); assert.match(await page.textContent('#grams'), /^(Moins de )?\d+(,\d+)? m?g CO₂e$/);
-  await page.click('#music'); assert.equal(await page.textContent('#music'), 'Couper la musique'); await page.click('#music'); assert.equal(await page.textContent('#music'), 'Jouer la musique');
+  await page.click('#music'); assert.equal(await page.getAttribute('#music', 'aria-label'), 'Couper la musique'); await page.click('#music'); assert.equal(await page.getAttribute('#music', 'aria-label'), 'Jouer la musique');
   await page.click('#swap'); assert.equal(await page.textContent('#swap'), 'Reprendre le canoë'); await page.click('#swap'); await world.paddle(1, 8); await opened(page);
   assert.equal(await page.textContent('#town'), 'L’observatoire'); await page.click('#wattch .open a'); await world.until(s => s.open === 'wattch', 'opens');
   assert.equal(await page.getAttribute('#wattch .links a', 'href'), '/fr/work/wattch/');
@@ -148,7 +148,7 @@ test('the boat slows down at a town, and the paint gathers speed', () => valley(
 
 test('Reset washes the painting off, and it starts again where the visitor is', () => valley(browser, '/?lang=en', {}, async (page, world) => {
   await world.paddle(1, 8); await world.paddle(2, 9); assert.equal(await world.awake(), 2); const was = await world.state();
-  await page.click('#wash'); assert.equal(await world.awake(), 0, 'all seven sleep again'); await world.wait(1.8);
+  await page.click('#yours summary'); await page.click('#wash'); assert.equal(await page.textContent('#awake'), '0 of 7 towns awake'); await page.keyboard.press('Escape'); assert.equal(await world.awake(), 0, 'all seven sleep again'); await world.wait(1.8);
   const bare = await world.state(); assert.ok(bare.awake.every(n => n < 0.1), `the paint is gone: ${bare.awake}`); assert.ok(Math.abs(bare.s - was.s) < 0.5, 'the boat stays');
   await world.wait(8); const again = await world.state(); assert.ok(again.awake[1] > 0.5 && again.awake[0] < 0.1, `only this town is painted again: ${again.awake}`); assert.equal(await world.awake(), 1);
 }));
@@ -175,8 +175,18 @@ test('the season is the one outside, until another is picked', async () => {
   await valley(browser, '/?lang=en', {}, async (page, world) => {
     const order = ['spring', 'summer', 'autumn', 'winter'], now = async () => { await world.wait(8); const { season } = await world.state(); return order[season.findIndex(n => n > 0.95)]; };
     assert.equal(await now(), seasonOn(new Date()));
-    for (const name of ['autumn', 'spring']) { await page.click('#sky summary'); await page.selectOption('#season', name); await page.click('#sky summary'); assert.equal(await now(), name); }
+    for (const name of ['autumn', 'spring']) { await page.click('#yours summary'); await page.click(`.chip[value="${name}"]`); await page.click('#yours summary'); assert.equal(await now(), name); }
     // The whole year goes by.
-    await page.evaluate(() => { const s = document.querySelector('#season'); s.value = 'cycle'; s.onchange(); }); await world.wait(38); assert.equal(await now(), 'summer');
+    await page.evaluate(() => document.querySelector('.chip[data-set="season"][value="cycle"]').click()); await world.wait(38); assert.equal(await now(), 'summer');
   });
 });
+
+test('the panel changes the sky, and the note brings the one outside back', () => valley(browser, '/?lang=en', { weather: { temperature_2m: 3.4, weather_code: 73, cloud_cover: 90, wind_speed_10m: 9 } }, async (page, world) => {
+  const pressed = () => page.evaluate(() => [...document.querySelectorAll('#yours [aria-pressed=true]')].map(c => c.textContent)), note = () => page.getAttribute('#sky-note', 'aria-pressed');
+  await page.waitForFunction(() => /snow, 3°C in Paris/i.test(document.querySelector('#sky-says').textContent)); assert.deepEqual(await pressed(), ['Days pass', 'Live', 'Now']); assert.equal(await note(), 'true');
+  await page.click('#yours summary'); await page.click('.chip[value=fog]'); await page.click('.chip[value=spring]'); await page.fill('#hour', '21.5'); await world.wait(6);
+  assert.deepEqual(await pressed(), ['Fog', 'Spring']); assert.match(await page.textContent('#hour-says'), /^9:30\sPM$/); assert.equal(await note(), 'false');
+  const night = await world.state(); assert.ok(night.hour === 21.5 && night.season[0] > 0.9); await page.keyboard.press('Escape'); assert.equal(await page.isVisible('#hour'), false);
+  await page.click('#sky-note'); assert.deepEqual(await pressed(), ['Days pass', 'Live', 'Now']); await page.click('#sky-note'); assert.deepEqual(await pressed(), ['Fog', 'Spring'], 'and back to what was picked');
+  await page.click('#still'); assert.equal(await page.getAttribute('#still', 'aria-label'), 'Play motion');
+}));

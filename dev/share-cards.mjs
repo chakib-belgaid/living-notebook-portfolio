@@ -21,7 +21,7 @@ async function valley() {
   await page.goto(base + "/?lang=en"); await page.waitForFunction(() => window.world);
   await page.evaluate(() => {
     window.requestAnimationFrame = () => 0;
-    const kind = document.querySelector("#kind"); kind.value = "clear"; kind.onchange(); world.setSeason("summer"); world.setHour(11, false);
+    document.querySelector('.chip[value="clear"]').click(); world.setSeason("summer"); world.setHour(11, false);
     for (let i = 1; i <= 7; i++) { scrollTo({ top: (i / 7) * (document.body.scrollHeight - innerHeight), behavior: "instant" }); dispatchEvent(new Event("scroll")); world.advance(9); }
     world.rise(true); world.advance(12);
   });

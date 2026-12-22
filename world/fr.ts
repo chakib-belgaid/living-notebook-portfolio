@@ -21,10 +21,12 @@ const words: Record<string, string> = {
   "A novel I wanted to hear on a walk became an Android app. A board game became a reinforcement learning experiment. A question about electricity became my Ph.D.": "Un roman que je voulais écouter en marchant est devenu une application Android. Un jeu de société est devenu une expérience d’apprentissage par renforcement. Une question sur l’électricité est devenue ma thèse.",
   "Scroll to paddle. Wake all seven towns to finish the painting.": "Faites défiler pour pagayer. Éveillez les sept villages pour finir le tableau.",
   Hide: "Masquer", "Read more": "En savoir plus", "Case study": "Étude de cas", Source: "Code source", Website: "Site web",
-  Fly: "Voler", freely: "librement", Weather: "Météo", "Looking outside…": "Un œil dehors…", "As it is outside": "Comme dehors", Clear: "Ciel dégagé", Overcast: "Ciel couvert", Rain: "Pluie", Snow: "Neige", Fog: "Brouillard", Storm: "Orage",
+  Fly: "Voler", freely: "librement", "Make the valley yours": "La vallée à votre goût", "Looking outside…": "Un œil dehors…",
+  "Play with the sky": "Jouer avec le ciel", "Time of day": "Heure du jour", Time: "Heure", "Days pass": "Les jours défilent", "My clock": "Mon heure",
+  Weather: "Météo", Live: "En direct", Clear: "Dégagé", Clouds: "Nuages", Rain: "Pluie", Snow: "Neige", Fog: "Brouillard", Storm: "Orage",
+  "Use my exact location": "Utiliser ma position exacte", "Weather by Open-Meteo": "Météo par Open-Meteo",
+  "Tend the valley": "Soigner la vallée", "Reset the painting": "Effacer la peinture", Now: "Maintenant",
   Season: "Saison", Spring: "Printemps", Summer: "Été", Autumn: "Automne", Winter: "Hiver", "Seasons pass": "Les saisons défilent",
-  Time: "Heure", "Days pass": "Les jours défilent", "Your time": "Votre heure", Day: "Jour", Evening: "Soir", Night: "Nuit",
-  Play: "Jouer la", music: "musique", Pause: "Figer le", motion: "mouvement", Reset: "Effacer", "the painting": "la peinture",
   "Press and hold where you want to go": "Gardez appuyé là où vous voulez aller", ", or use the arrow keys": ", ou utilisez les flèches du clavier",
 
   /* Wattch */

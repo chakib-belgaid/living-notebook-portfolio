@@ -88,8 +88,9 @@ Everything is in `world/`. It reuses the paper kit, models and fennec from `book
 | `Head.astro` | Titles, languages and share cards for search and link previews |
 | `public/` | Share cards, copied as they are |
 | `llms.txt` | The site for language models. New pages and projects are added to it |
-| `main.ts` | Scrolling, the panel, flight controls, live weather, carbon |
+| `main.ts` | Scrolling, the panel, flight controls, music, carbon |
 | `season.ts` | Which season it is; `ink.ts` paints it |
+| `yours.ts` | The sky note and "Make the valley yours": hour, weather, season, reset |
 
 Checking on a slow machine: `world.advance(seconds)` in the console steps time without drawing.
 

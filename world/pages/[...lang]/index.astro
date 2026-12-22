@@ -88,16 +88,44 @@ const person = { "@type": "Person", name: "Chakib Belgaid", url: Astro.site!.hre
 </main>
 <svg class="defs" aria-hidden="true"><filter id="hand"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
 <footer>
+  <div id="dock">
   <button id="swap" type="button">Fly<i> freely</i></button>
-  <details id="sky"><summary>Weather</summary><div>
-    <p id="sky-note">Looking outside…</p>
-    <label>Weather <select id="kind"><option value="live">As it is outside</option><option value="clear">Clear</option><option value="cloudy">Overcast</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option><option value="storm">Storm</option></select></label>
-    <label>Season <select id="season"><option value="live">As it is outside</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option><option value="cycle">Seasons pass</option></select></label>
-    <label>Time <select id="hour"><option value="cycle">Days pass</option><option value="now">Your time</option><option value="11">Day</option><option value="17.8">Evening</option><option value="23">Night</option></select></label>
+  <button id="sky-note" type="button"><b></b><span></span></button>
+  <details id="yours"><summary aria-label="Make the valley yours" title="Make the valley yours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-7.5M12 13.5c0-4.2 2.6-6.9 7.2-6.9 0 4.6-2.6 6.9-7.2 6.9ZM12 16.5c0-3.2-2-5.3-5.6-5.3 0 3.6 2 5.3 5.6 5.3Z"/></svg></summary><div>
+    <p class="title">Make the valley yours</p>
+    <section>
+      <div class="head"><h3>Play with the sky</h3><output id="hour-says" for="hour"></output></div>
+      <p id="sky-says" aria-live="polite">Looking outside…</p>
+      <input type="range" id="hour" min="0" max="23.75" step="0.25" aria-label="Time of day" />
+      <div class="chips" role="group" aria-label="Time">
+        <button type="button" class="chip" data-set="hour" value="cycle">Days pass</button>
+        <button type="button" class="chip" data-set="hour" value="now">My clock</button></div>
+      <div class="chips" role="group" aria-label="Weather">
+        <button type="button" class="chip" data-set="weather" value="live">Live</button>
+        <button type="button" class="chip" data-set="weather" value="clear">Clear</button>
+        <button type="button" class="chip" data-set="weather" value="cloudy">Clouds</button>
+        <button type="button" class="chip" data-set="weather" value="rain">Rain</button>
+        <button type="button" class="chip" data-set="weather" value="snow">Snow</button>
+        <button type="button" class="chip" data-set="weather" value="storm">Storm</button>
+        <button type="button" class="chip" data-set="weather" value="fog">Fog</button></div>
+      <p class="foot"><button type="button" id="locate">Use my exact location</button><a href="https://open-meteo.com/">Weather by Open-Meteo</a></p>
+    </section>
+    <section>
+      <div class="head"><h3>Tend the valley</h3><output id="awake"></output></div>
+      <p id="season-says" aria-live="polite"></p>
+      <div class="chips" role="group" aria-label="Season">
+        <button type="button" class="chip" data-set="season" value="now">Now</button>
+        <button type="button" class="chip" data-set="season" value="spring">Spring</button>
+        <button type="button" class="chip" data-set="season" value="summer">Summer</button>
+        <button type="button" class="chip" data-set="season" value="autumn">Autumn</button>
+        <button type="button" class="chip" data-set="season" value="winter">Winter</button>
+        <button type="button" class="chip" data-set="season" value="cycle">Seasons pass</button></div>
+      <div class="chips"><button type="button" class="chip" id="wash">Reset the painting</button></div>
+    </section>
   </div></details>
-  <button id="music" type="button"><i>Play </i>music</button>
-  <button id="still" type="button"><i>Pause </i>motion</button>
-  <button id="wash" type="button">Reset<i> the painting</i></button>
+  <button id="music" type="button" class="round"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path class="on" d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.8a7.5 7.5 0 0 1 0 10.4"/><path class="off" d="m16 9.8 4.5 4.5M20.5 9.8 16 14.300"/></svg></button>
+  <button id="still" type="button" class="round"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M9 6.5v11M15 6.5v11"/><path class="off" d="M8.5 6v12l9.5-6Z"/></svg></button>
+  </div>
   <p class="fly">Press and hold where you want to go<span>, or use the arrow keys</span>.</p>
 </footer>
 </French>
