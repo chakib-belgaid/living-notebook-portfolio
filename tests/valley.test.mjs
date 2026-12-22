@@ -42,6 +42,8 @@ test('the painting is remembered, and seven towns open the view from above', () 
   assert.equal(await world.awake(), 0); await world.paddle(1); await world.paddle(2); assert.equal(await world.awake(), 2);
   await page.locator('#trail .river button').nth(4).click(); await world.until(s => s.place === 4, 'a dot travels to its town'); await world.wait(4); assert.equal(await world.awake(), 3, 'towns passed over stay asleep');
   await page.click('header a[href$="/writing/"]'); await page.waitForURL(/writing/); await page.goBack(); await page.waitForFunction(() => window.world, null, { timeout: 60000 }); await world.wait(1);
+  // Over a painted valley the welcome stays on paper of its own.
+  assert.match(await page.evaluate(() => getComputedStyle(document.querySelector('#hello')).backgroundImage), /url/);
   const kept = await world.state(); assert.equal(await world.awake(), 3); assert.deepEqual([kept.awake[1], kept.awake[2], kept.awake[4], kept.place], [1, 0, 1, 4]);
   for (const stop of [3, 4, 6, 7]) await world.paddle(stop, 8); assert.equal(await world.awake(), 7);
   await page.waitForSelector('#trail .view', { state: 'visible', timeout: 20000 }); await page.click('#trail .view'); await world.wait(8);
