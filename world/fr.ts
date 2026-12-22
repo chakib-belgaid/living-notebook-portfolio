@@ -19,6 +19,7 @@ const words: Record<string, string> = {
   "Computed with co2.js and assumed device power. It is not a hardware measurement.": "Calculé avec co2.js et une puissance d’appareil supposée. Ce n’est pas une mesure matérielle.",
   "I build things because I get curious.": "Je construis des choses par curiosité.",
   "A novel I wanted to hear on a walk became an Android app. A board game became a reinforcement learning experiment. A question about electricity became my Ph.D.": "Un roman que je voulais écouter en marchant est devenu une application Android. Un jeu de société est devenu une expérience d’apprentissage par renforcement. Une question sur l’électricité est devenue ma thèse.",
+  "The valley is being drawn. Scroll down to read meanwhile.": "La vallée se dessine. Faites défiler pour lire en attendant.", "Scroll down to read about the projects.": "Faites défiler pour découvrir les projets.", "The valley is ready. Come in": "La vallée est prête. Entrez",
   "Scroll to paddle. Wake all seven towns to finish the painting.": "Faites défiler pour pagayer. Éveillez les sept villages pour finir le tableau.",
   Hide: "Masquer", "Read more": "En savoir plus", "Case study": "Étude de cas", Source: "Code source", Website: "Site web",
   Fly: "Voler", freely: "librement", "Make the valley yours": "La vallée à votre goût", "Looking outside…": "Un œil dehors…",

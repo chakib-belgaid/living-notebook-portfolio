@@ -20,7 +20,7 @@ async function paint(browser, slug) {
   await page.goto(base); await page.waitForFunction(() => window.world);
   // Time only moves when asked, so nothing is drawn between two pictures.
   await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
-  await page.addStyleTag({ content: "header, footer, #cost, #trail, #hello, #pins, #place, #show, #pages, #finish { display: none !important }" });
+  await page.addStyleTag({ content: "header, footer, #cost, #trail, #hello, #pins, #place, #show, #pages, #finish { display: none !important } #scene { opacity: 1 !important; transition: none !important }" });
   const shot = () => page.screenshot({ type: "png" }).then((b) => b.toString("base64"));
   const set = (hour, paper) => page.evaluate(([hour, paper, stop]) => {
     document.documentElement.style.setProperty("--page", paper); document.body.style.background = paper;

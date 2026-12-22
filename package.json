@@ -15,6 +15,7 @@
     "new": "node world/new.mjs",
     "pictures": "node dev/pictures.mjs",
     "town-pictures": "node dev/town-pictures.mjs",
+    "opening-pictures": "node dev/opening-pictures.mjs",
     "share-cards": "node dev/share-cards.mjs",
     "resume:pdf": "node scripts/build-resume-pdfs.mjs",
     "book": "vite --config dev/vite.book.config.ts --host 127.0.0.1",

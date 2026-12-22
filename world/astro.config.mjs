@@ -36,6 +36,8 @@ const relative = {
     },
   },
 };
+/** Small things travel inside the page's own files. The lettering and the opening pictures don't: the words shouldn't wait for them. */
+const inline = (file, content) => content.length < 200_000 && !/opening-/.test(file) && (folder || !/\.woff2$/.test(file));
 export default defineConfig({
   site: "https://chakibbelgaid.com",
   srcDir: here("."),
@@ -48,5 +50,5 @@ export default defineConfig({
   integrations: [mdx(), keep, ...(folder ? [relative] : [])],
   build: { assets: "assets", inlineStylesheets: "never" },
   markdown: { shikiConfig: { themes: { light: "github-light", dark: "github-dark" }, defaultColor: false } },
-  vite: { build: { assetsInlineLimit: 200_000, chunkSizeWarningLimit: 800 }, server: { fs: { allow: [here("..")] } } },
+  vite: { build: { assetsInlineLimit: inline, chunkSizeWarningLimit: 800 }, server: { fs: { allow: [here("..")] } } },
 });

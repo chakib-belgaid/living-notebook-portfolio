@@ -25,7 +25,7 @@ async function valley() {
     for (let i = 1; i <= 7; i++) { scrollTo({ top: (i / 7) * (document.body.scrollHeight - innerHeight), behavior: "instant" }); dispatchEvent(new Event("scroll")); world.advance(9); }
     world.rise(true); world.advance(12);
   });
-  await page.addStyleTag({ content: "header, footer, #cost, #trail, #hello, #pins, #place, #show, #pages, #finish { display: none !important }" });
+  await page.addStyleTag({ content: "header, footer, #cost, #trail, #hello, #pins, #place, #show, #pages, #finish { display: none !important } #scene { opacity: 1 !important; transition: none !important }" });
   const png = await page.screenshot({ type: "png" }); await page.close();
   return `<img src="data:image/png;base64,${png.toString("base64")}" style="object-position: 50% 62%">`;
 }
