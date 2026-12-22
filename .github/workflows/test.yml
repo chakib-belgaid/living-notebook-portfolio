@@ -1,9 +1,17 @@
 name: Tests
 
+# An article on its own goes through articles.yml instead. The same paths stand
+# in both files, and in dev/article.mjs.
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'world/writing/**'
+      - 'world/public/assets/social/writing-*.jpg'
   pull_request:
+    paths-ignore:
+      - 'world/writing/**'
+      - 'world/public/assets/social/writing-*.jpg'
   workflow_dispatch:
 
 permissions:
