@@ -1,0 +1,28 @@
+name: Wattch
+town: observatory
+order: 1
+links:
+  - { to: "/work/wattch/", label: { en: "Case study", fr: "Étude de cas" } }
+  - { to: "https://chakibbelgaid.com/wattch/", label: Documentation }
+  - { to: "https://github.com/chakib-belgaid/wattch", label: { en: "Source", fr: "Code source" } }
+next: leastward
+
+en:
+  ask: What does software cost to run?
+  text: |
+    One small daemon holds the privilege to read the hardware’s energy counters. Your code, tests and profiler never run as root, and every raw trace can be replayed.
+  honest: "**Still missing:** a reproducible overhead benchmark against a native reader. The Rust code was written with AI assistance."
+  caption: Only one small process touches the hardware. Everyone else asks.
+  next:
+    lead: Follow the river to Leastward
+    text: Wattch gives one process the privilege it needs and no more. What if an AI agent worked that way?
+
+fr:
+  ask: Que coûte un logiciel quand il tourne ?
+  text: |
+    Un petit démon détient seul le droit de lire les compteurs d’énergie du matériel. Votre code, vos tests et votre profileur ne tournent jamais en root, et chaque trace brute peut être rejouée.
+  honest: "**Il manque encore :** une mesure reproductible du surcoût face à un lecteur natif. Le code Rust a été écrit avec l’aide de l’IA."
+  caption: Un seul petit processus touche au matériel. Les autres demandent.
+  next:
+    lead: Suivre la rivière jusqu’à Leastward
+    text: Wattch donne à un processus le privilège dont il a besoin, et rien de plus. Et si un agent IA fonctionnait ainsi ?

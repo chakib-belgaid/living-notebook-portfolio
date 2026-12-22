@@ -1,0 +1,29 @@
+name: BP Log
+town: garden
+order: 1
+figure: "91%"
+links:
+  - { to: "https://github.com/chakib-belgaid/bp-tracker", label: { en: "Code and evaluation", fr: "Code et évaluation" } }
+next: areobot
+
+en:
+  ask: Can a photo save some typing?
+  text: |
+    It reads a blood-pressure monitor from a photo, offline, with a 54 KB network and no ML library. You check the values before they are saved.
+  figure: of 55 photos of one monitor read in full, up from 40%.
+  honest: "**Keep in mind:** those photos also guided the work, so they aren’t an independent test."
+  caption: All of it happens on the phone, offline.
+  next:
+    lead: Follow the river to Areobot
+    text: "The same instinct put a game opponent inside the game’s own server: about 6 MiB, no GPU."
+
+fr:
+  ask: Une photo peut-elle éviter de tout recopier ?
+  text: |
+    Il lit un tensiomètre à partir d’une photo, hors ligne, avec un réseau de 54 Ko et sans bibliothèque d’apprentissage automatique. Vous vérifiez les valeurs avant de les enregistrer.
+  figure: des 55 photos d’un même tensiomètre lues en entier, contre 40 % au départ.
+  honest: "**À garder en tête :** ces photos ont aussi guidé le travail, ce n’est donc pas un test indépendant."
+  caption: Tout se passe sur le téléphone, hors ligne.
+  next:
+    lead: Suivre la rivière jusqu’à Areobot
+    text: "Le même réflexe a placé un adversaire dans le serveur même du jeu : environ 6 Mio, sans GPU."

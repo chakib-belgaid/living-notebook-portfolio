@@ -1,0 +1,28 @@
+name: pyRAPL and pyJoules
+town: observatory
+order: 2
+figure: "19"
+links:
+  - { to: "https://chakibbelgaid.com/wattch/research-impact", label: { en: "The studies", fr: "Les études" } }
+  - { to: "https://github.com/powerapi-ng/pyRAPL", label: pyRAPL }
+  - { to: "https://github.com/powerapi-ng/pyJoules", label: pyJoules }
+next: wattch
+
+en:
+  ask: The question that became my Ph.D.
+  text: |
+    I designed both Python libraries and developed them with my research team at Inria, to measure the energy a piece of code uses.
+  figure: independent studies ran experiments with them, including papers in Nature Communications and Scientific Reports.
+  next:
+    lead: Next door, Wattch
+    text: Reading those counters needs special rights. The next tool puts them in one small place.
+
+fr:
+  name: pyRAPL et pyJoules
+  ask: La question qui est devenue ma thèse.
+  text: |
+    J’ai conçu ces deux bibliothèques Python et les ai développées avec mon équipe de recherche à l’Inria, pour mesurer l’énergie consommée par un bout de code.
+  figure: études indépendantes ont mené des expériences avec elles, dont des articles dans Nature Communications et Scientific Reports.
+  next:
+    lead: À côté, Wattch
+    text: Lire ces compteurs demande des droits particuliers. L’outil suivant les réunit en un seul petit endroit.

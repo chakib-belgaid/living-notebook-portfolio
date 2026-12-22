@@ -1,0 +1,26 @@
+name: Funecs
+town: valley
+stands: game
+figure: { en: "300,000+", fr: "Plus de 300 000" }
+
+en:
+  ask: Would you change your phone contract to play a game?
+  text: |
+    I co-founded Funecs, a small studio in Algeria that made advertising games, and was its CTO from 2014 to 2018. We won Ooredoo's T-Start competition in 2014, then made AquaRings and Get the 7 with the operator, in Unity.
+
+    In 2016 Ooredoo wanted its subscribers to move from GSM to 3G and 4G contracts. So the game was free for everyone, but its weekly contest only opened on Ooredoo's 3G network.
+  figure: different subscriber numbers took part.
+  honest: "**Keep in mind:** the count comes from the operator and our own player database. Nobody outside has checked it."
+  diagram: [Free game, Weekly contest on 3G only, New contract]
+  caption: The prize was a phone. The way in was the network.
+
+fr:
+  ask: Changeriez-vous de forfait pour jouer à un jeu ?
+  text: |
+    J'ai cofondé Funecs, un petit studio de jeux publicitaires en Algérie, et j'en ai été le CTO de 2014 à 2018. Nous avons gagné le concours T-Start d'Ooredoo en 2014, puis créé AquaRings et Get the 7 avec l'opérateur, sous Unity.
+
+    En 2016, Ooredoo voulait faire passer ses abonnés du GSM à des contrats 3G et 4G. Le jeu était donc gratuit pour tous, mais son concours hebdomadaire ne s'ouvrait que sur le réseau 3G d'Ooredoo.
+  figure: numéros d'abonnés différents ont participé.
+  honest: "**À garder en tête :** ce nombre vient de l'opérateur et de notre propre base de joueurs. Personne d'extérieur ne l'a vérifié."
+  diagram: [Jeu gratuit, Concours en 3G seulement, Nouveau contrat]
+  caption: Le prix était un téléphone. L'entrée, c'était le réseau.

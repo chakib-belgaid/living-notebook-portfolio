@@ -1,0 +1,37 @@
+---
+import { render } from "astro:content";
+import French from "../../../French.astro";
+import Page from "../../../Page.astro";
+import Town from "../../../Town.astro";
+import { studies } from "../../../posts";
+import "../../../work.css";
+export async function getStaticPaths() {
+  return (await Promise.all((["en", "fr"] as const).map(async (l) => {
+    const all = await studies(l);
+    return all.map((study, i) => ({ params: { lang: l === "fr" ? l : undefined, slug: study.slug }, props: { study, next: all[(i + 1) % all.length] } }));
+  }))).flat();
+}
+const { study, next } = Astro.props, { Content } = await render(study), { title, ask, description, town, updated, part, state, figures, links } = study.data;
+const fr = Astro.currentLocale === "fr", base = fr ? "/fr" : "", month = updated.toLocaleDateString(fr ? "fr-FR" : "en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+---
+<Page title={fr ? `${title}, étude de cas` : `${title} case study`} description={description} path={`${base}/work/${study.slug}/`} share={`/assets/social/${study.slug}-${fr ? "fr" : "en"}.jpg`} type="article" published={updated} both>
+<main id="text" class="study">
+  <Town name={study.slug} at={town.at} alt={fr ? `${town.place}, à l’aquarelle, au bord de la rivière.` : `${town.place}, painted in watercolor beside the river.`} />
+  <article>
+    <h1>{title}</h1>
+    <p class="ask">{ask}</p>
+    <p class="answer">{description}</p>
+    <dl class="facts"><div><dt><French>My part</French></dt><dd>{part}</dd></div><div><dt><French>Where it stands</French></dt><dd>{state}</dd></div></dl>
+    <ul class="figures">{figures.map((f) => <li><strong>{f.n}</strong><span>{f.of}</span></li>)}</ul>
+    <div class="text"><Content />
+      <p class="links">{links.map((l) => <a href={l.href}>{l.label}</a>)}</p>
+    </div>
+    <p class="when"><French>Last updated in</French> {month}</p>
+  </article>
+  <nav class="next" aria-label={fr ? "Continuer" : "Keep going"}>
+    <a href={`${base}/work/${next.slug}/`}><span><French>Next case study:</French> {next.data.title}</span>{next.data.ask}</a>
+    <a href={`${base}/#${town.id}`}><span><French>Back to the valley</French></span>{fr ? town.place : `Return to ${town.place.replace(/^The/, "the")}`}</a>
+  </nav>
+</main>
+<script>import "../../../stream"; import "../../../repaint";</script>
+</Page>

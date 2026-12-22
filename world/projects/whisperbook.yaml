@@ -1,0 +1,29 @@
+name: Whisperbook
+town: books
+order: 1
+figure: "98.6%"
+links:
+  - { to: "/work/whispbook/", label: { en: "Case study", fr: "Étude de cas" } }
+  - { to: "https://github.com/whisperbook-app/whisperbook-android", label: { en: "Source", fr: "Code source" } }
+  - { to: "https://huggingface.co/chakibmed/literary-speaker-attribution-ettin-150m", label: { en: "Speaker model", fr: "Modèle de locuteurs" } }
+next: decoding
+
+en:
+  ask: Can a phone read me a novel without uploading it?
+  text: |
+    It turns your own books into multi-voice audiobooks on an Android phone, with no account and no upload. When its speaker model is unsure who is talking, it says nothing.
+  figure: precision naming speakers in *Pride and Prejudice*, at 31.7% recall. Rules alone reach 14.6%.
+  caption: A wrong voice spoils a book, so an unsure model stays silent.
+  next:
+    lead: Next door, phone experiments
+    text: Getting there meant trying things that didn’t work.
+
+fr:
+  ask: Un téléphone peut-il me lire un roman sans l’envoyer ailleurs ?
+  text: |
+    Il transforme vos propres livres en livres audio à plusieurs voix, sur un téléphone Android, sans compte ni envoi. Quand son modèle ne sait pas qui parle, il ne dit rien.
+  figure: de précision pour nommer qui parle dans *Orgueil et Préjugés*, sur 31,7 % des répliques. Les règles seules en couvrent 14,6 %.
+  caption: Une mauvaise voix gâche un livre, alors un modèle qui doute se tait.
+  next:
+    lead: À côté, les essais sur téléphone
+    text: Pour en arriver là, il a fallu essayer des choses qui n’ont pas marché.

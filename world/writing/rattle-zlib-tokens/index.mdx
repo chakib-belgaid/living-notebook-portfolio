@@ -1,0 +1,87 @@
+---
+title: "Where the tokens go in verified code: Rattle's zlib, measured"
+description: "In the verified zlib that ships with Anthropic's Rattle, proofs are 58% of the text and the executable code is 13.5%. Making verified AI-written code cheap to generate is a proof problem, not a code problem."
+date: 2026-12-19
+---
+
+import Shares from "./shares.svg";
+import Pipeline from "./pipeline.svg";
+import Boilerplate from "./boilerplate.svg";
+import Frontier from "./frontier.svg";
+
+<figure><Shares /><figcaption>anthropics/rattle at commit 3237c14 · rattle/examples/zlib · characters in non-blank, non-comment lines.</figcaption></figure>
+
+## TL;DR
+
+- Making the implementation shorter can save at most about 13% of what has to be generated.
+- About 28% of the proof text is mechanical boilerplate (imports, generated goal names), which a tool could fill in.
+- The remaining proof content is where the cost is, and there fewer tokens and cheaper checking pull against each other.
+
+## Context
+
+Anthropic published [Rattle](https://github.com/anthropics/rattle) on 17 December 2026 as a research preview. It is a Rust-like, dependently typed language aimed at code written by LLMs.
+
+Every function carries `requires`/`ensures` contracts. Proofs written in the AnTT proof assistant show that the compiled x86-64 binary meets them. Humans read the contracts, and a machine checks everything else.
+
+<figure><Pipeline /><figcaption>How Rattle works, as its README describes it. Dashed: trusted, not proved.</figcaption></figure>
+
+If models write most of this, the cost of generating it matters. That depends on which parts of the text are large, so I measured them.
+
+## Method
+
+I counted every `.rt` and `.antt` file under [`rattle/examples/zlib`](https://github.com/anthropics/rattle/blob/main/rattle/examples/zlib/README.md) at commit `3237c14` (17 December 2026), following its symlinks into `third_party`. Blank lines and comments were skipped.
+
+- **Implementation:** `.rt` code, including small CLI and benchmark drivers.
+- **Contracts:** `requires`, `ensures` and `ghost` clauses inside `.rt` files, separated by a keyword rule.
+- **Specs:** `.antt` files under `specs/`.
+- **Proofs:** `.antt` files under `proofs/`.
+
+The example holds several implementations that share one specification, plus variants ported from other zlib codebases.
+
+## Results
+
+Proofs are 57.9% of the 926,545 characters, specs 23.7%, inline contracts 4.9%, and the implementation 13.5% (the chart above). In lines, that is 11,352 lines of proofs, 4,938 of specs, 849 of contracts and 5,409 of implementation.
+
+By lines the implementation looks bigger, at 24%, because proof lines are about twice as long as code lines.
+
+## Inside the proofs
+
+About 28% of the proof text is mechanical. A typical obligation repeats a compiler-generated name three times before the one line that proves it:
+
+```text
+pub symbols-fast-whole-p-then-total-requires-clause-room :
+    needs.symbols-fast-whole-p-then-total-requires-clause-room-goal
+symbols-fast-whole-p-then-total-requires-clause-room known =
+    let v = first_move known.at-cast-then-total in omega (v.bits, v.end, v.reads.few)
+```
+
+<figure><Boilerplate /><figcaption>proofs/ files of rattle/examples/zlib · parts split by line patterns.</figcaption></figure>
+
+Exact duplication is negligible: identical proof bodies account for 0.2% of the text.
+
+## What it means
+
+The place to save tokens in verified code is the proofs, not the code. Humans need to read the contracts, but nobody needs to read the proofs.
+
+<figure><Frontier /><figcaption>Illustration of the trade-off, not measured.</figcaption></figure>
+
+1. **The boilerplate is the easy win.** The compiler already generates the goal names. A model could write only the proof content and let a tool add headers and imports, which would cut about 16% of the whole example. This is a proposal: I have not checked that imports can be worked out reliably.
+1. **The proof content is a trade-off.** Shorter proofs lean on automatic tactics like `omega`, which make the checker work harder. Explicit proofs are cheap to check but cost more tokens.
+1. **The best point sits on a Pareto frontier.** Where to land depends on the price of tokens against the price of checking. A proof is generated once, plus retries, but re-checked on every build, so a codebase that rebuilds often favors explicit proofs. What matters is the cost per accepted proof, since a tactic proof that fails to check means another attempt.
+
+## Caveats and next experiment
+
+These numbers describe the finished files of one example, measured in characters.
+
+- **Characters, not tokens.** Proofs use many Unicode symbols (≡, ×, λ), which tend to cost more tokens per character. The proofs' share of tokens is likely higher, but unmeasured.
+- **Heuristic categories.** Contracts were separated by keywords, and proof parts by line patterns.
+- **Final files only.** Failed proof attempts don't appear, and the repository doesn't say who or what wrote the proofs.
+- **One example.** The compiler and ray tracer demos may split differently.
+
+The next step is to draw the frontier: take obligations from this example, prove each one tactic-heavy and explicit, and measure tokens, check time and failure rate. Expressing both axes in joules would put generation and checking on the same scale.
+
+## Sources
+
+- [anthropics/rattle README](https://github.com/anthropics/rattle)
+- [Rattle compiler README](https://github.com/anthropics/rattle/blob/main/rattle/README.md)
+- [Rattle zlib example README](https://github.com/anthropics/rattle/blob/main/rattle/examples/zlib/README.md)

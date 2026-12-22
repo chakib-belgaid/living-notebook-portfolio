@@ -1,0 +1,100 @@
+---
+title: Whisperbook
+ask: Un téléphone peut-il me lire un roman sans l’envoyer ailleurs ?
+description: "Un lecteur Android qui transforme vos livres anglais et français en livres audio à plusieurs voix. Par défaut, tout se passe sur le téléphone. Et quand il ne sait pas qui parle, il laisse la réplique inconnue."
+town: { id: whisperbook, place: La ville des livres, at: 62 }
+order: 2
+updated: 2026-12-22
+part: "J’ai conçu l’architecture, les contrats entre ses parties, l’évaluation et les mesures sur téléphone. C’est un projet personnel, développé avec l’aide de Claude Code et Codex."
+state: "Open source sous licence MIT. L’application modulaire n’est disponible qu’en code source pour l’instant. Le premier prototype garde son APK de test v0.1."
+figures:
+  - { n: "98,6 %", of: "de précision quand il nomme qui parle dans Orgueil et Préjugés. Il nomme 31,7 % des répliques ; les règles seules, 14,6 %." }
+  - { n: "80 s", of: "pour un roman entier sur la puce neuronale du téléphone, contre 498 s sur son processeur." }
+  - { n: "3,0 s", of: "pour une correction dans un très long livre, contre 424 s avant." }
+links:
+  - { label: Code Android, href: "https://github.com/whisperbook-app/whisperbook-android" }
+  - { label: Tous les dépôts, href: "https://github.com/whisperbook-app" }
+  - { label: Modèle de locuteurs, href: "https://huggingface.co/chakibmed/literary-speaker-attribution-ettin-150m" }
+  - { label: Scènes d’entraînement, href: "https://huggingface.co/datasets/chakibmed/literary-speaker-attribution-pdnc" }
+  - { label: Premier prototype, href: "https://github.com/whisperbook-app/whisper-book" }
+---
+
+import Bars from "../Bars.astro";
+import Guess from "./Guess.astro";
+import Phones from "./Phones.astro";
+
+Je voulais profiter de livres en marchant, ou avant de dormir. Les solutions que j’ai essayées me semblaient chères, ou avaient une voix robotique. Et créer soi-même un livre audio veut souvent dire envoyer le livre, payer un abonnement et attendre que tout soit prêt.
+
+J’ai donc demandé quelque chose d’étrange : un téléphone qui lit un roman avec une voix par personnage, sans que le livre en sorte jamais.
+
+## Qui parle ?
+
+C’est la partie difficile. Les romans abandonnent les « dit-elle » dès que le lecteur peut suivre, et un téléphone ne suit pas.
+
+<Guess />
+
+Whisperbook fait ce choix à chaque réplique. Des règles simples passent d’abord. Un petit modèle, Ettin, avec ses 150 millions de paramètres, regarde ensuite les répliques anglaises que les règles n’ont pas tranchées. J’ai préparé 2 628 scènes tirées de 20 romans du domaine public pour l’entraîner et le tester.
+
+Si le modèle n’est pas assez sûr, la réplique reste inconnue et vous pouvez la corriger. J’aurais pu imposer une réponse à chaque fois. Mais une mauvaise voix gâche une scène, pas une voix manquante.
+
+## Du livre à la voix
+
+<ol class="steps">
+<li><b>Livre.</b> Vous ouvrez un fichier texte, HTML, EPUB ou PDF, ou un lien HTTPS.</li>
+<li><b>Chapitres.</b> Document trouve les chapitres et retient d’où vient chaque passage.</li>
+<li><b>Personnages.</b> Cast applique ses règles, puis le modèle, et ne touche pas aux répliques douteuses.</li>
+<li><b>Script.</b> Conductor garde la distribution que vous avez acceptée et vos corrections.</li>
+<li><b>Voix.</b> Voice lit le tout avec Supertonic 3 en anglais ou Piper en français.</li>
+<li><b>Audio.</b> Vous écoutez pendant que les chapitres suivants se préparent.</li>
+</ol>
+
+Document, Cast, Conductor et Voice sont quatre programmes Rust, chacun avec un contrat écrit. L’application Kotlin les appelle et leur fait passer des fichiers versionnés. La préparation tourne dans son propre processus Android, à l’écart de la lecture.
+
+<Phones />
+
+## Regarder avant de réparer
+
+Dans un livre de 39 561 blocs, écarter un seul passage prenait entre 381 et 424 secondes sur le téléphone. J’aurais pu accuser le format de fichier et le réécrire.
+
+J’ai d’abord enregistré un profil. 74,9 % des échantillons étaient au même endroit : un parcours, dans Conductor, qui grandissait avec le carré du livre. Indexer les blocs une fois par appel a ramené l’opération à 3,0 secondes.
+
+La même habitude a choisi la puce. Voici un roman entier, *Le Temps de l’innocence*, sur un Nothing Phone (3) :
+
+<Bars label="Secondes pour un roman, plus court c’est mieux" rows={[["Puce neuronale (Hexagon)", 80, "80 s"], ["Puce graphique (Adreno)", 127, "127 s"], ["Processeur", 498, "498 s"]]} />
+
+Sur un OnePlus 6T plus ancien, la puce graphique était environ 5,8 fois *plus lente* que le processeur. La puce la plus rapide se choisit donc téléphone par téléphone.
+
+## Ce que je ne peux pas encore affirmer
+
+- Sur deux romans de Dickens que le modèle n’avait jamais vus, la précision est de 90,9 % avec une correspondance stricte des noms. Une règle plus souple pour les noms de famille donne 98,5 %, mais je l’ai écrite après avoir regardé les erreurs : à prendre comme un résultat exploratoire.
+- Les durées valent pour les téléphones et les packs de modèles que j’ai mesurés. Elles ne disent rien de la batterie, de la chaleur ou de la qualité des voix.
+- Les puces graphiques Mali, Xclipse et PowerVR ne sont pas testées.
+
+<details>
+<summary>Toutes les mesures et vérifications</summary>
+
+- **Locuteurs.** L’entraînement est séparé par roman, et le seuil a été réglé sur *Le Temps de l’innocence*. Sur 97 répliques propres d’un autre test : 50 justes, 0 fausse, 47 laissées inconnues. Sur Dickens (*Les Temps difficiles* et *Oliver Twist*), il nomme 30,6 % des répliques, et les règles seules 16,3 %.
+- **Puce neuronale.** W8A16 sur un Snapdragon SM8735 : 5,8 à 6,3 fois plus rapide que le processeur, avec moins de la moitié de son pic de mémoire.
+- **Puce graphique.** fp16 via QNN : 99,96 % d’accord avec le processeur, 1,4 Go au maximum. Un essai séparé avec LiteRT OpenCL a exécuté les 1 742 nœuds de l’encodeur avec 99,89 % d’accord.
+- **Tests.** 489 tests Android, 11 tests natifs sur émulateur, plus de 87 tests Rust, et 58 schémas JSON avec 348 contrôles de contrat.
+- **Packs.** Chaque pack de modèle et chaque fichier natif est vérifié par son SHA-256, et aligné pour des pages de 16 Ko.
+
+</details>
+<details>
+<summary>Ce que j’ai écarté</summary>
+
+- **Nommer chaque réplique,** ou interroger un modèle de langage généraliste avec un prompt non vérifié. Les règles passent d’abord, et le modèle a le droit de s’abstenir.
+- **Un compte cloud, ou un seul APK énorme.** Les packs de voix sont séparés et vérifiés. Le réseau ne sert qu’à télécharger un pack, ouvrir un lien ou joindre un ordinateur Companion que vous avez vous-même associé en HTTPS.
+- **Deviner ce qui est lent.** Le profil montrait un parcours, pas la sérialisation ni le format de stockage.
+
+</details>
+<details>
+<summary>Avec quoi c’est construit</summary>
+
+- **Android et audio :** Kotlin, Jetpack Compose, Media3, JNI, Supertonic 3, Piper.
+- **Natif et contrats :** Rust, une ABI C, JSON Schema, des fichiers adressés par leur SHA-256.
+- **Modèle :** Ettin 150M, le corpus PDNC, ONNX Runtime, Qualcomm QAIRT, LiteRT.
+
+Le code est sous licence MIT. Les poids des modèles, les annotations d’entraînement et les moteurs natifs gardent leurs propres licences.
+
+</details>

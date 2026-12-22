@@ -1,0 +1,7 @@
+---
+// A project's name: its own in French if it has one, else the same.
+import type { Project } from "./content.config";
+import { light } from "./diagram";
+const { data } = (Astro.props as { of: Project }).of, fr = Astro.currentLocale === "fr", name = light(data[fr ? "fr" : "en"].name ?? data.name);
+---
+<Fragment set:html={fr ? `<!--fr-->${name}<!--/fr-->` : name} />

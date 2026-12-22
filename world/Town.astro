@@ -1,0 +1,13 @@
+---
+// A town at the top of its case study: pencil first, then the paint runs in
+// along the same roots as in the valley. Pictures: dev/town-pictures.mjs.
+import type { ImageMetadata } from "astro";
+const all = import.meta.glob<{ default: ImageMetadata }>("./work/*/*.webp", { eager: true });
+const { name, alt, at } = Astro.props as { name: string; alt: string; at: number };
+const drawn = !!all[`./work/${name}/paint.webp`], of = (file: string) => all[`./work/${name}/${file}.webp`].default, day = drawn ? of("paint") : null;
+if (!drawn && !import.meta.env.DEV && !process.env.DRAWING) throw new Error(`${name} has no pictures of its town yet. Run: npm run pictures`);
+---
+{day && <div class="town" data-when={of("when").src} style={`--town:${at}%`}>
+  <picture><source srcset={of("sketch-night").src} media="(prefers-color-scheme: dark)" /><img class="sketch" src={of("sketch").src} width={day.width} height={day.height} alt="" /></picture>
+  <picture><source srcset={of("paint-night").src} media="(prefers-color-scheme: dark)" /><img class="paint" src={day.src} width={day.width} height={day.height} alt={alt} /></picture>
+</div>}

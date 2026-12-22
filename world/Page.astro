@@ -1,0 +1,28 @@
+---
+// The frame around everything that is read rather than explored.
+import "./writing.css";
+import French from "./French.astro";
+import Head from "./Head.astro";
+const { title, description, path, share, type = "website", published, both = false, hidden = false } = Astro.props as { title: string; description: string; path: string; share?: string; type?: "website" | "article"; published?: Date; both?: boolean; hidden?: boolean };
+const study = path.includes("/work/"), fr = Astro.currentLocale === "fr", other = fr ? path.replace(/^\/fr/, "") : "/fr" + path, url = new URL(path, Astro.site).href;
+const facts = published && { "@type": study ? "Article" : "BlogPosting", headline: title, description, [study ? "dateModified" : "datePublished"]: published.toISOString().slice(0, 10), inLanguage: fr ? "fr" : "en", url, ...(share && { image: new URL(share, Astro.site).href }), author: { "@type": "Person", name: "Chakib Belgaid", url: Astro.site!.href } };
+---
+<!DOCTYPE html>
+<html lang={fr ? "fr" : "en"}>
+<head>
+<Head title={`${title} | Chakib Belgaid`} name={title} {description} {path} {share} {type} {facts} {both} {hidden} />
+</head>
+<body>
+<French>
+<a class="skip" href="#text">Skip to the text</a>
+<header>
+  <a class="name" href="/">Chakib Belgaid<span>Applied AI and product engineer, Ph.D.</span></a>
+  <nav aria-label="Main"><a href="/">The valley</a><a href="/writing/">Writing</a><a href="/#contact">Contact</a>{both && <a href={other} lang={fr ? "en" : "fr"} hreflang={fr ? "en" : "fr"}>{fr ? "English" : "Français"}</a>}</nav>
+</header>
+</French>
+<slot />
+<svg class="defs" aria-hidden="true">
+  <filter id="wet" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="8" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="9" result="s" /><feMorphology in="s" operator="erode" radius="1.4" result="e" /><feGaussianBlur in="e" stdDeviation="1.6" result="b" /><feComposite in="s" in2="b" operator="arithmetic" k2="1" k3="-0.42" result="rim" /><feMerge><feMergeNode in="rim" /></feMerge></filter>
+</svg>
+</body>
+</html>

@@ -1,0 +1,18 @@
+/* What every page shares: the lettering, the paper and the ink. */
+@font-face { font-family: Newsreader; font-weight: 400 800; font-display: swap; src: url(../public/fonts/newsreader-normal.woff2) format("woff2"); }
+@font-face { font-family: Newsreader; font-style: italic; font-display: swap; src: url(../public/fonts/newsreader-italic.woff2) format("woff2"); }
+:root {
+  color-scheme: light;
+  --page: #f7f5ef; --ink: #35435a; --soft: #56647b; --line: #c9cfd6; --glass: rgb(250 249 245 / 0.68); --coral: #b34a33; --sky-top: #c3d7e3; --sky-low: #eaeeec;
+  --serif: Newsreader, Georgia, serif; --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+.night { color-scheme: dark; --page: #3a4a6d; --ink: #f0f3fa; --soft: #ccd6e8; --line: #64759a; --glass: rgb(44 58 92 / 0.72); --coral: #f3b3a2; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.55 var(--serif); }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; text-decoration-color: var(--soft); }
+:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 4px; }
+[tabindex="-1"]:focus-visible { outline: none; }
+h1, h2 { font-weight: 500; line-height: 1.08; letter-spacing: -0.01em; text-wrap: balance; margin: 0 0 14px; }
+h1 { font-size: clamp(34px, 4.4vw, 56px); }
+h2 { font-size: clamp(28px, 2.6vw, 36px); margin-bottom: 4px; }
+p { margin: 0 0 13px; text-wrap: pretty; }

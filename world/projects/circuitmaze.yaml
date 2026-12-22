@@ -1,0 +1,33 @@
+name: Circuitmaze
+town: quarter
+order: 3
+stands: maze
+next: funecs
+
+en:
+  ask: Can a game find the level that fits you?
+  text: |
+    My master's thesis, in Algiers in 2017, was about games that teach, and how to tell what a player has understood. Too easy is boring and too hard is stressful, so I put the levels in a tree. You start in the middle. Pass, and the next one is harder. Miss, and it's easier.
+
+    One slip could then keep a good player among the easy levels. So the score counts time and tries, and a very high or very low one moves you across the tree.
+
+    Circuitmaze is the prototype, a game about electric circuits. You write the formula for a circuit's current. Then every part gets a new random value, and a simulator works out the same current, so a lucky number isn't enough.
+  honest: "**Keep in mind:** it's a student prototype. It has a level editor and the first puzzles, but the tree stayed in the thesis, and the thesis has no test with learners. The simulator inside is Circuit Sandbox, an open-source project I built on."
+  caption: Pass or miss, and the next level changes. A slip doesn't trap you.
+  next:
+    lead: Follow the river to Funecs
+    text: While I wrote this, I was already making games for a phone operator.
+
+fr:
+  ask: Un jeu peut-il trouver le niveau qui vous convient ?
+  text: |
+    Mon mémoire de master, à Alger en 2017, portait sur les jeux éducatifs, et sur la façon de savoir ce qu'un joueur a compris. Trop facile, c'est ennuyeux ; trop dur, c'est stressant. J'ai donc rangé les niveaux dans un arbre. On commence au milieu. Si on réussit, le suivant est plus dur. Si on rate, il est plus facile.
+
+    Une simple étourderie pouvait alors garder un bon joueur parmi les niveaux faciles. Le score tient donc compte du temps et des essais, et un score très haut ou très bas fait traverser l'arbre.
+
+    Circuitmaze en est le prototype, un jeu sur les circuits électriques. On écrit la formule du courant d'un circuit. Puis chaque composant reçoit une nouvelle valeur au hasard, et un simulateur calcule le même courant : un nombre trouvé par chance ne suffit pas.
+  honest: "**À garder en tête :** c'est un prototype d'étudiant. Il a un éditeur de niveaux et les premières énigmes, mais l'arbre est resté dans le mémoire, et le mémoire ne contient aucun test avec des apprenants. Le simulateur à l'intérieur est Circuit Sandbox, un projet open source sur lequel je me suis appuyé."
+  caption: Réussi ou raté, le niveau suivant change. Une erreur ne vous enferme pas.
+  next:
+    lead: Suivre la rivière jusqu'à Funecs
+    text: Pendant que j'écrivais ce mémoire, je faisais déjà des jeux pour un opérateur téléphonique.

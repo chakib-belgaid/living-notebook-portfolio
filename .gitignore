@@ -7,3 +7,4 @@ dist/
 outputs/
 .qa/
 .superpowers/
+.astro/

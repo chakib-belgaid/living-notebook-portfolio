@@ -1,0 +1,134 @@
+---
+import "../../world.css";
+import French from "../../French.astro";
+import Head from "../../Head.astro";
+import Name from "../../Name.astro";
+import Project from "../../Project.astro";
+import { places } from "../../places";
+import { pages, projects } from "../../posts";
+export const getStaticPaths = () => [{ params: { lang: undefined } }, { params: { lang: "fr" } }];
+const latest = (await pages()).slice(0, 4), all = await projects(), fr = Astro.currentLocale === "fr", folder = !!process.env.FOLDER;
+const about = fr
+  ? { title: "Chakib Belgaid, ingénieur IA appliquée et produit", description: "Une vallée peinte à l’aquarelle, et sept lieux qui s’éveillent à votre passage. Chacun vient d’un projet : mesure de l’énergie, IA locale, agents, jeux. Par Chakib Belgaid, docteur en génie logiciel." }
+  : { title: "Chakib Belgaid, applied AI and product engineer", description: "A valley in watercolor, and seven towns that wake as you pass. Each one comes from a project: energy measurement, local AI, agents, games. By Chakib Belgaid, Ph.D. in software engineering." };
+const person = { "@type": "Person", name: "Chakib Belgaid", url: Astro.site!.href, jobTitle: "Applied AI and product engineer", sameAs: ["https://github.com/chakib-belgaid", "https://github.com/whisperbook-app", "https://www.linkedin.com/in/chakib-belgaid/", "https://huggingface.co/chakibmed"] };
+---
+<!DOCTYPE html>
+<html lang={fr ? "fr" : "en"}>
+<head>
+<Head {...about} path={fr ? "/fr/" : "/"} share={`/assets/social/home-${fr ? "fr" : "en"}.jpg`} facts={person} both />
+{folder && <meta name="claude:search" content="A portfolio as a small world in watercolor and ink. Scrolling paddles a red paper canoe down a winding river, and seven towns wake as it comes near. Each town is built from one project in energy measurement, local AI, agents or games. The canoe can unfold into wings for free exploration. Days pass, the weather is live, there is music, and a cloud counts the carbon. In English and French, with case studies and writing." />}
+{!fr && !folder && <script is:inline>
+  // French for who asked for it before, or whose browser speaks it. The choice made with the link in the header wins.
+  { const asked = new URLSearchParams(location.search).get("lang"), key = "notebook:locale"; let kept = null;
+    try { if (asked === "en" || asked === "fr") localStorage.setItem(key, asked); kept = localStorage.getItem(key); } catch {}
+    if ((asked ?? kept ?? navigator.language ?? "").startsWith("fr")) location.replace("/fr/" + location.hash); }
+</script>}
+</head>
+<body>
+<French>
+<div id="scene">
+  <canvas id="stage" role="img" aria-label="A winding river valley with seven small towns, in watercolor and ink. Each town wakes as you come near."></canvas>
+  <div id="pins"></div>
+  <p id="place" aria-live="polite"></p>
+  <button id="show" type="button">About this town</button>
+</div>
+<header>
+  <a class="name" href="/">Chakib Belgaid<span>Applied AI and product engineer, Ph.D.</span></a>
+  <details id="places">
+    <summary>Places</summary>
+    <nav aria-label="Places">
+      {places.map((t, stop) => <><p>{t.name}</p>{all.filter((p) => p.stop === stop).map((p) => <a href={`#${p.id}`}><Name of={p} /></a>)}</>)}
+      <a href="#notebook">Loose pages</a><a href="#contact">Write to me</a><a class="cv" href="/resume/chakib-belgaid-product-engineer-en.pdf">CV</a>{fr ? <a class="cv" data-tongue href="/?lang=en" lang="en" hreflang="en">English</a> : <a class="cv" data-tongue href="/fr/" lang="fr" hreflang="fr">Français</a>}
+    </nav>
+  </details>
+  <a class="wide" href="/writing/">Writing</a>
+  <a class="wide" href="#contact">Contact</a>
+  <a class="wide" href="/resume/chakib-belgaid-product-engineer-en.pdf">CV</a>
+  {fr ? <a class="wide" data-tongue href="/?lang=en" lang="en" hreflang="en">English</a> : <a class="wide" data-tongue href="/fr/" lang="fr" hreflang="fr">Français</a>}
+</header>
+<div id="trail" role="group" aria-label="Your painting so far"></div>
+<section id="finish" aria-labelledby="finish-title">
+  <h2 id="finish-title" tabindex="-1">You painted the whole valley.</h2>
+  <p>Seven towns, all awake. Tell me which one you liked.</p>
+  <p class="links"><a href="#contact">Write to me</a><button id="land" type="button">Back to the river</button></p>
+</section>
+<details id="cost">
+  <summary aria-label="Estimated carbon cost of this visit"><svg viewBox="0 0 150 74" aria-hidden="true"><path d="M30 66a22 22 0 0 1-2-44 30 30 0 0 1 55-8 24 24 0 0 1 38 14 19 19 0 0 1 1 38z"/></svg><span id="grams">0 g CO₂e</span></summary>
+  <div>
+    <p>An estimate of what this visit has emitted so far.</p>
+    <p id="moved"></p><p id="drawn"></p>
+    <p>Computed with co2.js and assumed device power. It is not a hardware measurement.</p>
+  </div>
+</details>
+
+<section id="hello">
+  <h1>I build things because I get curious.</h1>
+  <p>A novel I wanted to hear on a walk became an Android app. A board game became a reinforcement learning experiment. A question about electricity became my Ph.D.</p>
+  <p class="how">Scroll to paddle. Wake all seven towns to finish the painting.</p>
+</section>
+
+<main id="pages">
+<div class="bar"><span id="town"></span><button id="hide" type="button">Hide</button><button id="close" type="button">Back to the river</button></div>
+{all.map((p) => <Project of={p} near={all.filter((o) => o.stop === p.stop)} />)}
+<article id="notebook"><h2>Loose pages</h2><p class="ask">What I write down, and smaller things that grew here.</p>
+  
+  
+  <div class="more"><div><ul>{latest.map((p) => <li><a href={`/writing/${p.id}/`} lang="en">{p.data.title}</a></li>)}
+  <li><a href="https://github.com/openai/mcpfs/pull/39">Per-server filters for mcpfs</a>, a proposal to OpenAI’s tool</li>
+  <li><a href="https://github.com/chakib-belgaid/earcons">Earcons</a>, a different sound for each kind of app</li>
+  <li><a href="https://chakibbelgaid.com/fractal-brushes/">Fractal Brushes</a>, backgrounds from symmetry</li></ul>
+  <p class="links"><a href="/writing/">All the writing</a></p></div></div></article>
+<article id="contact"><h2>Have a strange constraint? Send it over.</h2>
+  
+  <p class="open"><a href="#contact">Write to me</a><a href="#notebook">Also here: loose pages</a>{all.filter((p) => p.stop === 6).map((p) => <a href={`#${p.id}`}>Also here: <Name of={p} /></a>)}</p>
+  <div class="more"><div><p>I like problems where the obvious answer is too big, too costly or not allowed.</p>
+  <p><a href="mailto:chakib.belgaid@gmail.com">chakib.belgaid@gmail.com</a></p>
+  <p class="links"><a href="https://www.linkedin.com/in/chakib-belgaid/">LinkedIn</a><a href="https://github.com/chakib-belgaid">GitHub</a><a href="https://huggingface.co/chakibmed">Hugging Face</a></p></div></div></article>
+</main>
+<svg class="defs" aria-hidden="true"><filter id="hand"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
+<footer>
+  <div id="dock">
+  <button id="swap" type="button">Fly<i> freely</i></button>
+  <button id="sky-note" type="button"><b></b><span></span></button>
+  <details id="yours"><summary aria-label="Make the valley yours" title="Make the valley yours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-7.5M12 13.5c0-4.2 2.6-6.9 7.2-6.9 0 4.6-2.6 6.9-7.2 6.9ZM12 16.5c0-3.2-2-5.3-5.6-5.3 0 3.6 2 5.3 5.6 5.3Z"/></svg></summary><div>
+    <p class="title">Make the valley yours</p>
+    <section>
+      <div class="head"><h3>Play with the sky</h3><output id="hour-says" for="hour"></output></div>
+      <p id="sky-says" aria-live="polite">Looking outside…</p>
+      <input type="range" id="hour" min="0" max="23.75" step="0.25" aria-label="Time of day" />
+      <div class="chips" role="group" aria-label="Time">
+        <button type="button" class="chip" data-set="hour" value="cycle">Days pass</button>
+        <button type="button" class="chip" data-set="hour" value="now">My clock</button></div>
+      <div class="chips" role="group" aria-label="Weather">
+        <button type="button" class="chip" data-set="weather" value="live">Live</button>
+        <button type="button" class="chip" data-set="weather" value="clear">Clear</button>
+        <button type="button" class="chip" data-set="weather" value="cloudy">Clouds</button>
+        <button type="button" class="chip" data-set="weather" value="rain">Rain</button>
+        <button type="button" class="chip" data-set="weather" value="snow">Snow</button>
+        <button type="button" class="chip" data-set="weather" value="storm">Storm</button>
+        <button type="button" class="chip" data-set="weather" value="fog">Fog</button></div>
+      <p class="foot"><button type="button" id="locate">Use my exact location</button><a href="https://open-meteo.com/">Weather by Open-Meteo</a></p>
+    </section>
+    <section>
+      <div class="head"><h3>Tend the valley</h3><output id="awake"></output></div>
+      <p id="season-says" aria-live="polite"></p>
+      <div class="chips" role="group" aria-label="Season">
+        <button type="button" class="chip" data-set="season" value="now">Now</button>
+        <button type="button" class="chip" data-set="season" value="spring">Spring</button>
+        <button type="button" class="chip" data-set="season" value="summer">Summer</button>
+        <button type="button" class="chip" data-set="season" value="autumn">Autumn</button>
+        <button type="button" class="chip" data-set="season" value="winter">Winter</button>
+        <button type="button" class="chip" data-set="season" value="cycle">Seasons pass</button></div>
+      <div class="chips"><button type="button" class="chip" id="wash">Reset the painting</button></div>
+    </section>
+  </div></details>
+  <button id="music" type="button" class="round"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path class="on" d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.8a7.5 7.5 0 0 1 0 10.4"/><path class="off" d="m16 9.8 4.5 4.5M20.5 9.8 16 14.300"/></svg></button>
+  <button id="still" type="button" class="round"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M9 6.5v11M15 6.5v11"/><path class="off" d="M8.5 6v12l9.5-6Z"/></svg></button>
+  </div>
+  <p class="fly">Press and hold where you want to go<span>, or use the arrow keys</span>.</p>
+</footer>
+</French>
+<script>import "../../main";</script>
+</body>
+</html>

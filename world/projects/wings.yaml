@@ -1,0 +1,25 @@
+name: Borrowed Wings
+town: valley
+order: 1
+links:
+  - { to: "https://chakibbelgaid.com/borrowed-wings/", label: { en: "Play it", fr: "Y jouer" } }
+  - { to: "https://github.com/chakib-belgaid/borrowed-wings", label: { en: "Source", fr: "Code source" } }
+next: wattch
+
+en:
+  ask: What if the constraint were the game?
+  text: |
+    A 3D pop-up book you play. You have one red sheet to get a paper fox home, and a new shape costs you the old one. The sheet you are traveling on came from there.
+  caption: A new shape costs you the one you had.
+  next:
+    lead: Back up the river to Wattch
+    text: In the game, every fold spends the last one. Software spends something too. You just can’t see it.
+
+fr:
+  ask: Et si la contrainte était le jeu ?
+  text: |
+    Un livre pop-up en 3D auquel on joue. Vous avez une feuille rouge pour ramener un renard de papier chez lui, et chaque nouvelle forme vous coûte l’ancienne. La feuille sur laquelle vous voyagez vient de là.
+  caption: Une nouvelle forme vous coûte celle que vous aviez.
+  next:
+    lead: Remonter la rivière jusqu’à Wattch
+    text: Dans le jeu, chaque pli dépense le précédent. Un logiciel dépense aussi quelque chose. Simplement, on ne le voit pas.

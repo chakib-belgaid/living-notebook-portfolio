@@ -1,0 +1,17 @@
+name: Innovation engine
+town: quarter
+order: 2
+links:
+  - { to: "https://github.com/innovation-gift/innovation", label: { en: "Engine", fr: "Moteur" } }
+  - { to: "https://github.com/innovation-gift/innovation-client", label: { en: "Web table", fr: "Table web" } }
+
+en:
+  ask: Can a card game be replayed move by move?
+  text: |
+    The kernel knows no game, the rules arrive as plugins, and the same seed always gives the same match. Each seat sees its own version of a turn: you see the card you drew, I only see that you drew one.
+
+fr:
+  name: Moteur d’Innovation
+  ask: Peut-on rejouer une partie de cartes coup par coup ?
+  text: |
+    Le noyau ne connaît aucun jeu, les règles arrivent en plugins, et la même graine donne toujours la même partie. Chaque place voit sa version du tour : vous voyez la carte que vous avez piochée, je vois seulement que vous en avez pioché une.
