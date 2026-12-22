@@ -11,6 +11,8 @@ export const launch = () => chromium.launch({ executablePath: process.env.CHROMI
 export async function visit(browser, path, options, use) {
   const { weather, init, ...context } = options, own = await browser.newContext({ viewport: { width: 1280, height: 800 }, timezoneId: 'Europe/Paris', locale: 'en-US', ...context }), errors = [], pending = new Set();
   let page;
+  // Without a graphics card every frame is drawn by the processor. On a slow CI machine, leaving the valley alone has taken over 30 seconds, the usual limit.
+  own.setDefaultTimeout(90000);
   try {
     // The weather never depends on the network or on the day.
     await own.route(/open-meteo\.com/, r => weather ? r.fulfill({ json: r.request().url().includes('geocoding') ? { results: [{ name: 'Paris', latitude: 48.85, longitude: 2.35 }] } : { current: weather } }) : r.abort());
