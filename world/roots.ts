@@ -116,6 +116,12 @@ export const clockAt = (s: number) => clocks[Math.round((s / LENGTH) * (N - 1))]
 export function recall(s: number) { for (let i = 0; i < N; i++) { const si = (i / (N - 1)) * LENGTH; if (si > s - 24 && si < s + 6) clocks[i] = DONE; } clockMap.needsUpdate = true; }
 /** Back to the bare pencil drawing. */
 export function rinse() { clocks.fill(-9); clockMap.needsUpdate = true; }
+/** Runs the paint back into the river. True while there is some left. */
+export function wash(dt: number) {
+  let left = false;
+  for (let i = 0; i < N; i++) if (clocks[i] > -9) { clocks[i] = Math.min(clocks[i], 13) - dt * 9; if (clocks[i] <= 0) clocks[i] = -9; else left = true; }
+  clockMap.needsUpdate = true; return left;
+}
 /** The paint sets off slowly and gathers speed: the ground it covers grows with the square of the time. */
 const pace = (clock: number) => Math.min(3, Math.sqrt(0.2 + 0.36 * clock));
 /** Time only runs for the paint near the traveller, so nobody misses it. At the end it runs everywhere. */

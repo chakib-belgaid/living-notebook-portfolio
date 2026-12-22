@@ -103,6 +103,9 @@ select { font: 16px var(--sans); color: var(--ink); background: var(--page); bor
   .reading footer, .reading #cost { display: none; }
   button, footer summary { padding: 12px 12px; font-size: 14px; } .live footer { gap: 6px; right: 12px; } .fly { width: 100%; order: -1; margin: 0; } .fly span { display: none; }
   #place { bottom: 104px; font-size: 21px; } .flying #place { bottom: 134px; } #show { bottom: 138px; } .flying #show { bottom: 168px; }
+  /* One row, however long the weather is. */
+  .live footer { gap: 4px; left: 10px; right: 10px; } .live:not(.flying) footer { flex-wrap: nowrap; } footer button, footer summary { font-size: 13.5px; padding: 12px 10px; flex: none; } #sky { min-width: 0; }
+  #wash { font-size: 0; width: 44px; padding: 0; } #wash::before { content: ""; display: block; width: 20px; height: 20px; margin: auto; background: var(--ink); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5'/%3E%3C/svg%3E") center / contain no-repeat; }
   footer button i { display: none; } footer button { text-transform: capitalize; } footer button.off { text-decoration: line-through; } footer summary { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .live #trail { top: auto; bottom: 4px; width: min(400px, calc(100vw - 20px)); } #trail p span { display: none; } #trail p { position: absolute; bottom: 92px; left: 0; } .live footer { bottom: 46px; }
   .live #cost { bottom: 100px; } .live.flying #cost { bottom: 150px; } .reading #trail { display: none; }

@@ -28,6 +28,8 @@ export function openTrail(box: HTMLElement, names: string[], on: { go: (town: nu
       // The last town finishes painting before the view opens.
       later = window.setTimeout(count, awake.size === towns.length ? 7000 : 3200);
     },
+    /** The painting was washed off: all seven sleep again. */
+    clear() { awake.clear(); clearTimeout(later); mark(); count(); keep(); },
     /** What this tab had painted before, for someone back from a page. */
     recall(): Kept | null {
       try {

@@ -23,7 +23,7 @@ const words: Record<string, string> = {
   Hide: "Masquer", "Read more": "En savoir plus", "Case study": "Étude de cas", Source: "Code source", Website: "Site web",
   Fly: "Voler", freely: "librement", Weather: "Météo", "Looking outside…": "Un œil dehors…", "As it is outside": "Comme dehors", Clear: "Ciel dégagé", Overcast: "Ciel couvert", Rain: "Pluie", Snow: "Neige", Fog: "Brouillard", Storm: "Orage",
   Time: "Heure", "Days pass": "Les jours défilent", "Your time": "Votre heure", Day: "Jour", Evening: "Soir", Night: "Nuit",
-  Play: "Jouer la", music: "musique", Pause: "Figer le", motion: "mouvement",
+  Play: "Jouer la", music: "musique", Pause: "Figer le", motion: "mouvement", Reset: "Effacer", "the painting": "la peinture",
   "Press and hold where you want to go": "Gardez appuyé là où vous voulez aller", ", or use the arrow keys": ", ou utilisez les flèches du clavier",
 
   /* Wattch */

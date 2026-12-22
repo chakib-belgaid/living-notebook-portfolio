@@ -216,6 +216,7 @@ async function start() {
   tally(); setInterval(tally, 1000);
 
   const pause = $<HTMLButtonElement>("#still"), label = () => { pause.innerHTML = say(`<i>${still ? "Play" : "Pause"} </i>motion`, `<i>${still ? "Relancer" : "Figer"} le </i>mouvement`); pause.ariaLabel = still ? say("Play motion", "Relancer le mouvement") : say("Pause motion", "Figer le mouvement"); pause.classList.toggle("off", still); };
+  $("#wash").onclick = () => { world.wash(); trail?.clear(); };
   pause.onclick = () => { still = !still; world.setStill(still); label(); };
   label();
   // Sections of the site before this one, for links that are still around.

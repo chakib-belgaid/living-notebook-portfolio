@@ -85,17 +85,28 @@ export function paintAt(x: number, z: number, radius: number, flow: number, most
   }
   if (touched) mask.needsUpdate = true;
 }
+/** Takes that much of the brushed paint off the whole paper. */
+export function dry(by: number) {
+  for (let n = 0; n < amount.length; n++) if (amount[n] > 0) { amount[n] = Math.max(0, amount[n] - by); bytes[n] = amount[n] * 255; }
+  mask.needsUpdate = true;
+}
 export const painted = (x: number, z: number) =>
   amount[Math.round(clamp((z - Z0) / ROWS) * (H - 1)) * W + Math.round(clamp((x - X0) / COLS) * (W - 1))];
 
 /* ---- the journey ---- */
 export const START = 15;
 const stops = [START, ...towns.map((t) => t.s)];
-/** Scroll progress to a place on the river. Around a town the same scroll covers far less water. */
+/** How far a steady scroll has come: a constant pace that fades in after a town and out before the next. */
+const FADE = 0.3, SLOW = 0.25, ramp = (u: number) => { const t = Math.min(1, u / FADE); return FADE * (t ** 3 - t ** 4 / 2) + Math.max(0, u - FADE); };
+function steady(u: number, fadeIn: boolean) {
+  // The first leg sets off at once.
+  const gone = (v: number) => SLOW * v + (1 - SLOW) * ((fadeIn ? ramp(Math.min(v, 0.5)) : Math.min(v, 0.5)) + (v > 0.5 ? ramp(0.5) - ramp(1 - v) : 0));
+  return gone(u) / gone(1);
+}
+/** Scroll progress to a place on the river. */
 export function along(p: number) {
   const q = clamp(p) * (stops.length - 1), n = Math.min(stops.length - 2, Math.floor(q)), f = q - n;
-  // The first leg sets off at once; the others also leave a town slowly.
-  return mix(stops[n], stops[n + 1], n ? mix(f, f ** 3 * (f * (f * 6 - 15) + 10), 0.92) : f + 0.97 * (f ** 2 - f ** 3));
+  return mix(stops[n], stops[n + 1], steady(f, n > 0));
 }
 export function progressAt(s: number) {
   let lo = 0, hi = 1;

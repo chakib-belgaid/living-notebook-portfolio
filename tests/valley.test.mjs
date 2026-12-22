@@ -136,9 +136,20 @@ test('the boat slows down at a town, and the paint gathers speed', () => valley(
   const first = paint[start + 2] - paint[start], later = paint[start + 5] - paint[start + 3];
   assert.ok(start >= 0 && later > first * 1.5, `the paint gathers speed: ${paint}`);
   const town = (await go(2, 9, 1))[0].s; await go(1.5, 9, 1);
-  const way = (await go(2.5, 0.1, 35)).map(now => now.s), pace = way.slice(1).map((s, i) => ({ near: Math.abs(s - town) < 4, v: s - way[i] })), past = pace.filter(p => p.near);
-  assert.ok(way[0] < town && way.at(-1) > town + 10, 'one scroll goes past the second town');
-  assert.ok(past.length >= 5 && Math.min(...past.map(p => p.v)) < Math.max(...pace.map(p => p.v)) / 4, `the boat lingers there: ${past.length} tenths of a second`);
+  const row = async (stop, times) => { const way = (await go(stop, 0.1, times)).map(now => now.s); return way.slice(1).map((s, i) => ({ s, v: (s - way[i]) / 0.1 })); };
+  const pace = await row(2.5, 40), past = pace.filter(p => Math.abs(p.s - town) < 4).map(p => p.v);
+  assert.ok(pace[0].s < town && pace.at(-1).s > town + 10, 'one scroll goes past the second town');
+  assert.ok(past.length >= 7 && Math.min(...past) < 24 / 3, `the boat lingers there: ${past.length} tenths of a second`);
+  // Between two towns it rows at one pace.
+  const from = (await go(5, 9, 2)).at(-1).s, leg = await row(6, 60), open = leg.filter(p => p.s > from + 16 && p.s < leg.at(-1).s - 14).map(p => p.v);
+  assert.ok(open.length > 10 && Math.min(...open) > 21 && Math.max(...open) < 27, `one pace: ${open.map(v => v.toFixed(1))}`);
+}));
+
+test('Reset washes the painting off, and it starts again where the visitor is', () => valley(browser, '/?lang=en', {}, async (page, world) => {
+  await world.paddle(1, 8); await world.paddle(2, 9); assert.equal(await world.awake(), 2); const was = await world.state();
+  await page.click('#wash'); assert.equal(await world.awake(), 0, 'all seven sleep again'); await world.wait(1.8);
+  const bare = await world.state(); assert.ok(bare.awake.every(n => n < 0.1), `the paint is gone: ${bare.awake}`); assert.ok(Math.abs(bare.s - was.s) < 0.5, 'the boat stays');
+  await world.wait(8); const again = await world.state(); assert.ok(again.awake[1] > 0.5 && again.awake[0] < 0.1, `only this town is painted again: ${again.awake}`); assert.equal(await world.awake(), 1);
 }));
 
 test('with a project open, scrolling anywhere scrolls the project and the boat waits', () => valley(browser, '/?lang=en#wattch', { viewport: { width: 1280, height: 560 } }, async (page, world) => {
