@@ -8,6 +8,12 @@ let still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let book: ReturnType<typeof openBook> | undefined;
 
 const here = () => Math.max(0, ids.indexOf(location.hash.slice(1)));
+/** Puts keyboard and screen-reader focus on the open page's heading. */
+function read() {
+  const h = $(`#${ids[here()]} :is(h1, h2)`);
+  h.tabIndex = -1;
+  h.focus({ preventScroll: true });
+}
 function show(focus: boolean) {
   const n = here();
   ids.forEach((id, i) => $("#" + id).classList.toggle("here", i === n));
@@ -17,7 +23,7 @@ function show(focus: boolean) {
   prev.disabled = n === 0;
   next.textContent = n === 0 ? "Open" : n === ids.length - 1 ? "Close" : "Next";
   scrollTo({ top: 0, behavior: "instant" });
-  if (focus) { const h = $(`#${ids[n]} :is(h1, h2)`); h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  if (focus) read();
   book?.go(n - 1);
 }
 const turn = (d: number) => { location.hash = ids[(here() + d + ids.length) % ids.length]; };
@@ -38,6 +44,8 @@ async function start() {
   label();
   show(false);
   addEventListener("hashchange", () => show(true));
+  // The hash names the open page, so the skip link must not replace it.
+  $(".skip").addEventListener("click", (e) => { e.preventDefault(); read(); $(".here :is(h1, h2)").scrollIntoView({ block: "nearest" }); });
   prev.onclick = () => turn(-1);
   next.onclick = () => turn(1);
   pause.onclick = () => { still = !still; book!.setStill(still); label(); };
