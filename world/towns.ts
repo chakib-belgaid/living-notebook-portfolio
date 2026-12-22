@@ -270,16 +270,25 @@ const bridge: Make = (g) => {
 };
 const jetty: Make = (g) => { const s = new Sheet(); for (let i = 0; i < 7; i++) s.box(-1.5 + i * 0.5, 0.02, 0, 0.44, 0.08, 1.1, c.wood); for (const x of [-1.4, 0]) for (const z of [-0.5, 0.5]) s.box(x, -0.9, z, 0.1, 1.25, 0.1, c.wood); s.mesh(g); };
 
+/** Where the first drop falls in each town: on the thing the project is about. */
+const hearts = [[0.2, -1.4], [0.2, -1.2], [0.4, -1.6], [0.4, 0.4], [-2.2, 2.2], [0.4, -1.4], [0.8, -1.6]];
+
 export function buildWorld(scene: T.Scene) {
-  const live: ((time: number, wind: number, hour: number) => void)[] = [], living: Living[] = [], motes: Mote[] = [], residents: Resident[] = [];
+  const live: ((time: number, wind: number, hour: number) => void)[] = [], living: Living[] = [], motes: Mote[] = [], residents: Resident[] = [], splashes: { town: number; x: number; z: number; r: number; at: number }[] = [];
   const paths: { a: T.Vector3; b: T.Vector3; w: number }[] = [];
   const awake = (n: number) => ink.uTown.value[n];
 
   towns.forEach((v, n) => {
     const b = bins(), r = random(n * 31 + 9), taken: [number, number, number][] = [];
     const spot = (x: number, z: number, up = 0) => { const p = v.spot(x, z); return p.setY(Math.max(0.12, height(p.x, p.z)) - 0.03 + up); };
-    // Things nearest the jetty are painted first, then the rest, a street at a time.
-    const order = (x: number, z: number) => Math.min(1, Math.hypot(x + 5, z - 1) / 15 + r() * 0.12);
+    // The project itself is painted first. Then drops fall around town, never in a row,
+    // and each spreads until it meets the others.
+    const dice = random(n * 53 + 21), heart = hearts[n], drips = [{ x: heart[0], z: heart[1], at: 0 }];
+    for (let i = 0, a = dice() * TAU; i < 6; i++) { a += TAU * (0.3 + dice() * 0.3); const q = 4 + dice() * 6; drips.push({ x: 1 + Math.cos(a) * q, z: -1.5 + Math.sin(a) * q * 0.8, at: 0.16 + i * 0.11 + (dice() - 0.5) * 0.1 }); }
+    const order = (x: number, z: number) => { r(); return Math.min(1, Math.max(0, Math.min(...drips.map((d) => d.at + Math.hypot(d.x - x, d.z - z) ** 1.4 * 0.022)) + (dice() - 0.35) * 0.16)); };
+    // Loose drops for the open ground, down to the visitor's side.
+    for (let i = 0; i < 26; i++) { const p = v.spot(-5 + dice() * 14, -5 + dice() * 15), k = dice(); splashes.push({ town: n, x: p.x, z: p.z, r: 2 + k * k * 4, at: 0.12 + dice() * 0.68 }); }
+    for (const d of drips) for (let i = 0; i < 4; i++) { const a = dice() * TAU, q = i ? 1.5 + dice() * 4 : 0, p = v.spot(d.x + Math.cos(a) * q, d.z + Math.sin(a) * q); splashes.push({ town: n, x: p.x, z: p.z, r: (i ? 2 : 4.2) + dice() * 3.2, at: Math.min(0.8, d.at + i * 0.05 + dice() * 0.08) }); }
     const put = (x: number, z: number, make: Make, size = 1, turn = 0, sway = 0, room = 1) => { const g = new T.Group(); g.position.copy(spot(x, z)); g.rotation.y = v.yaw + turn; g.scale.setScalar(size); make(g); pour(g, b, { town: n, order: order(x, z), sway }); taken.push([x, z, room * size]); return g.position; };
     const move = (x: number, z: number, up: number, make: Make, size = 1, turn = 0, forward = 0) => { const p = spot(x, z, up); p.x += Math.sin(v.yaw + turn) * forward; p.z += Math.cos(v.yaw + turn) * forward; return mover(scene, make, p, v.yaw + turn, size, n, order(x, z)); };
     const alight = (id: string, label: string, x: number, z: number, pin: number, fold: Fold, sx: number, sz: number, size = 1, up = 0) => { living.push({ id, label, town: n, at: spot(x, z), pin, fold, sheet: spot(sx, sz, up), size }); taken.push([sx, sz, 1.3]); };
@@ -419,5 +428,5 @@ export function buildWorld(scene: T.Scene) {
     const g = group(scene), wings = [-1, 1].map((s) => mover(g, (q) => { new Sheet().tri([0, 0, 0.12], [0, 0, -0.16], [s * 0.42, 0.02, -0.08], c.iron).mesh(q); }, new T.Vector3(), 0, 1, i % towns.length)), o = towns[i % towns.length].centre;
     live.push((t, _w, hour) => { const a = t * 0.22 + i * 2.1; g.visible = awake(i % towns.length) > 0.5 && hour > 6 && hour < 20; g.position.set(o.x + Math.cos(a) * (4 + (i % 3)), 5.4 + Math.sin(t * 0.5 + i) * 0.5 + (i % 3) * 0.5, o.z + Math.sin(a) * 5); g.rotation.y = -a + Math.PI; wings.forEach((w, s) => { w.rotation.z = (s ? 1 : -1) * Math.sin(t * 6 + i) * 0.55; }); });
   }
-  return { living, motes, residents, tick(time: number, wind: number, hour: number) { for (const f of live) f(time, wind, hour); } };
+  return { living, motes, residents, splashes, tick(time: number, wind: number, hour: number) { for (const f of live) f(time, wind, hour); } };
 }

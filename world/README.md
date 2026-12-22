@@ -3,7 +3,7 @@
 A prototype for the next chakibbelgaid.com. It is not part of the production build.
 
 - `npm run world` serves it. `npm run world:build` writes `dist/world-preview`.
-- The world is watercolor and ink. It starts in pencil, and each of the seven towns is painted as the visitor comes near.
+- The world is watercolor and ink. It starts in pencil, and the seven towns are painted as the visitor comes near. The project comes first, then drops of color land around it and spread until they meet.
 - Scrolling paddles the red sheet, folded as a canoe, down a winding river. "Fly freely" refolds it into wings.
 - Each town is built out of its project. Stopping there shows a short note with a diagram, which can be expanded or hidden.
 - A day takes four minutes and starts at the visitor's own hour. The weather is live, from Open-Meteo.

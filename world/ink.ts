@@ -52,15 +52,19 @@ export function inked<M extends T.Material>(m: M, kind: Kind): M {
     s.vertexShader = s.vertexShader
       .replace("#include <common>", `#include <common>
         attribute vec4 aRoot; attribute vec3 aPart; ${kind === "dab" ? "attribute vec4 aCorner; varying vec3 vDab;" : ""} ${kind === "water" ? "attribute vec2 aFlow; varying vec2 vFlow;" : ""}
-        varying vec3 vW; varying vec2 vSoak;
+        varying vec3 vW, vRel, vDrop; varying vec2 vSoak;
         uniform sampler2D uMask; uniform float uTime, uWind; uniform float uTown[${towns.length + 1}];`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>
         vW = (modelMatrix * vec4(transformed, 1.0)).xyz;
         ${kind === "water" ? "vFlow = aFlow;" : ""}
         ${kind === "dab" ? "vDab = aCorner.xyw;" : ""}
         ${rooted ? `
-        // A thing is painted whole, from its foot up, not by a passing circle.
-        float awake = clamp(uTown[int(aPart.x + 0.5)] * 1.75 - aPart.y * 0.75, 0.0, 1.0);
+        // Each thing has its own moment and its own pace, and a drop that lands somewhere on it.
+        vDrop = fract(sin(aRoot.x * vec3(12.99, 39.35, 73.16) + aRoot.y * vec3(78.23, 11.14, 52.24)) * 43758.5);
+        vRel = vec3(vW.x - aRoot.x, vW.y - aRoot.z, vW.z - aRoot.y) / max(aRoot.w, 0.5);
+        float span = mix(0.09, 0.26, vDrop.x * vDrop.y);
+        float awake = clamp((uTown[int(aPart.x + 0.5)] - aPart.y * (1.0 - span)) / span, 0.0, 1.0);
+        awake = 1.0 - (1.0 - awake) * (1.0 - awake);
         float soak = aPart.x > ${towns.length - 1}.5 ? texture2D(uMask, ${place("aRoot.xy")}).r : awake;
         vSoak = vec2(soak, clamp((vW.y - aRoot.z) / max(aRoot.w, 0.2), 0.0, 1.0));
         float wake = smoothstep(0.1, 0.95, soak);
@@ -71,12 +75,12 @@ export function inked<M extends T.Material>(m: M, kind: Kind): M {
       .replace("#include <project_vertex>", `#include <project_vertex>
         ${kind === "dab" ? `{
           float turn = aCorner.w * 6.283 + 0.14 * sin(uTime * 1.7 + aCorner.w * 40.0) * smoothstep(0.5, 1.0, vSoak.x) * uWind;
-          mvPosition.xy += mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * aCorner.xy * aCorner.z * (0.55 + 0.45 * smoothstep(0.0, 0.6, vSoak.x));
+          mvPosition.xy += mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * aCorner.xy * aCorner.z * (0.55 + 0.45 * smoothstep(aCorner.w * 0.6, aCorner.w * 0.6 + 0.4, vSoak.x));
           gl_Position = projectionMatrix * mvPosition;
         }` : ""}`);
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", `#include <common>
-        varying vec3 vW; varying vec2 vSoak; ${kind === "dab" ? "varying vec3 vDab;" : ""} ${kind === "water" ? "varying vec2 vFlow;" : ""}
+        varying vec3 vW, vRel, vDrop; varying vec2 vSoak; ${kind === "dab" ? "varying vec3 vDab;" : ""} ${kind === "water" ? "varying vec2 vFlow;" : ""}
         uniform sampler2D uMask, uNoise; uniform vec3 uPaper, uPencil, uHaze, uSun, uShade; uniform float uKey, uNight, uSnow, uWet, uTime;
         float hash(vec2 p) { return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.5); }`)
       .replace("#include <opaque_fragment>", `#include <opaque_fragment>
@@ -88,8 +92,9 @@ export function inked<M extends T.Material>(m: M, kind: Kind): M {
         if (rim > 0.0) discard;` : ""}
         ${kind === "dab" || kind === "card" ? "if (smoothstep(4.0, 9.0, distance(cameraPosition, vW)) < 0.15 + fine.g * 0.8) discard;" : ""}
         float soak = ${kind === "ground" || kind === "water" ? `texture2D(uMask, ${place("vW.xz")}).r` : kind === "pet" ? "1.0" : "vSoak.x"};
+        float deep = 1.0;
         ${kind === "line" ? `
-        float k = smoothstep(0.25, 0.7, soak);
+        float k = smoothstep(0.4, 0.95, soak);
         // Pencil first; once painted, a broken ink line that comes and goes.
         gl_FragColor = vec4(mix(uPencil, mix(uShade * 0.42, uPaper * 0.9, uNight * 0.25), k), mix(0.6, 0.12 + 0.5 * smoothstep(0.35, 0.7, fine.g), k));` : `
         ${kind === "ground" ? `
@@ -99,8 +104,10 @@ export function inked<M extends T.Material>(m: M, kind: Kind): M {
         float k = smoothstep(0.0, 0.12, soak * 1.3 - hash(vec2(col, row)) * 0.72 - 0.1 - texture2D(uNoise, bp * vec2(0.05, 0.3)).b * 0.24);
         float lap = smoothstep(0.42, 0.5, abs(fract(bp.y * 1.15) - 0.5));` : kind === "water" ? `
         float k = smoothstep(0.0, 0.14, soak * 1.25 - texture2D(uNoise, vec2(vFlow.x * 0.03, vFlow.y * 0.5)).b * 0.75 - 0.08);` : kind === "pet" ? "float k = 1.0;" : `
-        float streak = texture2D(uNoise, vec2((vW.x - vW.z) * 0.09, vW.y * 0.42)).b;
-        float k = smoothstep(0.0, 0.13, soak * 1.55 - vSoak.y * 0.55 - 0.1 - streak * 0.5);`}
+        // Colour blooms outward from two drops: a pale wash, then a deeper one inside it.
+        float d1 = distance(vRel, vec3(vDrop.x - 0.5, vDrop.y, vDrop.z - 0.5) * 0.9), d2 = distance(vRel, vec3(vDrop.z - 0.5, vDrop.x, 0.5 - vDrop.y) * 0.9) + 0.3;
+        float reach = soak * 2.9 - 0.42 - (1.0 - exp(-1.1 * min(d1, d2))) - (n.r - 0.5) * 0.5 - (fine.g - 0.5) * 0.34 ${kind === "dab" ? "- vDab.z * 0.6" : ""};
+        float k = smoothstep(0.0, 0.1, reach); deep = smoothstep(0.1, 0.75, reach);`}
         vec3 pigment = diffuseColor.rgb; ${kind === "card" || kind === "dab" ? "pigment = mix(mix(vec3(dot(pigment, vec3(0.3, 0.59, 0.11))), pigment, 0.95), vec3(0.93, 0.89, 0.82), 0.17);" : ""} float lum = dot(pigment, vec3(0.3, 0.59, 0.11));
         ${kind === "lamp" ? `
         // Glass by day, lamplight by night.
@@ -124,6 +131,7 @@ export function inked<M extends T.Material>(m: M, kind: Kind): M {
         // Pigment pools in some places and thins out in others.
         float pool = 1.0 + (n.r - 0.5) * 0.95 + (fine.g - 0.5) * 0.55 + 0.25 * uWet;
         wash -= (wash - wash * wash) * (pool - 1.0) * ${kind === "lamp" ? "0.3" : "0.7"};
+        wash = mix(mix(wash, uPaper, 0.52), wash, deep);
         wash *= 1.0 - 0.3 * k * (1.0 - k) * 4.0;
         ${kind === "dab" ? "wash = mix(wash, wash * wash, 0.35 * smoothstep(-0.16, -0.02, rim));" : ""}
         float dark = 1.0 - smoothstep(0.1, 0.6, lum);

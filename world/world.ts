@@ -5,7 +5,7 @@ import { clamp, group, mix, paper, range, smooth } from "../book/paper";
 import { redSheet, type Fold } from "../book/sheet";
 import type { ComputeWork } from "../src/compute";
 import type { Weather } from "../src/weather";
-import { along, at, bounds, heading, height, LENGTH, nearestOnRiver, OFF, paintAt, painted, progressAt, START, towns } from "./ground";
+import { along, at, bounds, heading, height, LENGTH, nearestOnRiver, OFF, paintAt, painted, progressAt, rain, START, towns } from "./ground";
 import { easel, ink, inked } from "./ink";
 import { paintAir, paintSky } from "./sky";
 import { buildWorld, type Living } from "./towns";
@@ -120,16 +120,18 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
   function soakIn(dt: number) {
     const now = still || dt === 0, flow = now ? 1 : dt * 0.6;
     const p = mode === "canoe" ? at(s) : v3.set(fly.x, 0, fly.z).clone();
-    paintAt(p.x, p.z, 10.5, flow);
+    paintAt(p.x, p.z, 5.5, flow); rain(p.x, p.z, dt, flow, now);
     towns.forEach((v, i) => {
       // The closer you come, the more of the town is awake. It never falls back asleep.
-      const d = mode === "canoe" && !open ? Math.abs(s - v.s) : Math.max(0, Math.hypot(p.x - v.centre.x, p.z - v.centre.z) - 4), n = open?.town === i ? 1 : 1 - clamp((d - 1.5) / 17);
+      const d = mode === "canoe" && !open ? Math.abs(s - v.s) : Math.max(0, Math.hypot(p.x - v.centre.x, p.z - v.centre.z) - 4), n = open?.town === i ? 1 : 1 - clamp((d - 2) / 19);
       near[i] = Math.max(near[i], n);
-      const gap = near[i] - show[i]; show[i] += now ? gap : Math.min(gap * (1 - Math.exp(-dt * 1.6)), dt * 0.34);
+      const gap = near[i] - show[i]; // A painter's pace: a few quick touches, a pause to look, then more.
+      const pace = 0.05 + 0.36 * Math.sin(show[i] * 9.5 + 0.9 + i * 0.4) ** 4;
+      show[i] += now ? gap : Math.min(gap * (1 - Math.exp(-dt * 3)), dt * pace);
       ink.uTown.value[i] = show[i];
-      if (show[i] > 0.01) paintAt(v.centre.x, v.centre.z, 3 + 14 * show[i], flow);
       if (show[i] > 0.6 && !called[i]) { called[i] = true; opts.onWake(i); }
     });
+    for (const d of world.splashes) { const g = range(show[d.town], d.at, d.at + 0.2); if (g > 0 && (g < 1 || painted(d.x, d.z) < 0.98)) paintAt(d.x, d.z, d.r * Math.sqrt(g), flow * 1.5); }
     if (brush.on && !open) {
       ray.setFromCamera(new T.Vector2((brush.x / W) * 2 - 1, 1 - (brush.y / H) * 2), camera);
       if (ray.ray.intersectPlane(plane, v3) && v3.distanceTo(camera.position) < 60) paintAt(v3.x, v3.z, 3.4, flow * 2.4);
@@ -200,7 +202,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     let here = -1;
     towns.forEach((v, i) => { if (mode === "canoe" ? Math.abs(s - v.s) < 7 : Math.hypot(fly.x - v.centre.x, fly.z - v.centre.z) < 11) here = i; });
     if (here !== place) { place = here; opts.onPlace(here); }
-    opts.onPins(world.living.map((l) => { v3.copy(l.at).setY(l.at.y + l.pin).project(camera); return { id: l.id, x: ((v3.x + 1) / 2) * W, y: ((1 - v3.y) / 2) * H, show: Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1 && !open && l.town === here && v3.z < 1 && show[l.town] > 0.8 }; }));
+    opts.onPins(world.living.map((l) => { v3.copy(l.at).setY(l.at.y + l.pin).project(camera); return { id: l.id, x: ((v3.x + 1) / 2) * W, y: ((1 - v3.y) / 2) * H, show: Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1 && !open && l.town === here && v3.z < 1 && show[l.town] > 0.45 }; }));
   }
 
   /* ---- what drawing costs ---- */
@@ -268,7 +270,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     pick(x: number, y: number) {
       let best = "", reach = 1;
       for (const l of world.living) {
-        if (open || l.town !== place || show[l.town] < 0.7) continue;
+        if (open || l.town !== place || show[l.town] < 0.4) continue;
         v3.copy(l.at).setY(l.at.y + l.pin * 0.42); const px = H / 2 / Math.tan((camera.fov * Math.PI) / 360) / v3.distanceTo(camera.position); v3.project(camera);
         const d = Math.hypot(((v3.x + 1) / 2) * W - x, ((1 - v3.y) / 2) * H - y) / (px * l.pin * 0.5);
         if (d < reach) { reach = d; best = l.id; }

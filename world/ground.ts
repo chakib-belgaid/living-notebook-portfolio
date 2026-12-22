@@ -1,7 +1,7 @@
 // Where everything is: a winding river, seven towns, and how much of the
 // paper has been painted so far.
 import * as T from "three";
-import { clamp, mix, smooth, range } from "../book/paper";
+import { clamp, mix, random, range, smooth } from "../book/paper";
 
 export const bounds = { X0: -66, X1: 66, Z0: -146, Z1: 86 };
 const { X0, X1, Z0, Z1 } = bounds;
@@ -87,6 +87,24 @@ export function paintAt(x: number, z: number, radius: number, flow: number, most
     touched = true;
   }
   if (touched) mask.needsUpdate = true;
+}
+/** Drops of paint waiting to fall, each at its own distance from the traveller. */
+type Drop = { x: number; z: number; r: number; near: number; age: number };
+const drops: Drop[] = [], falling: Drop[] = [];
+{
+  const r = random(77);
+  for (let i = 0; i < 2600; i++) {
+    const x = mix(X0, X1, r()), z = mix(Z0, Z1, r());
+    if (towns.every((t) => Math.hypot(x - t.centre.x, z - t.centre.z) > 12)) drops.push({ x, z, r: 1.6 + r() ** 2 * 5.4, near: 3 + r() ** 1.6 * 12, age: 0 });
+  }
+}
+/** Lets the drops near a traveller land, and those that landed spread. */
+export function rain(x: number, z: number, dt: number, flow: number, now: boolean) {
+  for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; if (Math.hypot(d.x - x, d.z - z) < d.near) { falling.push(d); drops.splice(i, 1); } }
+  for (let i = falling.length - 1; i >= 0; i--) {
+    const d = falling[i]; d.age = now ? 1 : Math.min(1, d.age + dt / (0.8 + d.r * 0.22));
+    paintAt(d.x, d.z, d.r * Math.sqrt(d.age), now ? 1 : flow * 1.6); if (d.age >= 1 && (now || painted(d.x, d.z) > 0.98)) falling.splice(i, 1);
+  }
 }
 export const painted = (x: number, z: number) =>
   amount[Math.round(clamp((z - Z0) / ROWS) * (H - 1)) * W + Math.round(clamp((x - X0) / COLS) * (W - 1))];
