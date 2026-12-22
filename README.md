@@ -21,7 +21,7 @@ npm run dev
 
 ## The valley
 
-- The world is watercolor and ink. It starts in pencil, and paint grows from the boat like roots: thin branches run across the paper, fork, and thicken until they touch. When a root reaches something, it is built there piece by piece, the project itself first. `roots.ts` grows the whole tree once, at load.
+- The world is watercolor and ink. It starts in pencil, and paint grows from the boat like roots: thin branches run across the paper, fork, and thicken until they touch. When a root reaches something, it is built there piece by piece, the project itself first. A town starts at the moment its card appears. `roots.ts` grows the whole tree once, at load.
 - Scrolling paddles the red sheet, folded as a canoe, down a winding river. "Fly freely" refolds it into wings.
 - A small river at the top (bottom on phones) shows which of the seven towns are awake. Waking all seven opens the finished painting from above. The tab remembers the painting, so coming back from a page does not lose it.
 - Each town is built out of its project. Stopping there shows a short note with a diagram, which can be expanded or hidden.
