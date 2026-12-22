@@ -38,6 +38,33 @@ export const ink = {
   /** What sunlight and shade do to a pigment. */
   uSun: { value: new T.Color(1, 1, 1) }, uShade: { value: new T.Color(0.6, 0.67, 0.82) }, uKey: { value: 1 },
   uNight: { value: 0 }, uTime: { value: 0 }, uWind: { value: 0.4 }, uSnow: { value: 0 }, uWet: { value: 0 },
+  /** How much of each season there is: spring, summer, autumn, winter. */
+  uSeason: { value: new T.Vector4(0, 1, 0, 0) },
+};
+const color = (hex: number) => `vec3(${new T.Color(hex).toArray().map((x) => x.toFixed(4)).join(", ")})`;
+/* The year, mixed into the pigments themselves. Summer is the colors as they were picked. */
+const year = {
+  // Every tree turns in its own way: some blossom in spring, and in autumn each has its own gold or rust.
+  dab: `
+    float turn1 = vDrop.x, own = aCorner.w;
+    if (aHabit > 0.5 && aHabit < 1.5) {
+      vec3 bloom = own < 0.4 ? ${color(0xf6d3da)} : own < 0.75 ? ${color(0xeaa7bb)} : ${color(0xfbeeea)};
+      vColor = mix(vColor, turn1 > 0.5 && own < 0.8 ? bloom : mix(vColor, ${color(0xb4d67c)}, 0.45), uSeason.x);
+      float h = clamp(turn1 + (own - 0.5) * 0.4, 0.0, 1.0);
+      vec3 turned = h < 0.18 ? ${color(0xb3ac5c)} : h < 0.5 ? ${color(0xe6b751)} : h < 0.78 ? ${color(0xdd8c48)} : ${color(0xc65f43)};
+      vColor = mix(vColor, turned, 0.9 * uSeason.z);
+      // A haze of twigs, some with a few leaves or berries left on them.
+      vColor = mix(vColor, turn1 > 0.72 && own < 0.3 ? ${color(0xc98a68)} : turn1 < 0.3 && own < 0.12 ? ${color(0xcf5648)} : own < 0.28 ? ${color(0xa99cb4)} : ${color(0xc4b8c6)}, 0.95 * uSeason.w);
+    } else if (aHabit < 0.5) vColor = mix(vColor, vColor * vec3(0.72, 0.84, 0.95), 0.6 * uSeason.w);`,
+  // Grass and reeds dry to straw.
+  card: `if (aPart.z > 0.0 && color.g > color.r * 1.08 && color.g > color.b * 1.2) vColor = mix(vColor, ${color(0xd3b87c)}, 0.75 * max(uSeason.z, uSeason.w));`,
+  ground: `
+    float grass = smoothstep(0.0, 0.1, color.g - max(color.r * 0.92, color.b));
+    vColor = mix(vColor, ${color(0xbadb8a)}, 0.4 * grass * uSeason.x);
+    vColor = mix(vColor, mix(vColor * vec3(1.02, 0.93, 0.82), ${color(0xe0ca90)}, 0.5 * grass), uSeason.z);
+    // Snow is painted in blue: the white is the paper's. On the red town it stays thin.
+    float red = smoothstep(0.25, 0.5, color.r - color.b); vRed = red;
+    vColor = mix(vColor, mix(vColor, ${color(0xbccde4)}, 0.78 - 0.5 * red), uSeason.w);`,
 };
 export type Kind = "card" | "lamp" | "ground" | "water" | "line" | "dab" | "pet";
 
@@ -54,16 +81,18 @@ export function inked<M extends T.Material>(m: M, kind: Kind): M {
     Object.assign(s.uniforms, ink);
     s.vertexShader = s.vertexShader
       .replace("#include <common>", `#include <common>
-        attribute vec4 aRoot; attribute vec3 aPart; ${pieced ? "attribute vec4 aPiece;" : ""} ${kind === "dab" ? "attribute vec4 aCorner; varying vec3 vDab;" : ""} ${kind === "water" ? "attribute vec2 aFlow; varying vec2 vFlow;" : ""}
-        varying vec3 vW, vRel, vDrop; varying vec2 vSoak;
-        uniform sampler2D uMask, uClock; uniform float uTime, uWind;`)
+        attribute vec4 aRoot; attribute vec3 aPart; ${pieced ? "attribute vec4 aPiece;" : ""} ${kind === "dab" ? "attribute vec4 aCorner; attribute float aHabit; varying vec3 vDab;" : ""} ${kind === "water" ? "attribute vec2 aFlow; varying vec2 vFlow;" : ""}
+        varying vec3 vW, vRel, vDrop; varying vec2 vSoak; ${kind === "ground" ? "varying float vRed;" : ""}
+        uniform sampler2D uMask, uClock; uniform float uTime, uWind; uniform vec4 uSeason;`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>
         vW = (modelMatrix * vec4(transformed, 1.0)).xyz;
         ${kind === "water" ? "vFlow = aFlow;" : ""}
+        ${kind === "card" || kind === "ground" ? year[kind] : ""}
         ${kind === "dab" ? "vDab = aCorner.xyw;" : ""}
         ${rooted ? `
         // Nothing happens until a root reaches its foot.
         vDrop = fract(sin(aRoot.x * vec3(12.99, 39.35, 73.16) + aRoot.y * vec3(78.23, 11.14, 52.24)) * 43758.5);
+        ${kind === "dab" ? year.dab : ""}
         vRel = vec3(vW.x - aRoot.x, vW.y - aRoot.z, vW.z - aRoot.y) / max(aRoot.w, 0.5);
         float since = max(texture2D(uClock, vec2(aPart.x, 0.5)).r - aPart.y, texture2D(uMask, ${place("aRoot.xy")}).r * 5.0 - 1.0);
         ${pieced ? `// Built piece by piece: each drops in, a little askew, and settles.
@@ -77,14 +106,16 @@ export function inked<M extends T.Material>(m: M, kind: Kind): M {
         transformed.z += sway * 0.06 * sin(uTime * 1.05 + aRoot.y * 0.7 + vW.x);` : ""}`)
       .replace("#include <project_vertex>", `#include <project_vertex>
         ${kind === "dab" ? `{
+          // In winter leaves go one by one and leave a haze of twigs. Flowers sleep, and are out in force in spring.
+          float gone = smoothstep(aCorner.w * 0.5, aCorner.w * 0.5 + 0.5, uSeason.w), grown = aHabit < 0.5 ? 1.0 : aHabit > 1.5 ? (1.0 + 0.5 * uSeason.x) * (1.0 - 0.5 * uSeason.z) * (1.0 - gone) : 1.0 - gone * (aCorner.w < 0.45 ? 0.42 : 1.0);
           float turn = aCorner.w * 6.283 + 0.14 * sin(uTime * 1.7 + aCorner.w * 40.0) * smoothstep(0.5, 1.0, vSoak.x) * uWind;
-          mvPosition.xy += mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * aCorner.xy * aCorner.z * (0.55 + 0.45 * smoothstep(aCorner.w * 0.6, aCorner.w * 0.6 + 0.4, vSoak.x));
+          mvPosition.xy += mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * aCorner.xy * aCorner.z * grown * (0.55 + 0.45 * smoothstep(aCorner.w * 0.6, aCorner.w * 0.6 + 0.4, vSoak.x));
           gl_Position = projectionMatrix * mvPosition;
         }` : ""}`);
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", `#include <common>
-        varying vec3 vW, vRel, vDrop; varying vec2 vSoak; ${kind === "dab" ? "varying vec3 vDab;" : ""} ${kind === "water" ? "varying vec2 vFlow;" : ""}
-        uniform sampler2D uMask, uNoise, uRoots, uClock; uniform vec3 uPaper, uPencil, uHaze, uSun, uShade; uniform float uKey, uNight, uSnow, uWet, uTime;
+        varying vec3 vW, vRel, vDrop; varying vec2 vSoak; ${kind === "ground" ? "varying float vRed;" : ""} ${kind === "dab" ? "varying vec3 vDab;" : ""} ${kind === "water" ? "varying vec2 vFlow;" : ""}
+        uniform sampler2D uMask, uNoise, uRoots, uClock; uniform vec3 uPaper, uPencil, uHaze, uSun, uShade; uniform float uKey, uNight, uSnow, uWet, uTime; uniform vec4 uSeason;
         float hash(vec2 p) { return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.5); }`)
       .replace("#include <opaque_fragment>", `#include <opaque_fragment>
         vec4 n = texture2D(uNoise, vW.xz * 0.043 + vW.y * 0.06);
@@ -119,7 +150,7 @@ export function inked<M extends T.Material>(m: M, kind: Kind): M {
         vec3 wash = mix(mix(pigment, vec3(0.6, 0.72, 0.8), 0.62) * uSun * 0.9, pigment * 1.12, smoothstep(0.12, 0.6, uNight));` : `
         float L = dot(gl_FragColor.rgb, vec3(0.3, 0.59, 0.11)) / max(lum, 0.02) / uKey;
         vec3 slope = normalize(cross(dFdx(vW), dFdy(vW)));
-        ${kind === "water" ? "" : `pigment = mix(pigment, vec3(0.88, 0.92, 0.97), uSnow * ${kind === "dab" ? "smoothstep(0.3, 0.75, vSoak.y + (fine.g - 0.5) * 0.5) * 0.8" : kind === "pet" ? "0.0" : "smoothstep(0.4, 0.75, abs(slope.y)) * 0.88"});`}
+        ${kind === "water" ? "" : `pigment = mix(pigment, ${kind === "ground" ? "mix(vec3(0.88, 0.92, 0.97), vec3(0.74, 0.82, 0.93), uSeason.w)" : "vec3(0.88, 0.92, 0.97)"}, uSnow * ${kind === "ground" ? "(1.0 - 0.6 * vRed * uSeason.w) * " : ""}${kind === "dab" ? "smoothstep(0.3, 0.75, vSoak.y + (fine.g - 0.5) * 0.5) * 0.8" : kind === "pet" ? "0.0" : "smoothstep(0.4, 0.75, abs(slope.y)) * 0.88"});`}
         float glaze = smoothstep(0.0, 0.12, L - 0.5 + (n.r - 0.5) * 0.3);
         float light = smoothstep(0.0, 0.16, L - 0.93 + (fine.g - 0.5) * 0.3);
         vec3 wash = pigment * mix(uShade, uSun, glaze);

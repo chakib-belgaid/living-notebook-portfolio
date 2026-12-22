@@ -9,6 +9,7 @@ import { along, at, bounds, dry, heading, height, LENGTH, nearestOnRiver, OFF, p
 import { easel, ink, inked } from "./ink";
 import type { Arrival } from "./places";
 import { clockAt, flow, recall, rinse, wash } from "./roots";
+import { seasons, type Season } from "./season";
 import { paintAir, paintSky } from "./sky";
 import { buildWorld, type Living } from "./towns";
 
@@ -17,6 +18,8 @@ export type Pin = { id: string; x: number; y: number; show: boolean };
 type Options = { still: boolean; arrivals: Arrival[]; onPins: (pins: Pin[]) => void; onPlace: (town: number) => void; onWake: (town: number) => void; onHour: (hour: number, night: boolean) => void };
 /** Seconds for a whole day and night. */
 const DAY = 240;
+/** And for one season, when the whole year goes by. */
+const SEASON = 40;
 
 const col = (h: number) => new T.Color(h), rgb = (r: number, g: number, b: number) => new T.Color(r, g, b);
 const skies = {
@@ -40,6 +43,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
 
   /* ---- hours and weather ---- */
   const sky = { cloud: 0.2, rain: 0, snow: 0, fog: 0, wind: 8, storm: 0 };
+  let year: Season | null = "summer", month = 1;
   let goal = { ...sky }, flash = 0, seen = false, quiet = false, hour = 11, turning = true, high = false, lift = 0, dark = false, told = -1;
   const S = { top: col(0), low: col(0), g: col(0), t: col(0) }, grey = col(0xbfc7ce), greyNight = col(0x4b587a), dir = new T.Vector3();
   function light() {
@@ -50,7 +54,9 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     blend("paper", ink.uPaper.value).lerp(g, dull * 0.16); blend("pencil", ink.uPencil.value);
     blend("sun", ink.uSun.value).multiplyScalar(1 - dull * 0.1 + flash * 0.4); blend("shade", ink.uShade.value).lerp(S.t.copy(ink.uSun.value).multiplyScalar(0.8), dull * 0.45);
     ink.uHaze.value.copy(S.low); fog.color.copy(S.low); fog.near = mix(mix(26, 7, sky.fog), 260, lift); fog.far = mix(mix(84, 36, sky.fog), 520, lift);
-    ink.uNight.value = 1 - clamp(day + gold * 0.35); ink.uSnow.value = clamp(sky.snow * 1.6); ink.uWet.value = sky.rain; ink.uWind.value = 0.45 + sky.wind / 16;
+    ink.uNight.value = 1 - clamp(day + gold * 0.35); ink.uSnow.value = clamp(Math.max(sky.snow * 1.6, ink.uSeason.value.w * 0.42));
+    // Low, golden light in autumn; a thin, cool one in winter.
+    ink.uSun.value.multiply(S.t.setRGB(1 + 0.03 * ink.uSeason.value.z, 1 - 0.01 * ink.uSeason.value.z, 1 - 0.07 * ink.uSeason.value.z + 0.03 * ink.uSeason.value.w)); ink.uWet.value = sky.rain; ink.uWind.value = 0.45 + sky.wind / 16;
     // One arc for the sun, and the same for the moon twelve hours later.
     const up = hour > 6 && hour < 18.5, a = up ? ((hour - 6) / 12.5) * Math.PI : ((((hour - 18.5) + 24) % 24) / 11.5) * Math.PI;
     dir.set(Math.cos(a) * 0.85, 0.55 + 0.6 * Math.sin(a), 0.42).normalize();
@@ -164,6 +170,8 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     for (const n of Object.keys(sky) as (keyof typeof sky)[]) sky[n] += (goal[n] - sky[n]) * ease(0.9);
     if (sky.storm > 0.5 && !still) { flash = Math.max(0, flash - dt * 0.9); if (Math.random() < dt * 0.05) flash = 1; } else flash = 0;
     if (turning && !still) hour = (hour + (dt / DAY) * 24) % 24;
+    if (!year && !still) month = (month + dt / SEASON) % 4;
+    { const u = ink.uSeason.value, i = Math.floor(month), f = year ? 0 : range(month % 1, 0.7, 1), e = ease(1.1); for (let n = 0; n < 4; n++) { const want = n === i ? 1 - f : n === (i + 1) % 4 ? f : 0; u.setComponent(n, u.getComponent(n) + (want - u.getComponent(n)) * e); } }
     ink.uTime.value = time;
 
     if (!open || mode === "canoe") {
@@ -223,7 +231,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     light();
     sun.target.position.set(look.x, 0, look.z); sun.position.copy(dir).multiplyScalar(mix(38, 190, lift)).add(sun.target.position);
     dome.dome.position.copy(eye); dome.u.uSoak.value = 0.2 + 0.8 * clamp((clockAt(START) / 12) * 0.35 + show.reduce((a, b) => a + b, 0) * 0.5);
-    air.set(look, sky.rain, sky.snow, sky.wind, S.t.copy(ink.uPencil.value).lerp(S.low, 0.25));
+    air.set(look, sky.rain, sky.snow, sky.wind, S.t.copy(ink.uPencil.value).lerp(S.low, 0.25), clamp(painted(look.x, look.z) * 2 + clockAt(s) / 6));
     if (!quiet) picture.draw(scene, camera);
 
     let here = -1;
@@ -295,6 +303,8 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
       if (!seen) { seen = true; Object.assign(sky, goal); } wake();
     },
     /** Sets the hour; the day then carries on from there, or holds. */
+    /** A season to turn to, or null to let the whole year go by. */
+    setSeason(to: Season | null) { year = to; if (to) month = seasons.indexOf(to); wake(); },
     setHour(h: number, moves: boolean) { hour = h; turning = moves; wake(); },
     setStill(v: boolean) { still = v; wake(); },
     /** The living thing under a point on screen, if any. */
@@ -314,6 +324,6 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     rinse() { rinse(); show.fill(0); called.fill(false); },
     /** For checks on slow machines: live through some seconds without drawing them. */
     advance(seconds: number) { quiet = pinned = true; for (let t = 0; t < seconds; t += 0.05) { time += 0.05; draw(0.05); } quiet = false; draw(0.001); },
-    state: () => ({ mode, open: open?.id ?? null, place, s, k, still, hour, ratio, length: LENGTH, awake: show.map((n) => +n.toFixed(2)), calls: picture.load.calls, triangles: picture.load.triangles, painted: painted(look.x, look.z) }),
+    state: () => ({ mode, season: ink.uSeason.value.toArray().map((n) => +n.toFixed(2)), open: open?.id ?? null, place, s, k, still, hour, ratio, length: LENGTH, awake: show.map((n) => +n.toFixed(2)), calls: picture.load.calls, triangles: picture.load.triangles, painted: painted(look.x, look.z) }),
   };
 }

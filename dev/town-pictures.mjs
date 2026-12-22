@@ -24,7 +24,7 @@ async function paint(browser, slug) {
   const shot = () => page.screenshot({ type: "png" }).then((b) => b.toString("base64"));
   const set = (hour, paper) => page.evaluate(([hour, paper, stop]) => {
     document.documentElement.style.setProperty("--page", paper); document.body.style.background = paper;
-    const kind = document.querySelector("#kind"); kind.value = "clear"; kind.onchange(); world.setHour(hour, false);
+    const kind = document.querySelector("#kind"); kind.value = "clear"; kind.onchange(); world.setSeason("summer"); world.setHour(hour, false);
     scrollTo({ top: (stop / 7) * (document.body.scrollHeight - innerHeight), behavior: "instant" }); dispatchEvent(new Event("scroll"));
     world.advance(9); world.rinse(); world.advance(0.05);
   }, [hour, paper, towns[slug]]);

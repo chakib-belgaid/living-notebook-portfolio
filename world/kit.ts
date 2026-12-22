@@ -7,13 +7,15 @@ import { inked, shadowed } from "./ink";
 import { reaches } from "./roots";
 
 export type Make = (g: T.Group) => void;
-type Dab = { p: Point; n: Point; size: number; color: number };
+/** What a plant does over the year: keep its leaves, shed them, or flower. */
+const KEEPS = 0, SHEDS = 1, FLOWERS = 2;
+type Dab = { p: Point; n: Point; size: number; color: number; habit: number };
 type Leafy = T.Object3D & { userData: { dabs?: Dab[]; shade?: [Point, Point][] } };
 
 /* ---- plants ---- */
-function crown(g: T.Group, seed: number, tones: number[], count: number, size: number, shape: (r: () => number) => { p: Point; n: Point }, shade: [Point, Point][]) {
+function crown(g: T.Group, seed: number, tones: number[], count: number, size: number, shape: (r: () => number) => { p: Point; n: Point }, shade: [Point, Point][], habit = KEEPS) {
   const r = random(seed * 131 + 17), dabs: Dab[] = [];
-  for (let i = 0; i < count; i++) dabs.push({ ...shape(r), size: size * (0.75 + r() * 0.6), color: tones[Math.floor(r() * tones.length)] });
+  for (let i = 0; i < count; i++) dabs.push({ ...shape(r), size: size * (0.75 + r() * 0.6), color: tones[Math.floor(r() * tones.length)], habit });
   const o = new T.Object3D() as Leafy; o.userData = { dabs, shade }; g.add(o);
 }
 const ball = (x: number, y: number, z: number, a: number, b: number) => (r: () => number) => {
@@ -22,17 +24,17 @@ const ball = (x: number, y: number, z: number, a: number, b: number) => (r: () =
 };
 const trunk = (g: T.Group, h: number, w: number, color = 0x8d6f5c) => { new Sheet().rod([0, 0, 0], [0.05, h, 0], w, w * 0.6, color, 6).mesh(g); };
 export const greens = [0x92b57e, 0x7fa87d, 0xadc78a, 0x739d7c], olives = [0x9fae86, 0x8a9d7c, 0xb7c09a], pinks = [0xe9a9b4, 0xf2c4c6, 0xdd8fa3, 0xf7dcd8], reds = [0xd9704f, 0xe59a56, 0xc95a49, 0xeebb6b];
-export const tree = (seed: number, tones = greens, w = 0.9): Make => (g) => { trunk(g, 1.25, 0.11); crown(g, seed, tones, 26, 0.46, ball(0, 1.95, 0, w, 0.82), [[[0, 1.95, 0], [w * 0.9, 0.75, w * 0.9]]]); };
+export const tree = (seed: number, tones = greens, w = 0.9): Make => (g) => { trunk(g, 1.25, 0.11); crown(g, seed, tones, 26, 0.46, ball(0, 1.95, 0, w, 0.82), [[[0, 1.95, 0], [w * 0.9, 0.75, w * 0.9]]], SHEDS); };
 export const cypress = (seed: number): Make => (g) => {
   trunk(g, 0.5, 0.08);
   crown(g, seed, [0x6d9479, 0x5f8871, 0x84a784], 40, 0.33, (r) => { const v = r(), t = r() * TAU, q = 0.42 * Math.sin(Math.PI * Math.min(1, 0.12 + v * 0.88)) ** 0.7; return { p: [Math.cos(t) * q, 0.45 + v * 3, Math.sin(t) * q], n: [Math.cos(t), 0.25, Math.sin(t)] }; }, [[[0, 1.9, 0], [0.4, 1.5, 0.4]]]);
 };
-export const bush = (seed: number, tones = greens, size = 1): Make => (g) => crown(g, seed, tones, 9, 0.3 * size, ball(0, 0.26 * size, 0, 0.42 * size, 0.28 * size), []);
+export const bush = (seed: number, tones = greens, size = 1): Make => (g) => crown(g, seed, tones, 9, 0.3 * size, ball(0, 0.26 * size, 0, 0.42 * size, 0.28 * size), [], SHEDS);
 export const flowers = (seed: number, tones: number[], n = 9, spread = 0.7): Make => (g) => {
   const r = random(seed * 13 + 3), s = new Sheet(), spots = Array.from({ length: n }, () => [(r() - 0.5) * 2 * spread, 0.16 + r() * 0.24, (r() - 0.5) * 2 * spread] as Point);
   for (const [x, y, z] of spots) s.tri([x - 0.025, 0, z], [x + 0.025, 0, z], [x, y, z], 0x7f9f6c);
   s.mesh(g); let i = 0;
-  crown(g, seed, tones, n, 0.1, () => ({ p: spots[i++], n: [0, 1, 0] }), []);
+  crown(g, seed, tones, n, 0.1, () => ({ p: spots[i++], n: [0, 1, 0] }), [], FLOWERS);
 };
 export const reeds = (seed: number): Make => (g) => {
   const r = random(seed * 7 + 1), s = new Sheet();
@@ -44,10 +46,10 @@ export const topiary = (seed: number, tones: number[], count: number, size: numb
 
 /* ---- baking ---- */
 type Bin = { p: number[]; c: number[]; r: number[]; a: number[]; w: number[] };
-type DabBin = Bin & { n: number[]; k: number[] };
+type DabBin = Bin & { n: number[]; k: number[]; h: number[] };
 export type Bins = { card: Bin; lamp: Bin; line: Bin; dab: DabBin; shade: Bin };
 const bin = (): Bin => ({ p: [], c: [], r: [], a: [], w: [] });
-export const bins = (): Bins => ({ card: bin(), lamp: bin(), line: bin(), dab: { ...bin(), n: [], k: [] }, shade: bin() });
+export const bins = (): Bins => ({ card: bin(), lamp: bin(), line: bin(), dab: { ...bin(), n: [], k: [], h: [] }, shade: bin() });
 
 const cards = inked(new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true }), "card");
 const lamps = inked(new T.MeshBasicMaterial({ side: T.DoubleSide, vertexColors: true }), "lamp");
@@ -79,7 +81,7 @@ export function pour(root: T.Object3D, b: Bins, opts: { sway?: number; root?: T.
       const scale = o.getWorldScale(q).x;
       for (const d of leafy.dabs) {
         v.set(...d.p).applyMatrix4(o.matrixWorld); const n = new T.Vector3(...d.n).transformDirection(o.matrixWorld), seed = Math.abs(Math.sin(v.x * 12.9 + v.y * 78.2 + v.z * 37.7) * 43758.5) % 1; tint.set(d.color);
-        for (const [x, y] of corners) { b.dab.p.push(v.x, v.y, v.z); b.dab.c.push(tint.r, tint.g, tint.b); b.dab.n.push(n.x, n.y, n.z); b.dab.k.push(x, y, d.size * scale, seed); tag(b.dab, v.y); }
+        for (const [x, y] of corners) { b.dab.p.push(v.x, v.y, v.z); b.dab.c.push(tint.r, tint.g, tint.b); b.dab.n.push(n.x, n.y, n.z); b.dab.k.push(x, y, d.size * scale, seed); b.dab.h.push(d.habit); tag(b.dab, v.y); }
       }
       for (const [c, r] of leafy.shade ?? []) { const g = new T.IcosahedronGeometry(1, 1).scale(...r).translate(...c).applyMatrix4(o.matrixWorld).getAttribute("position"); for (let i = 0; i < g.count; i++) { b.shade.p.push(g.getX(i), g.getY(i), g.getZ(i)); b.shade.w.push(foot.x, at, foot.z, 0.3); tag(b.shade, at); } }
     }
@@ -94,13 +96,13 @@ export function pour(root: T.Object3D, b: Bins, opts: { sway?: number; root?: T.
     for (let i = 0; i < e.count; i++) { v.fromBufferAttribute(e, i).applyMatrix4(o.matrixWorld); b.line.p.push(v.x, v.y, v.z); tag(b.line, v.y); }
   });
 }
-export function geometry(b: { p: number[]; c?: number[]; r?: number[]; a?: number[]; w?: number[]; n?: number[]; k?: number[] }, crease = 0.9) {
+export function geometry(b: { p: number[]; c?: number[]; r?: number[]; a?: number[]; w?: number[]; n?: number[]; k?: number[]; h?: number[] }, crease = 0.9) {
   const f = (a: number[], n: number) => new T.Float32BufferAttribute(a, n);
   let g = new T.BufferGeometry().setAttribute("position", f(b.p, 3));
   if (b.r?.length) { g.setAttribute("aRoot", f(b.r, 4)); g.setAttribute("aPart", f(b.a!, 3)); }
   if (b.w?.length) g.setAttribute("aPiece", f(b.w, 4));
   if (b.c?.length) g.setAttribute("color", f(b.c, 3));
-  if (b.k) { g.setAttribute("aCorner", f(b.k, 4)); g.setAttribute("normal", f(b.n!, 3)); }
+  if (b.k) { g.setAttribute("aCorner", f(b.k, 4)); g.setAttribute("aHabit", f(b.h!, 1)); g.setAttribute("normal", f(b.n!, 3)); }
   else if (b.c?.length) g = toCreasedNormals(g, crease);
   return g;
 }

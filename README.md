@@ -25,7 +25,7 @@ npm run dev
 - Scrolling paddles the red sheet, folded as a canoe, down a winding river. "Fly freely" refolds it into wings.
 - A small river at the top (bottom on phones) shows which of the seven towns are awake. Waking all seven opens the finished painting from above. The tab remembers the painting, so coming back from a page does not lose it.
 - Each town is built out of its project. Stopping there shows a short note with a diagram, which can be expanded or hidden.
-- A day takes four minutes and starts at the visitor's own hour. The weather is live, from Open-Meteo.
+- A day takes four minutes and starts at the visitor's own hour. The weather is live, from Open-Meteo. So is the season, by the date and the hemisphere: blossom in spring, turning trees in autumn, bare ones and a little snow in winter.
 - The music is the Keeper's Song from Borrowed Shapes, with one part per town. It only plays when asked.
 - The cloud shows the visit's estimated carbon, from `src/transfer.ts` and `src/compute.ts`.
 
@@ -89,6 +89,7 @@ Everything is in `world/`. It reuses the paper kit, models and fennec from `book
 | `public/` | Share cards, copied as they are |
 | `llms.txt` | The site for language models. New pages and projects are added to it |
 | `main.ts` | Scrolling, the panel, flight controls, live weather, carbon |
+| `season.ts` | Which season it is; `ink.ts` paints it |
 
 Checking on a slow machine: `world.advance(seconds)` in the console steps time without drawing.
 

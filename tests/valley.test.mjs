@@ -2,6 +2,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { launch, valley, visit } from './browser.mjs';
+import { seasonOn } from '../world/season.ts';
 
 let browser;
 before(async () => { browser = await launch(); });
@@ -166,3 +167,16 @@ test('with a project open, scrolling anywhere scrolls the project and the boat w
   await page.keyboard.press('Escape'); await world.until(s => !s.open, 'it closes');
   await page.mouse.wheel(0, 300); await page.waitForFunction(was => scrollY > was, from.river);
 }));
+
+test('the season is the one outside, until another is picked', async () => {
+  const on = (day, latitude) => seasonOn(new Date(`${day}T12:00`), latitude);
+  assert.deepEqual(['2026-03-19', '2026-03-20', '2026-06-21', '2026-09-22', '2026-12-20', '2026-12-21', '2027-01-15'].map(d => on(d, 48)), ['winter', 'spring', 'summer', 'autumn', 'autumn', 'winter', 'winter']);
+  assert.equal(on('2026-12-25', -33), 'summer'); assert.equal(on('2026-06-25', -33), 'winter'); assert.equal(on('2026-12-25', 1), 'summer');
+  await valley(browser, '/?lang=en', {}, async (page, world) => {
+    const order = ['spring', 'summer', 'autumn', 'winter'], now = async () => { await world.wait(8); const { season } = await world.state(); return order[season.findIndex(n => n > 0.95)]; };
+    assert.equal(await now(), seasonOn(new Date()));
+    for (const name of ['autumn', 'spring']) { await page.click('#sky summary'); await page.selectOption('#season', name); await page.click('#sky summary'); assert.equal(await now(), name); }
+    // The whole year goes by.
+    await page.evaluate(() => { const s = document.querySelector('#season'); s.value = 'cycle'; s.onchange(); }); await world.wait(38); assert.equal(await now(), 'summer');
+  });
+});

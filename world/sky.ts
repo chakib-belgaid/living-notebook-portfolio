@@ -87,5 +87,28 @@ export function paintAir(scene: T.Scene, motes: Mote[], view: { uPx: { value: nu
     }`, fragmentShader: `uniform vec3 uTint; varying float vA; void main() { if (vA < 0.01) discard; ${flake ? "float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(uTint, 0.9 * vA * (1.0 - smoothstep(0.3, 0.5, d)));" : "gl_FragColor = vec4(uTint, 0.62 * vA);"} }` });
   const rainU = make(false), snowU = make(true), rain = new T.LineSegments(fallG, shader(false, rainU)), snow = new T.Points(fallG, shader(true, snowU));
   rain.frustumCulled = snow.frustumCulled = false; rain.renderOrder = snow.renderOrder = 6; scene.add(rain, snow);
-  return { set(centre: T.Vector3, wet: number, flakes: number, wind: number, color: T.Color) { at.value.copy(centre).setY(0); rainU.uAmount.value = wet * 0.75; snowU.uAmount.value = flakes * 0.8; slant.value = wind * 0.12; tint.value.copy(color); rain.visible = wet > 0.02; snow.visible = flakes > 0.02; } };
+
+  /* what the season lets go: petals, seeds, leaves */
+  const loose = 260, spot = new Float32Array(loose * 3).map(() => r() * BOX), leafU = { uTime: ink.uTime, uSun: ink.uSun, uSeason: ink.uSeason, uNoise: ink.uNoise, uAt: at, uSlant: slant, uAmount: { value: 0 }, ...view };
+  const leaves = new T.Points(new T.BufferGeometry().setAttribute("position", new T.BufferAttribute(spot, 3)), new T.ShaderMaterial({ uniforms: leafU, ...over, vertexShader: `
+    uniform float uTime, uSlant, uAmount, uPx; uniform vec3 uAt; uniform vec4 uSeason; varying float vA, vN, vTurn;
+    void main() {
+      vec3 p = position; float n = fract(p.x * 7.13 + p.z * 3.7), m = fract(n * 17.3); vN = n; vTurn = uTime * (0.6 + m) + n * 40.0;
+      float many = dot(uSeason, vec4(0.75, 0.22, 0.6, 0.0));
+      p.y = mod(p.y - uTime * (0.35 + 0.4 * m) * (1.0 - 0.7 * uSeason.y), ${BOX}.0) * 0.45;
+      p.x = mod(p.x - uAt.x + uTime * (0.3 + uSlant * 0.5) + sin(uTime * 0.7 + n * 40.0) * 0.9, ${BOX}.0) - ${BOX / 2}.0;
+      p.z = mod(p.z - uAt.z + cos(uTime * 0.5 + n * 25.0) * 0.6, ${BOX}.0) - ${BOX / 2}.0; p += vec3(uAt.x, -0.6, uAt.z);
+      vec4 v = viewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * v; gl_PointSize = min(mix(0.17, 0.2, uSeason.z) * (0.7 + 0.6 * m) * uPx / max(1.0, -v.z), uPx * 0.016);
+      vA = step(m, many) * uAmount * smoothstep(5.0, 10.0, -v.z) * (1.0 - smoothstep(22.0, 38.0, -v.z)) * smoothstep(0.0, 1.2, p.y + 0.6);
+    }`, fragmentShader: `
+    uniform vec4 uSeason; uniform vec3 uSun; varying float vA, vN, vTurn;
+    void main() {
+      // A small leaf that tumbles: an ellipse that turns, and narrows as it shows its edge.
+      vec2 q = gl_PointCoord - 0.5; float c = cos(vTurn * 0.7), s = sin(vTurn * 0.7); q = mat2(c, s, -s, c) * q; q.y /= 0.35 + 0.5 * abs(sin(vTurn));
+      float a = (1.0 - smoothstep(0.34, 0.46, length(q))) * vA; if (a < 0.02) discard;
+      vec3 petal = mix(${"vec3(0.92, 0.55, 0.65)"}, vec3(0.98, 0.86, 0.86), vN), leaf = vN < 0.4 ? vec3(0.86, 0.6, 0.18) : vN < 0.75 ? vec3(0.8, 0.38, 0.14) : vec3(0.66, 0.2, 0.12);
+      gl_FragColor = vec4((petal * uSeason.x + vec3(0.97, 0.96, 0.88) * uSeason.y + leaf * uSeason.z + vec3(0.9) * uSeason.w) * uSun, a * 0.9);
+    }` }));
+  leaves.frustumCulled = false; leaves.renderOrder = 6; scene.add(leaves);
+  return { set(centre: T.Vector3, wet: number, flakes: number, wind: number, color: T.Color, paint: number) { leafU.uAmount.value = paint * (1 - wet * 0.6); leaves.visible = paint > 0.02 && ink.uSeason.value.w < 0.98; at.value.copy(centre).setY(0); rainU.uAmount.value = wet * 0.75; snowU.uAmount.value = flakes * 0.8; slant.value = wind * 0.12; tint.value.copy(color); rain.visible = wet > 0.02; snow.visible = flakes > 0.02; } };
 }

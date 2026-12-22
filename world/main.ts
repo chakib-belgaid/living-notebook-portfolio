@@ -6,6 +6,7 @@ import { progressOf, towns } from "./ground";
 import { openMusic } from "./music";
 import type { Arrival, Shelf } from "./places";
 import { figure as amount, say, sky as skyName } from "./say";
+import { seasonOn, type Season } from "./season";
 import { openTrail } from "./trail";
 import { openWorld, type Mode } from "./world";
 
@@ -170,6 +171,12 @@ async function start() {
   addEventListener("blur", () => { steers.forEach((n) => world.key(n, false)); world.steer(false); });
   document.addEventListener("click", (e) => document.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((d) => { if (!d.contains(e.target as Node)) d.open = false; }));
 
+  /* the season outside, by the date and the hemisphere */
+  const season = $<HTMLSelectElement>("#season");
+  let latitude = 48;
+  const turn = () => world.setSeason(season.value === "live" ? seasonOn(new Date(), latitude) : season.value === "cycle" ? null : season.value as Season);
+  season.onchange = turn; turn();
+
   /* the sky outside */
   const kind = $<HTMLSelectElement>("#kind"), hour = $<HTMLSelectElement>("#hour"), says = $("#sky summary"), note = $("#sky-note");
   let outside: { w: Weather; name: string } | null = null;
@@ -184,6 +191,7 @@ async function start() {
   const saver = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
   if (!saver) placeFromTimeZone().then(async (p) => {
     if (!p) throw Error("No city in the time zone");
+    latitude = p.latitude; turn();
     outside = { w: await currentWeather(p), name: p.name };
     note.textContent = say(`Live weather for ${p.name}, the city your time zone names. From Open-Meteo.`, `Météo en direct pour ${p.name}, la ville que nomme votre fuseau horaire. Source : Open-Meteo.`);
     sky();
