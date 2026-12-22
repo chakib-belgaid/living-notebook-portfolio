@@ -90,6 +90,7 @@ Everything is in `world/`. It reuses the paper kit, models and fennec from `book
 | `llms.txt` | The site for language models. New pages and projects are added to it |
 | `main.ts` | Scrolling, the panel, flight controls, music, carbon |
 | `season.ts` | Which season it is; `ink.ts` paints it |
+| `art/` | The torn edge, paint rim and grain of every card, drawn by `dev/torn-edges.mjs` |
 | `yours.ts` | The sky note and "Make the valley yours": hour, weather, season, reset |
 
 Checking on a slow machine: `world.advance(seconds)` in the console steps time without drawing.
