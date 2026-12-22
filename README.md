@@ -64,6 +64,8 @@ npm run article -- clean            # after the merge: removes the folder and th
 
 The draft stays on your machine until `publish`, because this repository is public. Merging the pull request puts the article online. `npm run article -- check` runs what CI runs, and names the figures that scroll sideways on a phone. Articles don't change the version in `package.json`: that counts as code, and would run the full tests.
 
+Agents that write one follow [skills/write-article](skills/write-article/SKILL.md): the voice, the shape, what a claim needs, and figures that fit a phone.
+
 An article that brings its own pictures is a folder with an `index.mdx`. An SVG imported there can use the page's own colors, such as `var(--ink)` and `var(--coral)`; see `world/writing/rattle-zlib-tokens`.
 
 **A case study** opens on its town, first in pencil, and the paint runs in along the valley's own roots without loading any 3D. After a town changes, `npm run town-pictures -- <address> [slug]` paints it again. Each page has one thing to try (`Guess.astro`, `Meter.astro`, `Token.astro`), and long lists fold away at the end. The tests compare the figures and links of the two languages. Link it from its project's file.
