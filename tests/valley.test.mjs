@@ -149,6 +149,20 @@ test('the boat slows down at a town, and the paint gathers speed', () => valley(
   assert.ok(open.length > 10 && Math.min(...open) > 21 && Math.max(...open) < 27, `one pace: ${open.map(v => v.toFixed(1))}`);
 }));
 
+test('a town starts to paint when its card appears, also for a boat that stops short of it', () => valley(browser, '/?lang=en', {}, async page => {
+  // Looks twenty times a second: when does the card show, and when is there paint?
+  const visit = (stop, town) => page.evaluate(([f, town]) => {
+    scrollTo({ top: f * (document.body.scrollHeight - innerHeight), behavior: 'instant' }); dispatchEvent(new Event('scroll')); let card = -1, paint = -1;
+    for (let i = 0; i < 160; i++) { window.world.advance(0.05); const now = window.world.state(); if (card < 0 && now.place === town && document.documentElement.classList.contains('peek')) card = i; if (paint < 0 && now.awake[town] > 0) paint = i; }
+    return { card, paint };
+  }, [stop / 7, town]);
+  for (const [stop, town] of [[0.8, 0], [2, 1]]) {
+    const { card, paint } = await visit(stop, town);
+    // The first hundredth of the paint takes a few looks to show.
+    assert.ok(card >= 0 && paint >= card && paint - card <= 6, `stop ${stop}: card at ${card}, paint at ${paint}`);
+  }
+}));
+
 test('Reset washes the painting off, and it starts again where the visitor is', () => valley(browser, '/?lang=en', {}, async (page, world) => {
   await world.paddle(1, 8); await world.paddle(2, 9); assert.equal(await world.awake(), 2); const was = await world.state();
   await page.click('#yours summary'); await page.click('#wash'); assert.equal(await page.textContent('#awake'), '0 of 7 towns awake'); await page.keyboard.press('Escape'); assert.equal(await world.awake(), 0, 'all seven sleep again'); await world.wait(1.8);

@@ -29,7 +29,7 @@ async function start() {
   root.classList.add("live", "opening");
   void getComputedStyle($("#pages")).visibility;
   root.classList.remove("opening");
-  let world: ReturnType<typeof openWorld>, still = reduced.matches, mode: Mode = "canoe", back: HTMLElement | null = null, here = -1, roof = 118, awake = (_town: number) => {}, hours = (_night: boolean) => {}, yours: ReturnType<typeof makeYours> | null = null, settle = () => {}, trail: ReturnType<typeof openTrail> | null = null;
+  let world: ReturnType<typeof openWorld>, still = reduced.matches, mode: Mode = "canoe", back: HTMLElement | null = null, here = -1, stopped = false, roof = 118, awake = (_town: number) => {}, hours = (_night: boolean) => {}, yours: ReturnType<typeof makeYours> | null = null, settle = () => {}, trail: ReturnType<typeof openTrail> | null = null;
   const pins = new Map<string, HTMLAnchorElement>(), pinBox = $("#pins"), place = $("#place");
   const count = () => { if (trail) yours?.awake(trail.awake(), towns.length); };
   try {
@@ -52,7 +52,8 @@ async function start() {
           el.style.transform = `translate(-50%, -100%) translate(${Math.round(x)}px, ${Math.round(y)}px)`;
         }
       },
-      onPlace(n) { here = n; if (n >= 0) place.textContent = named[n]; place.classList.toggle("on", n >= 0); settle(); },
+      onPlace(n) { here = n; if (n >= 0) place.textContent = named[n]; place.classList.toggle("on", n >= 0); stopped = false; if (n < 0) settle(); },
+      onStay() { stopped = true; settle(); },
       onWake(n) { awake(n); trail?.wake(n); count(); },
       onHour(h, night) { yours?.hour(h); root.classList.toggle("night", night); hours(night); },
     });
@@ -77,7 +78,7 @@ async function start() {
   function rise(on: boolean) {
     if (on === risen()) return;
     root.classList.toggle("high", on); world.rise(on); $("#finish").inert = !on;
-    if (on) { root.classList.remove("peek"); $("#finish h2").focus({ preventScroll: true }); } else settle();
+    if (on) { root.classList.remove("peek"); $("#finish h2").focus({ preventScroll: true }); } else setTimeout(settle, still ? 0 : 450);
   }
   $("#finish").inert = true;
   trail = openTrail($("#trail"), named, { go(n) { if (location.hash) close(); if (mode === "wings") swap.click(); travel(progressOf(n)); }, finish() { if (location.hash) close(); rise(true); } });
@@ -87,11 +88,11 @@ async function start() {
 
   /* the glass panel: a short look at the town you are in, or its full page */
   const sheet = $("#pages"), show = $("#show"), reading = () => root.classList.contains("reading");
-  let quiet = false, wait = 0;
+  let quiet = false;
   try { quiet = sessionStorage.getItem("notes") === "hidden"; } catch { /* storage can be off */ }
   const turnTo = (id: string) => { for (const p of pageIds) $("#" + p).classList.toggle("here", p === id); };
   function glance() {
-    const on = here >= 0 && !reading() && !risen() && root.classList.contains("moving");
+    const on = here >= 0 && stopped && !reading() && !risen() && root.classList.contains("moving");
     root.classList.toggle("peek", on && !quiet); show.classList.toggle("on", on && quiet); world.peek(on && !quiet);
     roof = 118;
     if (!on) return;
@@ -99,8 +100,7 @@ async function start() {
     // On a phone the panel sits on top, so labels stay below it.
     if (!quiet && innerWidth < 900) roof = sheet.offsetTop + sheet.offsetHeight + 48;
   }
-  // Wait until the traveller has actually stopped by.
-  settle = () => { clearTimeout(wait); if (here < 0) glance(); else wait = window.setTimeout(glance, still ? 0 : 450); };
+  settle = glance;
   const hush = (v: boolean) => { quiet = v; try { sessionStorage.setItem("notes", v ? "hidden" : "shown"); } catch { /* fine */ } glance(); (v ? show : $("#hide")).focus({ preventScroll: true }); };
   $("#hide").onclick = () => hush(true);
   show.onclick = () => hush(false);

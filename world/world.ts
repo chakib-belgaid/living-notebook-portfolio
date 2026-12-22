@@ -8,14 +8,14 @@ import type { Weather } from "../src/weather";
 import { along, at, bounds, dry, heading, height, LENGTH, nearestOnRiver, OFF, paintAt, painted, progressAt, START, towns } from "./ground";
 import { easel, ink, inked } from "./ink";
 import type { Arrival } from "./places";
-import { clockAt, flow, recall, rinse, wash } from "./roots";
+import { clockAt, flow, NEAR, recall, rinse, wash } from "./roots";
 import { seasons, type Season } from "./season";
 import { paintAir, paintSky } from "./sky";
 import { buildWorld, type Living } from "./towns";
 
 export type Mode = "canoe" | "wings";
 export type Pin = { id: string; x: number; y: number; show: boolean };
-type Options = { still: boolean; arrivals: Arrival[]; onPins: (pins: Pin[]) => void; onPlace: (town: number) => void; onWake: (town: number) => void; onHour: (hour: number, night: boolean) => void };
+type Options = { still: boolean; arrivals: Arrival[]; onPins: (pins: Pin[]) => void; onPlace: (town: number) => void; onStay: () => void; onWake: (town: number) => void; onHour: (hour: number, night: boolean) => void };
 /** Seconds for a whole day and night. */
 const DAY = 240;
 /** And for one season, when the whole year goes by. */
@@ -74,7 +74,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
   const locals = world.residents.map((q) => { const f = foldFennec(scene); dress(f.root); let long = 0; const legs = q.path.slice(1).map((p, i) => { const l = p.distanceTo(q.path[i]); long += l; return l; }); return { ...q, f, legs, long }; });
   /** Units a second for the boat. */
   const PACE = 24;
-  let mode: Mode = "canoe", still = opts.still, time = 0, target = 0, s = START, drift = 0, row = PACE, washing = false, open: Living | null = null, place = -2, peek = false;
+  let mode: Mode = "canoe", still = opts.still, time = 0, target = 0, s = START, drift = 0, row = PACE, washing = false, open: Living | null = null, place = -2, stay = -1, stayed = 0, peek = false;
   const fly = { x: 0, z: 0, yaw: Math.PI, v: 0, spin: 0 }, steer = { x: 0, y: 0, on: false }, keys = new Set<string>();
   type Seat = { fold: Fold; at: T.Vector3; turn: number; tilt: number; size: number };
   const boat = (): Seat => { const p = at(s), d = heading(s), rock = 0.03 + ink.uWind.value * 0.014; return { fold: "canoe", at: p.setY(-0.1 + 0.03 * Math.sin(time * 1.4)), turn: Math.atan2(d.x, d.z), tilt: rock * Math.sin(time * 1.1), size: 0.92 }; };
@@ -143,7 +143,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     }
     if (mode === "wings") paintAt(p.x, p.z, 3.2, wet);
     // The roots breathe: they run, then rest.
-    flow(p.x, p.z, mode === "canoe" ? s : null, dt * (0.85 + 0.3 * Math.sin(time * 1.15) ** 2), now, high);
+    flow(p.x, p.z, mode === "canoe" ? s : null, stay, dt * (0.85 + 0.3 * Math.sin(time * 1.15) ** 2), now, high);
     towns.forEach((v, i) => {
       show[i] = clamp(clockAt(v.s) / 11); ink.uTown.value[i] = show[i];
       if (show[i] > 0.22 && !called[i]) { called[i] = true; opts.onWake(i); }
@@ -235,8 +235,10 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
     if (!quiet) picture.draw(scene, camera);
 
     let here = -1;
-    towns.forEach((v, i) => { if (mode === "canoe" ? Math.abs(s - v.s) < 7 : Math.hypot(fly.x - v.centre.x, fly.z - v.centre.z) < 11) here = i; });
-    if (here !== place) { place = here; opts.onPlace(here); }
+    towns.forEach((v, i) => { if (mode === "canoe" ? Math.abs(s - v.s) < NEAR : Math.hypot(fly.x - v.centre.x, fly.z - v.centre.z) < 11) here = i; });
+    if (here !== place) { place = here; stay = -1; stayed = 0; opts.onPlace(here); }
+    // Once the traveller has actually stopped by, the town's card and its paint start together.
+    if (here >= 0 && stay < 0 && (still || (stayed += dt) >= 0.45)) { stay = here; opts.onStay(); wake(); }
     opts.onPins(world.living.map((l) => { v3.copy(l.at).setY(l.at.y + l.pin).project(camera); return { id: l.id, x: ((v3.x + 1) / 2) * W, y: ((1 - v3.y) / 2) * H, show: Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1 && !open && !high && l.town === here && v3.z < 1 && show[l.town] > 0.4 }; }));
   }
 
