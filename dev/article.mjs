@@ -4,8 +4,7 @@
 //   npm run article -- publish          no longer a draft: card, checks, push, pull request
 //   npm run article -- clean            removes the worktrees of merged articles
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { fileURLToPath } from "node:url";
 import { slugOf, today } from "../world/slug.mjs";
@@ -29,12 +28,13 @@ const ofArticle = (path) => /^world\/(writing\/|public\/assets\/social\/writing-
 
 /** The text of a draft as it goes out: dated today, without its draft line. A page that is out already stays as it is. */
 export function ready(text, date) {
-  const [head] = text.match(/^---\n[\s\S]*?\n---\n/) ?? [];
+  const [head] = text.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n/) ?? [];
   if (!head) throw Error("The article doesn't open with its title, description and date between two lines of ---.");
   if (/^description: "One or two sentences on what it says\."$/m.test(head)) throw Error("The description is still the one it came with.");
   if (["", "Start here."].includes(text.slice(head.length).trim())) throw Error("The article is still empty.");
-  if (!/^draft: true\b.*\n/m.test(head)) return text;
-  return head.replace(/^draft: true\b.*\n/m, "").replace(/^date: .*$/m, `date: ${date}`) + text.slice(head.length);
+  const flag = /^draft[ \t]*:[ \t]+(?:true|True|TRUE)[ \t]*(?:#.*)?\r?\n/m;
+  if (!flag.test(head)) return text;
+  return head.replace(flag, "").replace(/^date[ \t]*:[ \t]+.*$/m, `date: ${date}`) + text.slice(head.length);
 }
 /** The title as written in the front matter, with or without quotes. */
 export function titleOf(text) {
@@ -58,11 +58,18 @@ function start(title) {
 const freePort = () => new Promise((go, no) => { const s = createServer().once("error", no).listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => go(port)); }); });
 /** The article of this branch, if it is an article's. */
 const current = () => ask("git", ["branch", "--show-current"]).match(/^post\/(.+)$/)?.[1];
-async function check() {
-  // A build leaves drafts out, so the one being written is named: otherwise nothing here would look at it.
-  const slug = current();
-  run("npm", ["run", "build", "--silent"], undefined, slug && { DRAFT: slug });
+function build(slug, { preview = false } = {}) {
+  // Only a standalone check can include a draft. Publish must see the page as it goes live.
+  run("npm", ["run", "build", "--silent"], undefined, { DRAFT: preview ? slug : undefined, FOLDER: undefined });
   if (slug && !existsSync(`dist/writing/${slug}/index.html`)) throw Error(`The build has no /writing/${slug}/, so there is nothing to check.`);
+}
+
+async function check() {
+  build(current(), { preview: true });
+  await testPages();
+}
+
+async function testPages() {
   const port = await freePort(), server = spawn(process.execPath, ["dev/serve.mjs", "--port", port], { stdio: ["ignore", "pipe", "inherit"] });
   try {
     await new Promise((go, no) => { server.stdout.once("data", go); server.once("exit", () => no(Error("The preview didn't start."))); });
@@ -76,19 +83,35 @@ async function publish() {
   if (!slug) throw Error(`This is ${branch || "no branch"}, not an article's. Go to its folder first.`);
   const file = homes(slug).find((f) => existsSync(f)), card = `world/public/assets/social/writing-${slug}.jpg`;
   if (!file) throw Error(`No article in world/writing is called ${slug}, as the branch is.`);
-  const changed = ask("git", ["status", "--porcelain", "--untracked-files=all", "--no-renames"]).split("\n").filter(Boolean).map((l) => l.slice(3).replace(/^"|"$/g, ""));
+  const changed = ask("git", ["status", "--porcelain", "-z", "--untracked-files=all", "--no-renames"]).split("\0").filter(Boolean).map((l) => l.slice(3));
   const strays = changed.filter((f) => !ofArticle(f));
   if (strays.length) throw Error(`These aren't part of the article. Commit them or put them back first:\n  ${strays.join("\n  ")}`);
-  const draft = await readFile(file, "utf8"), text = ready(draft, today()), title = titleOf(text);
-  let passed = false;
+  // Only folder articles bring their own pictures. Other drafts can share this worktree.
+  const folder = `world/writing/${slug}/`;
+  const pictures = changed.filter((f) => file.startsWith(folder) && f.startsWith(folder) && /\.(avif|gif|jpe?g|png|svg|webp)$/i.test(f));
+  const paths = [file, ...pictures, card];
+  function checkIndex() {
+    const staged = ask("git", ["diff", "--cached", "--name-only", "--no-renames", "-z"]).split("\0");
+    const other = staged.filter((f) => f && !paths.includes(f));
+    if (other.length) throw Error(`Unrelated files are staged. Unstage them before publishing:\n  ${other.join("\n  ")}`);
+  }
+  checkIndex();
+  const draft = readFileSync(file, "utf8"), text = ready(draft, today()), title = titleOf(text);
+  const unchanged = () => existsSync(file) && readFileSync(file, "utf8") === text;
+  if (text !== draft) writeFileSync(file, text);
   try {
-    if (text !== draft) await writeFile(file, text);
-    run("npm", ["run", "build", "--silent"]);
+    build(slug);
     run(process.execPath, ["dev/share-cards.mjs", slug]);
-    await check(); passed = true;
-  } finally { if (!passed && text !== draft) await writeFile(file, draft); }
-  ask("git", ["add", "--", "world/writing", card]);
-  if (ask("git", ["diff", "--cached", "--name-only"])) ask("git", ["commit", "-m", `add [writing]: ${title}`]);
+    build(slug);
+    await testPages();
+    checkIndex();
+  } catch (error) {
+    if (text !== draft && unchanged()) writeFileSync(file, draft);
+    throw error;
+  }
+  if (!unchanged()) throw Error(`${file} changed during the checks. Your edits are still local. Run publish again to check them.`);
+  ask("git", ["--literal-pathspecs", "add", "--", ...paths]);
+  if (ask("git", ["diff", "--cached", "--name-only"])) ask("git", ["--literal-pathspecs", "commit", "--only", "-m", `add [writing]: ${title}`, "--", ...paths]);
   const code = ask("git", ["diff", "--name-only", "origin/main...HEAD"]).split("\n").filter((f) => f && !ofArticle(f));
   if (code.length) console.log(`\nThe full tests will run too, because of:\n  ${code.join("\n  ")}`);
   run("git", ["push", "--set-upstream", "origin", branch]);

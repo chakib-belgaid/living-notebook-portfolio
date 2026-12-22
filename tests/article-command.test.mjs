@@ -12,6 +12,10 @@ test('a draft goes out dated, and only its draft line leaves', () => {
   assert.equal(out, draft(body).replace('draft: true\n---', '---').replace('2026-01-01', '2026-12-22'));
   assert.equal(ready(out, '2027-01-01'), out, 'a page that is out keeps its date');
 });
+test('valid YAML spacing and a comment still mark a draft for publication', () => {
+  const text = draft('Text.').replace('draft: true', 'draft:  true  # still editing');
+  assert.equal(ready(text, '2026-12-22'), draft('Text.').replace('draft: true\n', '').replace('2026-01-01', '2026-12-22'));
+});
 test('what is still empty stays a draft', () => {
   assert.throws(() => ready(draft('Start here.'), '2026-12-22'), /empty/);
   assert.throws(() => ready(draft('Text.', 'One or two sentences on what it says.'), '2026-12-22'), /description/);
