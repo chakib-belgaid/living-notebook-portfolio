@@ -158,6 +158,8 @@ button:hover, footer summary:hover { background: var(--page); }
 }
 /* On a short phone the cloud sits beside the dock, clear of the cards. The weather stays in the sprout's panel. */
 @media (max-width: 899.98px) and (max-height: 620px) { #dock > #sky-note { display: none; } .live:not(.flying) #cost { bottom: calc(46px + var(--steps)); right: 2px; } .live #cost summary { width: 98px; height: 50px; } #cost summary span { top: 18px; } }
+/* On the narrowest phones the town's name has the button to itself. "Next" is still read aloud. */
+@media (max-width: 374.98px) { .steps b i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 @media (max-width: 359.98px) { .steps button { font-size: 14px; } .steps .next { gap: 5px; padding-inline: 8px; } .steps .prev { width: 46px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 /* Between a tablet and a desk, the CV and the other language move into Places. */
