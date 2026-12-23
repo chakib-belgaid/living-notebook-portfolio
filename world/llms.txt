@@ -15,6 +15,7 @@ The portfolio does not make general cross-device battery, thermal, or TTS voice-
 ## Portfolio
 
 - [Homepage](https://chakibbelgaid.com/) ([French](https://chakibbelgaid.com/fr/)): the valley and its seven towns.
+- [Map](https://chakibbelgaid.com/map/) ([French](https://chakibbelgaid.com/fr/map/)): the whole valley on one painted picture, with a line per project.
 - [Wattch](https://chakibbelgaid.com/#wattch) and [pyRAPL and pyJoules](https://chakibbelgaid.com/#pyjoules): software energy measurement; the observatory.
 - [Whisperbook](https://chakibbelgaid.com/#whisperbook) and [phone experiments](https://chakibbelgaid.com/#decoding): on-device audiobooks on Android; the town of books.
 - [BP Log](https://chakibbelgaid.com/#bplog): blood-pressure display reading from a photo, offline; the reading garden.

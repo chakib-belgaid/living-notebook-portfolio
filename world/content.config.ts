@@ -43,6 +43,8 @@ const words = z.object({
   /** Only when the name isn't the same in both languages. */
   name: z.string().optional(),
   ask: z.string(),
+  /** What it does, in a few words, for the map. Projects without it are listed under the map. */
+  short: z.string().optional(),
   text: z.string(),
   /** What the figure above it counts. */
   figure: z.string().optional(),

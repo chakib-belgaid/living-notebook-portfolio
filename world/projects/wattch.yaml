@@ -9,6 +9,7 @@ next: leastward
 
 en:
   ask: What does software cost to run?
+  short: "Measures the energy your code uses, without root."
   text: |
     One small daemon holds the privilege to read the hardware’s energy counters. Your code, tests and profiler never run as root, and every raw trace can be replayed.
   honest: "**Still missing:** a reproducible overhead benchmark against a native reader. The Rust code was written with AI assistance."
@@ -19,6 +20,7 @@ en:
 
 fr:
   ask: Que coûte un logiciel quand il tourne ?
+  short: "Mesure l’énergie de votre code, sans droits root."
   text: |
     Un petit démon détient seul le droit de lire les compteurs d’énergie du matériel. Votre code, vos tests et votre profileur ne tournent jamais en root, et chaque trace brute peut être rejouée.
   honest: "**Il manque encore :** une mesure reproductible du surcoût face à un lecteur natif. Le code Rust a été écrit avec l’aide de l’IA."

@@ -71,7 +71,7 @@ test('the French says the same: same figures, links and steps', () => {
   // 98.6 and 98,6 are the same number, and so are 2,628 and 2 628.
   const numbers = (s, comma) => (visible(s).replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/&#\w+;/g, ' ').replace(comma ? /(?<=\d)[\u202f\u00a0](?=\d{3})/g : /(?<=\d),(?=\d{3})/g, '').replace(comma ? /(?<=\d),(?=\d)/g : /$^/, '.').match(/\d+(\.\d+)*/g) ?? []).toSorted();
   const count = (s, tag) => all(visible(s), new RegExp(`<(${tag})[ >]`, 'g')).length, out = s => all(visible(s), /href="(https?:[^"]+)"/g);
-  for (const path of ['/', ...studies.map(s => `/work/${s}/`)]) {
+  for (const path of ['/', '/map/', ...studies.map(s => `/work/${s}/`)]) {
     const en = html.get(path), fr = html.get('/fr' + path);
     assert.deepEqual(numbers(fr, true), numbers(en, false), path);
     assert.deepEqual(out(fr), out(en), path);
@@ -79,12 +79,13 @@ test('the French says the same: same figures, links and steps', () => {
   }
 });
 
-test('every project is in Places, in llms.txt and next to its neighbours', async () => {
+test('every project is in Places, on the map, in llms.txt and next to its neighbours', async () => {
   const llms = await read('/llms.txt');
   for (const path of ['/', '/fr/']) {
     const text = html.get(path), nav = text.slice(text.indexOf('id="places"'), text.indexOf('</nav>')), ids = all(text, /<article id="([^"]+)"/g);
     assert.ok(ids.length >= 13); assert.equal(new Set(ids).size, ids.length, 'no name is used twice');
     assert.deepEqual(all(nav, /href="#([^"]+)"/g).toSorted(), ids.toSorted(), path);
+    const map = html.get(`${path}map/`); for (const id of ids) if (id !== 'notebook') assert.ok(all(map, /<a href="\/(?:fr\/)?#([^"]+)"/g).includes(id), `${id} is on ${path}map/, or listed under it`);
     for (const id of ids) if (id !== 'notebook') assert.ok(llms.includes(`${site}/#${id}`), `${id} is in llms.txt`);
   }
 });

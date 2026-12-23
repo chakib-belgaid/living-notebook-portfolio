@@ -10,6 +10,7 @@ next: whisperbook
 
 en:
   ask: Who decides what an agent may do?
+  short: "Keeps AI agents within their rights."
   text: |
     An agent carries a signed token. It can pass on fewer rights than it holds, never more, and the server checks before the tool runs. That is why each gate here is narrower than the last.
 
@@ -22,6 +23,7 @@ en:
 
 fr:
   ask: Qui décide de ce qu’un agent peut faire ?
+  short: "Garde les agents IA dans leurs droits."
   text: |
     Un agent porte un jeton signé. Il peut transmettre moins de droits qu’il n’en a, jamais plus, et le serveur vérifie avant que l’outil ne s’exécute. C’est pour cela que chaque porte est ici plus étroite que la précédente.
 

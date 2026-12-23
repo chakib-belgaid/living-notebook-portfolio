@@ -8,6 +8,7 @@ next: areobot
 
 en:
   ask: Can a photo save some typing?
+  short: "Reads a blood-pressure monitor from a photo."
   text: |
     It reads a blood-pressure monitor from a photo, offline, with a 54 KB network and no ML library. You check the values before they are saved.
   figure: of 55 photos of one monitor read in full, up from 40%.
@@ -19,6 +20,7 @@ en:
 
 fr:
   ask: Une photo peut-elle éviter de tout recopier ?
+  short: "Lit un tensiomètre à partir d’une photo."
   text: |
     Il lit un tensiomètre à partir d’une photo, hors ligne, avec un réseau de 54 Ko et sans bibliothèque d’apprentissage automatique. Vous vérifiez les valeurs avant de les enregistrer.
   figure: des 55 photos d’un même tensiomètre lues en entier, contre 40 % au départ.

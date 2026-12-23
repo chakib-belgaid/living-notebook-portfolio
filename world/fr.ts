@@ -81,6 +81,12 @@ const words: Record<string, string> = {
   "All the writing": "Tous les écrits (en anglais)",
   "Have a strange constraint? Send it over.": "Une contrainte étrange ? Envoyez-la-moi.", "Also here: loose pages": "Ici aussi : feuilles volantes", "I like problems where the obvious answer is too big, too costly or not allowed.": "J’aime les problèmes où la réponse évidente est trop grosse, trop chère ou interdite.",
 
+  /* the map */
+  Map: "Carte", "The whole map": "Toute la carte", "Short on time?": "Peu de temps ?", "See the whole valley on one map": "Toute la vallée tient sur une carte",
+  "The whole valley, already painted.": "Toute la vallée, déjà peinte.", "Energy, local AI, agents and games, on one map. Pick a name to read more.": "Énergie, IA locale, agents et jeux, sur une seule carte. Choisissez un nom pour en lire plus.", Email: "E-mail",
+  "The whole valley from above, painted in watercolor: seven small towns along a winding blue river.": "Toute la vallée vue d’en haut, à l’aquarelle : sept petits villages le long d’une rivière bleue et sinueuse.",
+  "Case studies": "Études de cas", "Also in the valley": "Aussi dans la vallée",
+
   /* case studies: naming who speaks */
   "Try it: Mr. or Mrs. Bennet?": "À vous : M. ou Mme Bennet ?", "Six lines from the first chapter of": "Six répliques du premier chapitre d’", ", without their “he said”. Name the speaker, or leave the line unknown.": ", sans leur « dit-il ». Nommez qui parle, ou laissez la réplique inconnue.",
   "“You want to tell me, and I have no objection to hearing it.”": "« Vous voulez me le dire, et je n’ai rien contre l’idée de l’entendre. »", "“What is his name?”": "« Comment s’appelle-t-il ? »", "“Is he married or single?”": "« Est-il marié ou célibataire ? »", "“What a fine thing for our girls!”": "« Quelle belle affaire pour nos filles ! »", "“How so? how can it affect them?”": "« Comment cela ? En quoi cela les concerne-t-il ? »", "“You have no compassion on my poor nerves.”": "« Vous n’avez aucune pitié pour mes pauvres nerfs. »",
@@ -121,7 +127,7 @@ export function french(html: string) {
   const translate = (html: string) => html.split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<(\w+)[^>]*\slang="en"[^>]*>[\s\S]*?<\/\2>)/).filter((_, i) => i % 3 !== 2).map((part, i) => i % 2 ? part : part
     .replace(/(^|>)([^<>]+)(?=<|$)/g, (_, open: string, text: string) => open + put(text))
     .replace(/((?:aria-label|title|alt)=")([^"]+)"/g, (_, open: string, text: string) => `${open}${put(text)}"`)
-    .replace(/href="\/(?=["#]|work\/)/g, 'href="/fr/').replace(/(product-engineer-)en\.pdf/g, "$1fr.pdf")).join("");
+    .replace(/href="\/(?=["#]|work\/|map\/)/g, 'href="/fr/').replace(/(product-engineer-)en\.pdf/g, "$1fr.pdf")).join("");
   // What a project says in its own file is French already. Only its spaces are set.
   const out = html.split(/<!--fr-->([\s\S]*?)<!--\/fr-->/).map((part, i) => i % 2 ? part.replace(/(^|>)([^<>]+)/g, (_, open: string, text: string) => open + tight(text)) : translate(part)).join("");
   if (missing.size) throw new Error(`Without a French translation in world/fr.ts (or, for a project, in its own file as { en: …, fr: … }):\n  ${[...missing].join("\n  ")}`);
