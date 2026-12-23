@@ -1,0 +1,26 @@
+/* The map: one painted picture with the essentials written on it. On a phone
+   the river runs down the page, on a wide screen across it. */
+.atlas { max-width: none; padding-inline: 0; } .defs { position: absolute; width: 0; height: 0; }
+.map, .sheet { position: relative; } .map { max-width: 640px; margin: auto; } .sheet { container-type: inline-size; }
+.map img { display: block; width: 100%; height: auto; }
+.legend { padding: 10px 16px 14px; } .legend h1 { font-size: 31px; margin-bottom: 8px; } .legend p { margin: 0; font-size: 17px; line-height: 1.4; }
+.atlas .links { display: flex; flex-wrap: wrap; gap: 0 20px; font: 15px/1.4 var(--sans); } .atlas .links a { padding: 11px 0; }
+.map ol { margin: 0; padding: 0; list-style: none; }
+.spot { position: absolute; left: var(--tx); top: var(--ty); width: 20%; aspect-ratio: 1; margin: -10%; border-radius: 48% 52% 46% 54% / 54% 47% 53% 46%; } li:hover > .spot { box-shadow: 0 0 0 2px var(--page), 0 0 0 4px var(--coral); }
+/* The labels of the valley, held a little more firmly: there is paint right behind them. Their size follows the map's,
+   and the lettering is the site's own, so they fit the same way on every device. */
+.label { position: absolute; left: var(--tl); top: var(--tt); max-width: var(--tw); background: color-mix(in srgb, var(--page) 88%, transparent); border-radius: 15px 20px 14px 18px / 19px 14px 20px 15px; font: clamp(11.5px, 3.55cqw, 18px)/1.18 var(--serif); }
+.label a { display: block; padding: 0.5em 0.7em 0.6em; text-decoration: none; } .label a + a { padding-top: 0.1em; }
+.label b { display: block; font-weight: 600; font-size: 1.06em; line-height: 1.2; } .label a:hover b { text-decoration: underline; text-decoration-color: var(--coral); text-decoration-thickness: 2px; } .label span { display: block; text-wrap: balance; } .label span b { display: inline; font: inherit; font-weight: 700; color: var(--coral); }
+.atlas .more { display: grid; gap: 30px 44px; max-width: 1080px; margin: 30px auto 0; padding: 0 clamp(16px, 3vw, 38px); font-size: 17px; line-height: 1.4; }
+.more h2 { margin: 0 0 6px; font-size: 23px; } .more ul { margin: 0; padding: 0; list-style: none; } .more li { padding: 5px 0; } .more a { text-decoration-color: var(--coral); } .more b { font-weight: 600; } .more span { display: block; font-style: italic; color: var(--soft); }
+@media (min-width: 720px) { .atlas .more { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1080px) {
+  body:has(.atlas) > header { max-width: 1800px; }
+  /* As large as the screen allows with the whole valley still in view. */
+  .map { max-width: clamp(1060px, (100svh - 84px) * 1.76, 1800px); }
+  .spot { left: var(--wx); top: var(--wy); width: 9%; margin: -4.5%; } .label { left: var(--wl); top: var(--wt); max-width: var(--ww); font-size: clamp(14.5px, 1.24cqw, 20px); line-height: 1.25; }
+  .legend { position: absolute; z-index: 1; left: 1.8%; top: 3.6%; width: 25%; min-width: 290px; padding: 18px 24px 8px; } .legend h1 { font-size: clamp(27px, 2.5vw, 36px); } .legend .links a { padding: 7px 0; }
+  .legend { background: url(art/rim-top.svg) top left repeat-x, url(art/rim-right.svg) top right repeat-y, url(art/rim-bottom.svg) bottom right repeat-x, url(art/rim-left.svg) bottom left repeat-y, url(art/grain.svg), color-mix(in srgb, var(--page) 91%, transparent);
+    mask: url(art/torn-top.svg) top left repeat-x, url(art/torn-right.svg) top right repeat-y, url(art/torn-bottom.svg) bottom right repeat-x, url(art/torn-left.svg) bottom left repeat-y; mask-composite: intersect; border-radius: 17px 11px 19px 12px / 12px 18px 11px 17px; }
+}

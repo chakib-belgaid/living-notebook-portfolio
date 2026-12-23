@@ -8,6 +8,7 @@ next: wattch
 
 en:
   ask: What if the constraint were the game?
+  short: "A pop-up book you play."
   text: |
     A 3D pop-up book you play. You have one red sheet to get a paper fox home, and a new shape costs you the old one. The sheet you are traveling on came from there.
   caption: A new shape costs you the one you had.
@@ -17,6 +18,7 @@ en:
 
 fr:
   ask: Et si la contrainte était le jeu ?
+  short: "Un livre pop-up auquel on joue."
   text: |
     Un livre pop-up en 3D auquel on joue. Vous avez une feuille rouge pour ramener un renard de papier chez lui, et chaque nouvelle forme vous coûte l’ancienne. La feuille sur laquelle vous voyagez vient de là.
   caption: Une nouvelle forme vous coûte celle que vous aviez.

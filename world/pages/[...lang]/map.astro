@@ -1,0 +1,73 @@
+---
+// The valley for someone who reads diagonally: already painted, seen from
+// above, with the essentials written on it. No 3D and no script.
+// Pictures: dev/map-pictures.mjs.
+import "../../map.css";
+import French from "../../French.astro";
+import Name from "../../Name.astro";
+import Page from "../../Page.astro";
+import wide from "../../art/map-wide.webp";
+import wideNight from "../../art/map-wide-night.webp";
+import tall from "../../art/map-tall.webp";
+import tallNight from "../../art/map-tall-night.webp";
+import { light } from "../../diagram";
+import { places } from "../../places";
+import { pages, projects, studies } from "../../posts";
+export const getStaticPaths = () => [{ params: { lang: undefined } }, { params: { lang: "fr" } }];
+/** For each town, on the wide picture and then on the tall one: where it is, and where its label goes (left, top, width). All in %. */
+const spots = [
+  { wide: [[14, 65], [2, 75.5, 17]], tall: [[35, 17], [56.5, 2, 42]] },
+  { wide: [[31, 88], [39, 84.5, 16]], tall: [[12, 31], [27, 26, 35]] },
+  { wide: [[48, 57], [47.5, 66, 16]], tall: [[42, 46], [3.5, 45, 33]] },
+  { wide: [[45, 19], [51, 3.5, 16]], tall: [[87, 42], [63.5, 26, 35]] },
+  { wide: [[71, 42], [69.5, 12, 14]], tall: [[60, 69], [71, 63.5, 28]] },
+  { wide: [[81, 74], [79, 87, 17]], tall: [[22, 78], [35.5, 77.5, 35]] },
+  { wide: [[92, 38], [84, 12, 15]], tall: [[66, 94], [5, 90, 50]] },
+];
+/** The numbers of a picture as CSS variables: --wx, --wy for the town, --wl, --wt, --ww for its label. */
+const vars = (k: string, [[x, y], [l, t, w]]: number[][]) => Object.entries({ x, y, l, t, w }).map(([n, v]) => `--${k}${n}:${v}%`).join(";");
+const fr = Astro.currentLocale === "fr", base = fr ? "/fr" : "", all = await projects(), cases = await studies(fr ? "fr" : "en"), latest = (await pages()).slice(0, 3);
+/** Marks French that comes from a project's file, for French.astro. */
+const said = (text: string) => fr ? `<!--fr-->${light(text)}<!--/fr-->` : light(text), words = (p: typeof all[number]) => p.data[fr ? "fr" : "en"];
+/** Written on the map: each town's own project, and any other with a "short" line. The rest is listed below. */
+const onMap = places.map((t, stop) => all.filter((p) => p.stop === stop && (p.id === t.id || words(p).short)));
+const others = all.filter((p) => !onMap.flat().includes(p));
+const about = fr
+  ? { title: "La carte de la vallée", description: "Toute la vallée vue d’en haut, déjà peinte : sept villages, un projet chacun, et l’essentiel sur une seule image." }
+  : { title: "The map of the valley", description: "The whole valley from above, already painted: seven towns, a project in each, and the essentials in one picture." };
+---
+<Page {...about} path={`${base}/map/`} share={`/assets/social/map-${fr ? "fr" : "en"}.jpg`} both>
+<main id="text" class="atlas">
+<French>
+  <div class="map">
+    <div class="legend">
+      <h1>The whole valley, already painted.</h1>
+      <p>Energy, local AI, agents and games, on one map. Pick a name to read more.</p>
+      <p class="links"><a href="/resume/chakib-belgaid-product-engineer-en.pdf">CV</a><a href="https://www.linkedin.com/in/chakib-belgaid/">LinkedIn</a><a href="mailto:chakib.belgaid@gmail.com">Email</a></p>
+    </div>
+    <div class="sheet">
+      <picture>
+        <source media="(min-width: 1080px) and (prefers-color-scheme: dark)" srcset={wideNight.src} width={wide.width} height={wide.height} />
+        <source media="(min-width: 1080px)" srcset={wide.src} width={wide.width} height={wide.height} />
+        <source media="(prefers-color-scheme: dark)" srcset={tallNight.src} width={tall.width} height={tall.height} />
+        <img src={tall.src} width={tall.width} height={tall.height} fetchpriority="high" alt="The whole valley from above, painted in watercolor: seven small towns along a winding blue river." />
+      </picture>
+      <ol>
+        {onMap.map((here, i) => <li style={`${vars("w", spots[i].wide)};${vars("t", spots[i].tall)}`}>
+          <a class="spot" href={`/#${places[i].id}`} tabindex="-1" aria-hidden="true"></a>
+          <div class="label">
+            {here.map((p) => <a href={`/#${p.id}`}><b><Name of={p} /></b> <span set:html={said(words(p).short ?? words(p).ask)} /></a>)}
+            {places[i].id === "contact" && <a href="/#contact"><b>Write to me</b> <span>Have a strange constraint? Send it over.</span></a>}
+          </div>
+        </li>)}
+      </ol>
+    </div>
+  </div>
+  <div class="more">
+    <section><h2>Case studies</h2><ul>{cases.map((s) => <li><a href={`/work/${s.slug}/`}><b set:html={said(s.data.title)} /></a> <span set:html={said(s.data.ask)} /></li>)}</ul></section>
+    <section><h2>Also in the valley</h2><ul>{others.map((p) => <li><a href={`/#${p.id}`}><b><Name of={p} /></b></a> <span set:html={said(words(p).ask)} /></li>)}</ul></section>
+    <section><h2>Loose pages</h2><ul>{latest.map((p) => <li><a href={`/writing/${p.id}/`} lang="en">{p.data.title}</a></li>)}<li><a href="/writing/">All the writing</a></li></ul></section>
+  </div>
+</French>
+</main>
+</Page>

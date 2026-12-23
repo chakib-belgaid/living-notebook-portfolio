@@ -32,7 +32,7 @@ async function valley() {
 async function card(name, path, picture, words) {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: "light" });
   await page.goto(base + path);
-  const art = picture ?? await page.evaluate(() => { const t = document.querySelector(".town .paint"); return t ? `<img src="${t.src}" style="object-position: 50% 74%">` : document.querySelector(".sprout").outerHTML + document.querySelector(".defs").outerHTML; });
+  const art = picture ?? await page.evaluate(() => { const t = document.querySelector(".town .paint"), m = document.querySelector(".map img"); return m ? `<img src="${m.currentSrc}" style="object-position: 50% 45%">` : t ? `<img src="${t.src}" style="object-position: 50% 74%">` : document.querySelector(".sprout").outerHTML + document.querySelector(".defs").outerHTML; });
   const [title, line] = words ?? await page.evaluate(() => [document.querySelector("h1").textContent, (document.querySelector(".study .ask") ?? { textContent: "" }).textContent]);
   await page.evaluate(({ art, title, line, post }) => {
     document.documentElement.innerHTML = `<head><style>
@@ -55,6 +55,7 @@ async function card(name, path, picture, words) {
 try {
   const jobs = [];
   if (wanted("home")) jobs.push(valley().then(async (art) => { await card("home-en", "/work/wattch/", art, ["Chakib Belgaid", "Applied AI and product engineer, Ph.D."]); await card("home-fr", "/work/wattch/", art, ["Chakib Belgaid", "Ingénieur IA appliquée et produit, Ph.D."]); }));
+  if (wanted("map")) jobs.push(card("map-en", "/map/", undefined, ["The whole valley, already painted", "Energy, local AI, agents and games on one map"]), card("map-fr", "/fr/map/", undefined, ["Toute la vallée, déjà peinte", "Énergie, IA locale, agents et jeux sur une carte"]));
   for (const s of await readdir(at("../dist/work"))) if (wanted(s)) jobs.push(card(`${s}-en`, `/work/${s}/`), card(`${s}-fr`, `/fr/work/${s}/`));
   for (const e of await readdir(at("../dist/writing"), { withFileTypes: true })) if (e.isDirectory() && wanted(e.name)) jobs.push(card(`writing-${e.name}`, `/writing/${e.name}/`));
   await Promise.all(jobs);

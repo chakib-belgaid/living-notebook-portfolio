@@ -7,12 +7,14 @@ links:
 
 en:
   ask: Can a board game teach a machine patience?
+  short: "A trained Terraforming Mars opponent."
   text: |
     A Terraforming Mars opponent trained over 11,200 games. It runs inside the game’s own server, with no GPU and no outside API.
   caption: The opponent sits where the game already runs.
 
 fr:
   ask: Un jeu de société peut-il apprendre la patience à une machine ?
+  short: "Un adversaire entraîné pour Terraforming Mars."
   text: |
     Un adversaire pour Terraforming Mars, entraîné sur 11 200 parties. Il tourne dans le serveur même du jeu, sans GPU ni API externe.
   caption: L’adversaire s’installe là où le jeu tourne déjà.

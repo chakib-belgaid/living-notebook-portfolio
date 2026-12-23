@@ -24,6 +24,7 @@ npm run dev
 - The world is watercolor and ink. It starts in pencil, and paint grows from the boat like roots: thin branches run across the paper, fork, and thicken until they touch. When a root reaches something, it is built there piece by piece, the project itself first. A town starts at the moment its card appears. `roots.ts` grows the whole tree once, at load.
 - Scrolling paddles the red sheet, folded as a canoe, down a winding river. On a phone, Previous and Next buttons row from town to town, and swiping still works. "Fly freely" refolds it into wings.
 - A small river at the top (bottom on phones) shows which of the seven towns are awake. Waking all seven opens the finished painting from above. The tab remembers the painting, so coming back from a page does not lose it.
+- For whoever is short on time there is a map, at `/map/`: the whole valley from above, already painted, with a line per project written on it. It is one picture and some text, without 3D or scripts. The welcome card and Places lead to it.
 - Each town is built out of its project. Stopping there shows a short note with a diagram, which can be expanded or hidden.
 - A day takes four minutes and starts at the visitor's own hour. The weather is live, from Open-Meteo. So is the season, by the date and the hemisphere: blossom in spring, turning trees in autumn, bare ones and a little snow in winter.
 - The music is the Keeper's Song from Borrowed Shapes, with one part per town. It only plays when asked.
@@ -52,7 +53,7 @@ It asks what you are adding, writes the files as a draft, and says what to do ne
 
 All three also reach the sitemap or `llms.txt`. The build stops, and says why, when a translation, a building or a picture is missing.
 
-**A project** picks a town (`observatory`, `books`, `garden`, `gates`, `quarter`, `valley`, `greenhouse`) and a building from the shelf in `world/places.ts`. The valley finds the freest spot for it. Two to four short steps under `diagram` become a drawing; a file `my-project.svg` next to it replaces that with your own. `world/projects/funecs.yaml` is a full example. To put something new on the shelf, draw it in `world/towns.ts` as `game` does, and add its name in `places.ts`. A new town still has to be designed by hand.
+**A project** picks a town (`observatory`, `books`, `garden`, `gates`, `quarter`, `valley`, `greenhouse`) and a building from the shelf in `world/places.ts`. The valley finds the freest spot for it. Two to four short steps under `diagram` become a drawing; a file `my-project.svg` next to it replaces that with your own. `short`, a few words in each language, writes it on the map; without it, the project is listed below the map. `world/projects/funecs.yaml` is a full example. To put something new on the shelf, draw it in `world/towns.ts` as `game` does, and add its name in `places.ts`. A new town still has to be designed by hand.
 
 **An article** has a shorter way, each in its own branch and folder next to this one:
 
@@ -94,6 +95,7 @@ Everything is in `world/`. It reuses the paper kit, models and fennec from `book
 | `places.ts` | The names of the towns, and the shelf of ready-made buildings |
 | `Project.astro`, `diagram.ts` | A project's panel, and its drawing from a few steps |
 | `pages/` | The valley, the writing, the case studies, RSS, sitemap, the missing page |
+| `pages/[...lang]/map.astro`, `map.css` | The map, and where each label goes on it. `npm run map-pictures`, after a build, paints it again when the valley changes |
 | `Page.astro`, `Sprout.astro`, `stream.ts` | The frame of a page, its drawing, the river beside the text |
 | `Town.astro`, `repaint.ts`, `work.css` | The painted town and the look of a case study |
 | `fr.ts`, `French.astro`, `say.ts` | The French of the pages, and of what appears while you play |

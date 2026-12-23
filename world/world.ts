@@ -16,6 +16,10 @@ import { buildWorld, type Living } from "./towns";
 export type Mode = "canoe" | "wings";
 export type Pin = { id: string; x: number; y: number; show: boolean };
 type Options = { still: boolean; arrivals: Arrival[]; onPins: (pins: Pin[]) => void; onPlace: (town: number) => void; onStay: () => void; onWake: (town: number) => void; onHour: (hour: number, night: boolean) => void };
+/** A map: the middle of it, the side it is seen from, how far from straight down, and how much of the valley fits from top to bottom. */
+type Chart = { x: number; z: number; turn: number; tilt: number; tall: number };
+/** Far enough up for a map to look flat. */
+const FAR = 250;
 /** Seconds for a whole day and night. */
 const DAY = 240;
 /** And for one season, when the whole year goes by. */
@@ -44,7 +48,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
   /* ---- hours and weather ---- */
   const sky = { cloud: 0.2, rain: 0, snow: 0, fog: 0, wind: 8, storm: 0 };
   let year: Season | null = "summer", month = 1;
-  let goal = { ...sky }, flash = 0, seen = false, quiet = false, hour = 11, turning = true, high = false, lift = 0, dark = false, told = -1;
+  let goal = { ...sky }, flash = 0, seen = false, quiet = false, hour = 11, turning = true, high = false, lift = 0, chart: Chart | null = null, dark = false, told = -1;
   const S = { top: col(0), low: col(0), g: col(0), t: col(0) }, grey = col(0xbfc7ce), greyNight = col(0x4b587a), dir = new T.Vector3();
   function light() {
     const day = range(hour, 5, 7) * (1 - range(hour, 18.6, 20.4)), gold = Math.max(range(hour, 5.2, 6.6) * (1 - range(hour, 7.2, 9)), range(hour, 16.4, 18.2) * (1 - range(hour, 18.9, 20))) * 0.9;
@@ -90,7 +94,10 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
   const clear = (v: T.Vector3, least: number) => { v.y = Math.max(v.y, height(v.x, v.z) + least); };
   function aim(e: number) {
     const tall = clamp(1.25 - camera.aspect), far = 1 + tall * 0.55;
-    if (high) {
+    if (chart) {
+      const { x, z, turn, tilt } = chart, out = Math.sin(tilt) * FAR;
+      lookTo.set(x, 0, z); eyeTo.set(x + Math.sin(turn) * out, Math.cos(tilt) * FAR, z + Math.cos(turn) * out);
+    } else if (high) {
       // The whole painting, seen from above: across it on a wide screen, along it on a tall one.
       const wide = camera.aspect > 1, half = Math.tan((camera.fov * Math.PI) / 360), z = (bounds.Z0 + bounds.Z1) / 2;
       const d = Math.min(260, Math.max(165, (wide ? 104 : 62) / (half * camera.aspect)));
@@ -126,7 +133,7 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
   function resize() {
     W = canvas.clientWidth || 1; H = canvas.clientHeight || 1;
     renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); picture.size(W, H, ratio);
-    camera.aspect = W / H; camera.fov = 38 + clamp(1.25 - camera.aspect) * 17; camera.updateProjectionMatrix();
+    camera.aspect = W / H; camera.fov = chart ? (Math.atan(chart.tall / 2 / FAR) * 360) / Math.PI : 38 + clamp(1.25 - camera.aspect) * 17; camera.updateProjectionMatrix();
     view.uPx.value = (H * ratio) / 2 / Math.tan((camera.fov * Math.PI) / 360);
     draw(0);
   }
@@ -319,6 +326,11 @@ export function openWorld(canvas: HTMLCanvasElement, opts: Options) {
         if (d < reach) { reach = d; best = l.id; }
       }
       return best;
+    },
+    /** For the map of dev/map-pictures.mjs: all of it painted, from almost straight above. Tells where each town is in the picture, in %. */
+    chart(c: Chart) {
+      chart = c; high = true; lift = 1; resize();
+      return towns.map((v) => { v3.copy(v.centre).project(camera); return [(v3.x + 1) * 50, (1 - v3.y) * 50].map(Math.round); });
     },
     /** For the stills of dev/town-pictures.mjs: a clean sheet, then it paints again. */
     /** The paint runs back the way it came. Then the place the visitor is at starts again. */

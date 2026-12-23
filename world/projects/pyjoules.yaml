@@ -10,6 +10,7 @@ next: wattch
 
 en:
   ask: The question that became my Ph.D.
+  short: "Used in **19** independent studies."
   text: |
     I designed both Python libraries and developed them with my research team at Inria, to measure the energy a piece of code uses.
   figure: independent studies ran experiments with them, including papers in Nature Communications and Scientific Reports.
@@ -20,6 +21,7 @@ en:
 fr:
   name: pyRAPL et pyJoules
   ask: La question qui est devenue ma thèse.
+  short: "Utilisées dans **19** études indépendantes."
   text: |
     J’ai conçu ces deux bibliothèques Python et les ai développées avec mon équipe de recherche à l’Inria, pour mesurer l’énergie consommée par un bout de code.
   figure: études indépendantes ont mené des expériences avec elles, dont des articles dans Nature Communications et Scientific Reports.

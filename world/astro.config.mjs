@@ -36,8 +36,8 @@ const relative = {
     },
   },
 };
-/** Small things travel inside the page's own files. The lettering and the opening pictures don't: the words shouldn't wait for them. */
-const inline = (file, content) => content.length < 200_000 && !/opening-/.test(file) && (folder || !/\.woff2$/.test(file));
+/** Small things travel inside the page's own files. The lettering, the opening pictures and the map don't: the words shouldn't wait for them. */
+const inline = (file, content) => content.length < 200_000 && !/(opening|map)-/.test(file) && (folder || !/\.woff2$/.test(file));
 export default defineConfig({
   site: "https://chakibbelgaid.com",
   srcDir: here("."),

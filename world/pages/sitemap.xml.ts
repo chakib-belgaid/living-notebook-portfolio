@@ -10,6 +10,6 @@ export const GET = async ({ site }: APIContext) => {
     return url(en, links, when) + url(fr, links, when);
   };
   const cv = (l: string) => `/resume/chakib-belgaid-product-engineer-${l}.html`;
-  const body = pair("/", "/fr/") + (await studies("en")).map((s) => pair(`/work/${s.slug}/`, `/fr/work/${s.slug}/`, s.data.updated)).join("") + url("/writing/") + (await pages()).map((p) => url(`/writing/${p.id}/`, "", p.data.date)).join("") + pair(cv("en"), cv("fr"));
+  const body = pair("/", "/fr/") + pair("/map/", "/fr/map/") + (await studies("en")).map((s) => pair(`/work/${s.slug}/`, `/fr/work/${s.slug}/`, s.data.updated)).join("") + url("/writing/") + (await pages()).map((p) => url(`/writing/${p.id}/`, "", p.data.date)).join("") + pair(cv("en"), cv("fr"));
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${body}</urlset>\n`, { headers: { "Content-Type": "application/xml" } });
 };
