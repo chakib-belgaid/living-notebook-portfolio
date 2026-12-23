@@ -131,10 +131,10 @@ for (const [path, width, height, words] of [['/?lang=en', 390, 844, ['Start: The
   }));
 }
 
-// The system's lettering is wider on some machines than on others. 0.08em more wraps the card as DejaVu Sans does.
+// Text is wider on some machines. A system font can take 0.08em more than another, as tried here, and CI's browser puts each letter on a whole pixel, which takes about 5% more.
 for (const path of ['/?lang=en', '/fr/']) test(`${path}: the welcome card stays clear of the cloud on every phone, however wide its lettering`, () => valley(browser, path, { viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true }, async page => {
   await page.addStyleTag({ content: '#hello .how { letter-spacing: 0.08em; }' }); const over = [];
-  for (const [width, height] of [[320, 568], [320, 640], [360, 560], [360, 640], [375, 553], [375, 667], [390, 621], [390, 664], [412, 732], [844, 390]]) {
+  for (const [width, height] of [[320, 568], [320, 640], [360, 560], [360, 640], [375, 553], [375, 667], [390, 621], [390, 664], [390, 721], [412, 732], [844, 390]]) {
     await page.setViewportSize({ width, height });
     const room = await page.evaluate(async () => { await document.fonts.ready; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); return document.querySelector('#cost summary').getBoundingClientRect().top + 6 - document.querySelector('#hello').getBoundingClientRect().bottom; });
     if (room < 0) over.push(`${width}x${height}: ${Math.round(-room)} px`);
