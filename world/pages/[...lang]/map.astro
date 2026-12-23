@@ -16,13 +16,13 @@ import { pages, projects, studies } from "../../posts";
 export const getStaticPaths = () => [{ params: { lang: undefined } }, { params: { lang: "fr" } }];
 /** For each town, on the wide picture and then on the tall one: where it is, and where its label goes (left, top, width). All in %. */
 const spots = [
-  { wide: [[14, 65], [2, 75.5, 17]], tall: [[35, 17], [56.5, 2, 42]] },
+  { wide: [[14, 65], [2, 72.5, 18]], tall: [[35, 17], [54, 1.4, 44.5]] },
   { wide: [[31, 88], [39, 84.5, 16]], tall: [[12, 31], [27, 26, 35]] },
   { wide: [[48, 57], [47.5, 66, 16]], tall: [[42, 46], [3.5, 45, 33]] },
   { wide: [[45, 19], [51, 3.5, 16]], tall: [[87, 42], [63.5, 26, 35]] },
   { wide: [[71, 42], [69.5, 12, 14]], tall: [[60, 69], [71, 63.5, 28]] },
   { wide: [[81, 74], [79, 87, 17]], tall: [[22, 78], [35.5, 77.5, 35]] },
-  { wide: [[92, 38], [84, 12, 15]], tall: [[66, 94], [5, 90, 50]] },
+  { wide: [[92, 38], [84, 12, 15]], tall: [[66, 94], [5, 90, 54]] },
 ];
 /** The numbers of a picture as CSS variables: --wx, --wy for the town, --wl, --wt, --ww for its label. */
 const vars = (k: string, [[x, y], [l, t, w]]: number[][]) => Object.entries({ x, y, l, t, w }).map(([n, v]) => `--${k}${n}:${v}%`).join(";");

@@ -159,8 +159,9 @@ button:hover, footer summary:hover { background: var(--page); }
 }
 /* On a short phone the cloud sits beside the dock, clear of the cards. The weather stays in the sprout's panel. */
 @media (max-width: 899.98px) and (max-height: 620px) { #dock > #sky-note { display: none; } .live:not(.flying) #cost { bottom: calc(46px + var(--steps)); right: 2px; } .live #cost summary { width: 98px; height: 50px; } #cost summary span { top: 18px; } }
-/* There, the welcome keeps to what fits above the dock. */
-@media (max-width: 899.98px) and (max-height: 620px) { #hello .how span:last-child, #hello .brief span { display: none; } }
+/* There, and on narrow phones, the welcome keeps to what fits above the cloud: how to begin and the map, in one paragraph and in the site's own lettering, so it wraps the same everywhere. */
+@media (max-width: 899.98px) and (max-height: 660px), (max-width: 379.98px) and (max-height: 720px) { .live #hello { padding-bottom: 10px; } .live #hello :is(.how, .brief) { display: inline; } #hello .how { font: inherit; font-weight: 600; } #hello :is(.how span:last-child, .brief span) { display: none; } }
+@media (max-width: 899.98px) and (max-height: 440px) { #hello p { margin-bottom: 4px; } }
 /* On the narrowest phones the town's name has the button to itself. "Next" is still read aloud. */
 @media (max-width: 374.98px) { .steps b i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 @media (max-width: 359.98px) { .steps button { font-size: 14px; } .steps .next { gap: 5px; padding-inline: 8px; } .steps .prev { width: 46px; } }

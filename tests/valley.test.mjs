@@ -131,6 +131,17 @@ for (const [path, width, height, words] of [['/?lang=en', 390, 844, ['Start: The
   }));
 }
 
+// The system's lettering is wider on some machines than on others. 0.08em more wraps the card as DejaVu Sans does.
+for (const path of ['/?lang=en', '/fr/']) test(`${path}: the welcome card stays clear of the cloud on every phone, however wide its lettering`, () => valley(browser, path, { viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true }, async page => {
+  await page.addStyleTag({ content: '#hello .how { letter-spacing: 0.08em; }' }); const over = [];
+  for (const [width, height] of [[320, 568], [320, 640], [360, 560], [360, 640], [375, 553], [375, 667], [390, 621], [390, 664], [412, 732], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    const room = await page.evaluate(async () => { await document.fonts.ready; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); return document.querySelector('#cost summary').getBoundingClientRect().top + 6 - document.querySelector('#hello').getBoundingClientRect().bottom; });
+    if (room < 0) over.push(`${width}x${height}: ${Math.round(-room)} px`);
+  }
+  assert.deepEqual(over, [], 'the cloud covers no card'); assert.ok(await page.isVisible('#hello .brief a'), 'the map is one tap away');
+}));
+
 test('on a phone, only the town a button leads to opens its card', () => valley(browser, '/?lang=en', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, async page => {
   const seen = await page.evaluate(() => { document.querySelectorAll('#trail .river button')[2].click(); const seen = new Set(); for (let i = 0; i < 150; i++) { world.advance(0.1); if (document.documentElement.classList.contains('peek')) seen.add(world.state().place); } return [...seen]; });
   assert.deepEqual(seen, [2]);
