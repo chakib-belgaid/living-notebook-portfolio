@@ -10,6 +10,8 @@ const files = (await readdir(dist, { recursive: true })).filter(f => f.endsWith(
 const all = (text, pattern) => [...text.matchAll(pattern)].map(m => m[1]), plain = s => s.replace(/&#38;|&amp;/g, '&');
 const visible = s => s.slice(s.indexOf('<body')).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
 const studies = await readdir(join(dist, 'work'));
+// Pages that only lead somewhere else.
+const forwards = path => /\/(live|wayrune)\/$/.test(path);
 
 test('every address from before still answers', async () => {
   const cv = l => ['html', 'pdf'].map(x => `/resume/chakib-belgaid-product-engineer-${l}.${x}`);
@@ -18,6 +20,12 @@ test('every address from before still answers', async () => {
   assert.equal((await read('/CNAME')).trim(), 'chakibbelgaid.com');
   // Sections that are linked from the profile README.
   for (const l of ['', '/fr']) for (const id of ['agentdiet', 'store-chat']) assert.match(html.get(`${l}/work/mcq-scan/`), new RegExp(`id="${id}"`));
+});
+
+test('/wayrune/ leads straight to the game, and stays out of search results', () => {
+  const page = html.get('/wayrune/');
+  assert.match(page, /http-equiv="refresh" content="0;url=https:\/\/wayrune-playtest\.chakib-belgaid\.workers\.dev\/"/);
+  assert.match(page, /name="robots" content="noindex"/);
 });
 
 test('every internal link and file resolves, with its section', async () => {
@@ -36,7 +44,7 @@ test('every internal link and file resolves, with its section', async () => {
 
 test('each page names itself, and its other language names it back', () => {
   for (const [path, text] of html) {
-    if (path.endsWith('.html') || path.endsWith('/live/')) continue;
+    if (path.endsWith('.html') || forwards(path)) continue;
     assert.deepEqual(all(text, /rel="canonical" href="([^"]+)"/g), [site + path], path);
     assert.equal(all(text, /<html lang="(\w+)"/g)[0], path.startsWith('/fr/') ? 'fr' : 'en', path);
     assert.equal(all(text, /<h1[ >]/g).length, 1, `${path} has one h1`);
@@ -49,14 +57,14 @@ test('each page names itself, and its other language names it back', () => {
 });
 
 test('the sitemap lists every page once', async () => {
-  const listed = all(await read('/sitemap.xml'), /<loc>([^<]+)<\/loc>/g).map(u => u.replace(site, '')), pages = [...html.keys()].filter(p => p !== '/404.html' && !p.endsWith('/live/') && !p.endsWith('resume/'));
+  const listed = all(await read('/sitemap.xml'), /<loc>([^<]+)<\/loc>/g).map(u => u.replace(site, '')), pages = [...html.keys()].filter(p => p !== '/404.html' && !forwards(p) && !p.endsWith('resume/'));
   assert.deepEqual(listed.toSorted(), pages.toSorted());
 });
 
 test('link previews have a 1200 x 630 picture of their own', async () => {
   const seen = new Map();
   for (const [path, text] of html) {
-    if (/\.html$|\/live\//.test(path) || path === '/writing/') continue;
+    if (path.endsWith('.html') || forwards(path) || path === '/writing/') continue;
     const [card] = all(text, /property="og:image" content="([^"]+)"/g), file = await readFile(join(dist, new URL(card).pathname));
     assert.ok(file.length < 300 * 1024, `${card} is under 300 KB`);
     // The size stands in the JPEG's start-of-frame marker.

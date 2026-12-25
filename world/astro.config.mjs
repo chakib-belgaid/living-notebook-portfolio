@@ -46,7 +46,8 @@ export default defineConfig({
   trailingSlash: "always",
   devToolbar: { enabled: false },
   i18n: { locales: ["en", "fr"], defaultLocale: "en" },
-  redirects: { "/live/": "/", "/fr/live/": "/fr/" },
+  // Wayrune isn't on GitHub Pages like the other games. This only leads to it: the game and its saves stay at that address.
+  redirects: { "/live/": "/", "/fr/live/": "/fr/", "/wayrune/": "https://wayrune-playtest.chakib-belgaid.workers.dev/" },
   integrations: [mdx(), keep, ...(folder ? [relative] : [])],
   build: { assets: "assets", inlineStylesheets: "never" },
   markdown: { shikiConfig: { themes: { light: "github-light", dark: "github-dark" }, defaultColor: false } },
