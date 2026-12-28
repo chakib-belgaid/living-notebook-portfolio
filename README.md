@@ -100,7 +100,7 @@ Everything is in `world/`. It reuses the paper kit, models and fennec from `book
 | `Town.astro`, `repaint.ts`, `work.css` | The painted town and the look of a case study |
 | `fr.ts`, `French.astro`, `say.ts` | The French of the pages, and of what appears while you play |
 | `Head.astro` | Titles, languages and share cards for search and link previews |
-| `public/` | Share cards, copied as they are |
+| `public/` | Share cards, copied as they are. `npm run share-cards -- home`, after a build, draws the home page's again when the valley changes |
 | `llms.txt` | The site for language models. New pages and projects are added to it |
 | `main.ts` | Scrolling, the panel, flight controls, music, carbon |
 | `season.ts` | Which season it is; `ink.ts` paints it |
