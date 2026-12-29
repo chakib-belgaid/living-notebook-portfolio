@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" style="min-width:0;max-width:600px" role="img" aria-label="The same replies passed on the first try. Qwen4 on the Blood queue. For seconds to a pass, lower is better. Run 1, original 33.03, fixed 9.41. Run 2, original 32.57, fixed 7.26. Run 3, original 11.50, fixed 7.56." font-family="system-ui,sans-serif">
+<rect width="400" height="248" rx="7" fill="var(--page,#faf8f3)"/>
+<text x="8.00" y="21" text-anchor="start" font-size="15" font-weight="650" fill="var(--ink,#29364b)">The same replies passed on the first try.</text>
+<text x="8" y="41" font-size="13" fill="var(--soft,#586376)">Qwen4 · Blood queue · time to pass (s)</text>
+<text x="392" y="41" text-anchor="end" font-size="13.5" font-weight="650" fill="var(--coral,#b31132)">↓ Lower is better</text>
+<circle cx="13.00" cy="63" r="4" fill="var(--coral,#b31132)" stroke="var(--coral,#b31132)" stroke-width="1.7"/>
+<text x="26.00" y="67" text-anchor="start" font-size="13" font-weight="400" fill="var(--ink,#29364b)">Fixed parser</text>
+<circle cx="171.00" cy="63" r="4" fill="var(--page,#faf8f3)" stroke="var(--coral,#b31132)" stroke-width="1.7"/>
+<text x="184.00" y="67" text-anchor="start" font-size="13" font-weight="400" fill="var(--ink,#29364b)">Original parser</text>
+<line x1="64.00" y1="85" x2="64.00" y2="218" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="64.00" y="238" text-anchor="middle" font-size="13" font-weight="400" fill="var(--soft,#586376)">0</text>
+<line x1="109.00" y1="85" x2="109.00" y2="218" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="109.00" y="238" text-anchor="middle" font-size="13" font-weight="400" fill="var(--soft,#586376)">5</text>
+<line x1="154.00" y1="85" x2="154.00" y2="218" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="154.00" y="238" text-anchor="middle" font-size="13" font-weight="400" fill="var(--soft,#586376)">10</text>
+<line x1="199.00" y1="85" x2="199.00" y2="218" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="199.00" y="238" text-anchor="middle" font-size="13" font-weight="400" fill="var(--soft,#586376)">15</text>
+<line x1="244.00" y1="85" x2="244.00" y2="218" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="244.00" y="238" text-anchor="middle" font-size="13" font-weight="400" fill="var(--soft,#586376)">20</text>
+<line x1="289.00" y1="85" x2="289.00" y2="218" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="289.00" y="238" text-anchor="middle" font-size="13" font-weight="400" fill="var(--soft,#586376)">25</text>
+<line x1="334.00" y1="85" x2="334.00" y2="218" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="334.00" y="238" text-anchor="middle" font-size="13" font-weight="400" fill="var(--soft,#586376)">30</text>
+<line x1="379.00" y1="85" x2="379.00" y2="218" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="379.00" y="238" text-anchor="middle" font-size="13" font-weight="400" fill="var(--soft,#586376)">35</text>
+<text x="8.00" y="114" text-anchor="start" font-size="13" font-weight="400" fill="var(--ink,#29364b)">Run 1</text>
+<line x1="148.73" y1="110" x2="361.23" y2="110" stroke="var(--soft,#586376)" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="148.73" cy="110" r="4" fill="var(--coral,#b31132)" stroke="var(--coral,#b31132)" stroke-width="1.7"/>
+<circle cx="361.23" cy="110" r="4" fill="var(--page,#faf8f3)" stroke="var(--coral,#b31132)" stroke-width="1.7"/>
+<text x="148.73" y="100" text-anchor="middle" font-size="13.5" font-weight="650" fill="var(--coral,#b31132)">9.41</text>
+<text x="361.23" y="100" text-anchor="middle" font-size="13.5" font-weight="650" fill="var(--ink,#29364b)">33.03</text>
+<text x="8.00" y="164" text-anchor="start" font-size="13" font-weight="400" fill="var(--ink,#29364b)">Run 2</text>
+<line x1="129.34" y1="160" x2="357.10" y2="160" stroke="var(--soft,#586376)" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="129.34" cy="160" r="4" fill="var(--coral,#b31132)" stroke="var(--coral,#b31132)" stroke-width="1.7"/>
+<circle cx="357.10" cy="160" r="4" fill="var(--page,#faf8f3)" stroke="var(--coral,#b31132)" stroke-width="1.7"/>
+<text x="129.34" y="150" text-anchor="middle" font-size="13.5" font-weight="650" fill="var(--coral,#b31132)">7.26</text>
+<text x="357.10" y="150" text-anchor="middle" font-size="13.5" font-weight="650" fill="var(--ink,#29364b)">32.57</text>
+<text x="8.00" y="214" text-anchor="start" font-size="13" font-weight="400" fill="var(--ink,#29364b)">Run 3</text>
+<line x1="132.00" y1="210" x2="167.47" y2="210" stroke="var(--soft,#586376)" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="132.00" cy="210" r="4" fill="var(--coral,#b31132)" stroke="var(--coral,#b31132)" stroke-width="1.7"/>
+<circle cx="167.47" cy="210" r="4" fill="var(--page,#faf8f3)" stroke="var(--coral,#b31132)" stroke-width="1.7"/>
+<text x="132.00" y="200" text-anchor="middle" font-size="13.5" font-weight="650" fill="var(--coral,#b31132)">7.56</text>
+<text x="167.47" y="200" text-anchor="start" font-size="13.5" font-weight="650" fill="var(--ink,#29364b)">11.50</text>
+</svg>

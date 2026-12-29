@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 385" style="min-width:0;max-width:600px" role="img" aria-label="Glimmer passed all nine Blood trials. For seconds to a pass, lower is better. Dots show medians, lines show ranges. Queue, Qwen4, 7.56 seconds, three passes. Queue, Glimmer, 60.22 seconds, three passes. Queue, Inkling, 95.14 seconds, three passes. Intervals, Qwen4, no passes. Intervals, Glimmer, 63.78 seconds, three passes. Intervals, Inkling, 149.31 seconds, three passes. Scheduler, Qwen4, no passes. Scheduler, Glimmer, 111.52 seconds, three passes. Scheduler, Inkling, no passes." font-family="system-ui,sans-serif">
+<rect width="400" height="385" rx="7" fill="var(--page,#faf8f3)"/>
+<text x="8.00" y="21" text-anchor="start" font-size="15" font-weight="650" fill="var(--ink,#29364b)">Glimmer passed all nine Blood trials.</text>
+<text x="8" y="41" font-size="13" fill="var(--soft,#586376)">Time to pass (s) · median and range</text>
+<text x="392" y="41" text-anchor="end" font-size="13.5" font-weight="650" fill="var(--coral,#b31132)">↓ Lower is better</text>
+<text x="89.00" y="66" text-anchor="middle" font-size="13" font-weight="400" fill="var(--soft,#586376)">0</text>
+<line x1="89.00" y1="75" x2="89.00" y2="373" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="139.40" y="66" text-anchor="middle" font-size="13" font-weight="400" fill="var(--soft,#586376)">60</text>
+<line x1="139.40" y1="75" x2="139.40" y2="373" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="189.80" y="66" text-anchor="middle" font-size="13" font-weight="400" fill="var(--soft,#586376)">120</text>
+<line x1="189.80" y1="75" x2="189.80" y2="373" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="240.20" y="66" text-anchor="middle" font-size="13" font-weight="400" fill="var(--soft,#586376)">180</text>
+<line x1="240.20" y1="75" x2="240.20" y2="373" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="290.60" y="66" text-anchor="middle" font-size="13" font-weight="400" fill="var(--soft,#586376)">240</text>
+<line x1="290.60" y1="75" x2="290.60" y2="373" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="392.00" y="66" text-anchor="end" font-size="13" font-weight="400" fill="var(--soft,#586376)">Median</text>
+<text x="8.00" y="88" text-anchor="start" font-size="14" font-weight="650" fill="var(--coral,#b31132)">Queue</text>
+<text x="8.00" y="113" text-anchor="start" font-size="13" font-weight="400" fill="var(--ink,#29364b)">Qwen4</text>
+<line x1="95.10" y1="109" x2="96.91" y2="109" stroke="var(--coral,#b31132)" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="95.10" y1="106" x2="95.10" y2="112" stroke="var(--coral,#b31132)" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="96.91" y1="106" x2="96.91" y2="112" stroke="var(--coral,#b31132)" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="95.35" cy="109" r="4" fill="var(--coral,#b31132)" stroke="var(--coral,#b31132)" stroke-width="1.7"/>
+<text x="392.00" y="113" text-anchor="end" font-size="13.5" font-weight="650" fill="var(--ink,#29364b)">7.56 s</text>
+<text x="8.00" y="137" text-anchor="start" font-size="13" font-weight="400" fill="var(--ink,#29364b)">Glimmer</text>
+<line x1="123.48" y1="133" x2="146.83" y2="133" stroke="var(--coral,#b31132)" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="123.48" y1="130" x2="123.48" y2="136" stroke="var(--coral,#b31132)" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="146.83" y1="130" x2="146.83" y2="136" stroke="var(--coral,#b31132)" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="139.59" cy="133" r="4" fill="var(--coral,#b31132)" stroke="var(--coral,#b31132)" stroke-width="1.7"/>
+<text x="392.00" y="137" text-anchor="end" font-size="13.5" font-weight="650" fill="var(--ink,#29364b)">60.22 s</text>
+<text x="8.00" y="161" text-anchor="start" font-size="13" font-weight="400" fill="var(--ink,#29364b)">Inkling</text>
+<line x1="167.67" y1="157" x2="234.45" y2="157" stroke="var(--coral,#b31132)" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="167.67" y1="154" x2="167.67" y2="160" stroke="var(--coral,#b31132)" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="234.45" y1="154" x2="234.45" y2="160" stroke="var(--coral,#b31132)" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="168.92" cy="157" r="4" fill="var(--coral,#b31132)" stroke="var(--coral,#b31132)" stroke-width="1.7"/>
+<text x="392.00" y="161" text-anchor="end" font-size="13.5" font-weight="650" fill="var(--ink,#29364b)">95.14 s</text>
+<text x="8.00" y="190" text-anchor="start" font-size="14" font-weight="650" fill="var(--coral,#b31132)">Intervals</text>
+<text x="8.00" y="215" text-anchor="start" font-size="13" font-weight="400" fill="var(--ink,#29364b)">Qwen4</text>
+<text x="392.00" y="215" text-anchor="end" font-size="13" font-weight="400" fill="var(--soft,#586376)">No pass</text>
+<text x="8.00" y="239" text-anchor="start" font-size="13" font-weight="400" fill="var(--ink,#29364b)">Glimmer</text>
+<line x1="124.19" y1="235" x2="150.66" y2="235" stroke="var(--coral,#b31132)" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="124.19" y1="232" x2="124.19" y2="238" stroke="var(--coral,#b31132)" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="150.66" y1="232" x2="150.66" y2="238" stroke="var(--coral,#b31132)" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="142.58" cy="235" r="4" fill="var(--coral,#b31132)" stroke="var(--coral,#b31132)" stroke-width="1.7"/>
+<text x="392.00" y="239" text-anchor="end" font-size="13.5" font-weight="650" fill="var(--ink,#29364b)">63.78 s</text>
+<text x="8.00" y="263" text-anchor="start" font-size="13" font-weight="400" fill="var(--ink,#29364b)">Inkling</text>
+<line x1="149.39" y1="259" x2="306.85" y2="259" stroke="var(--coral,#b31132)" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="149.39" y1="256" x2="149.39" y2="262" stroke="var(--coral,#b31132)" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="306.85" y1="256" x2="306.85" y2="262" stroke="var(--coral,#b31132)" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="214.42" cy="259" r="4" fill="var(--coral,#b31132)" stroke="var(--coral,#b31132)" stroke-width="1.7"/>
+<text x="392.00" y="263" text-anchor="end" font-size="13.5" font-weight="650" fill="var(--ink,#29364b)">149.31 s</text>
+<text x="8.00" y="292" text-anchor="start" font-size="14" font-weight="650" fill="var(--coral,#b31132)">Scheduler</text>
+<text x="8.00" y="317" text-anchor="start" font-size="13" font-weight="400" fill="var(--ink,#29364b)">Qwen4</text>
+<text x="392.00" y="317" text-anchor="end" font-size="13" font-weight="400" fill="var(--soft,#586376)">No pass</text>
+<text x="8.00" y="341" text-anchor="start" font-size="13" font-weight="400" fill="var(--ink,#29364b)">Glimmer</text>
+<line x1="172.30" y1="337" x2="216.54" y2="337" stroke="var(--coral,#b31132)" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="172.30" y1="334" x2="172.30" y2="340" stroke="var(--coral,#b31132)" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="216.54" y1="334" x2="216.54" y2="340" stroke="var(--coral,#b31132)" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="182.68" cy="337" r="4" fill="var(--coral,#b31132)" stroke="var(--coral,#b31132)" stroke-width="1.7"/>
+<text x="392.00" y="341" text-anchor="end" font-size="13.5" font-weight="650" fill="var(--ink,#29364b)">111.52 s</text>
+<text x="8.00" y="365" text-anchor="start" font-size="13" font-weight="400" fill="var(--ink,#29364b)">Inkling</text>
+<text x="392.00" y="365" text-anchor="end" font-size="13" font-weight="400" fill="var(--soft,#586376)">No pass</text>
+</svg>

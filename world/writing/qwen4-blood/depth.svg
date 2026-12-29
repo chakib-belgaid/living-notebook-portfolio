@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 467" style="min-width:0;max-width:600px" role="img" aria-label="All six workers traded latency for throughput. With the limit raised from one job to 32, higher throughput is better. Lower 95th percentile latency is better. Blood ratios were 1.42 and 19.87, respectively.">
+<desc>Jobs per second, Blood 1.42 times. Jobs per second, Rattle 1.49 times. Jobs per second, Rust 1.57 times. Jobs per second, C++ 1.44 times. Jobs per second, CPython 1.04 times. Jobs per second, Node.js 2.05 times. 95th percentile wait, Blood 19.87 times. 95th percentile wait, Rattle 19.21 times. 95th percentile wait, Rust 19.60 times. 95th percentile wait, C++ 19.95 times. 95th percentile wait, CPython 23.21 times. 95th percentile wait, Node.js 27.34 times.</desc>
+<rect width="400" height="467" rx="7" fill="var(--page,#faf8f3)"/>
+<text x="7" y="20" font-size="15" font-weight="650" text-anchor="start" fill="var(--ink,#29364b)">All six workers traded latency for throughput.</text>
+<text x="7" y="41" font-size="13.5" font-weight="400" text-anchor="start" fill="var(--soft,#586376)">Ratio at 32 outstanding jobs to one. 1× is unchanged.</text>
+<text x="7" y="71" font-size="14" font-weight="650" text-anchor="start" fill="var(--ink,#29364b)">Jobs per second</text>
+<text x="393" y="71" font-size="13.5" font-weight="650" text-anchor="end" fill="var(--coral,#b31132)">↑ Higher is better</text>
+<line x1="80.00" x2="80.00" y1="86.00" y2="234.00" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="80" y="253" font-size="13" font-weight="400" text-anchor="middle" fill="var(--soft,#586376)">0×</text>
+<line x1="128.20" x2="128.20" y1="86.00" y2="234.00" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="128.2" y="253" font-size="13" font-weight="400" text-anchor="middle" fill="var(--soft,#586376)">0.5×</text>
+<line x1="176.40" x2="176.40" y1="86.00" y2="234.00" stroke="var(--soft,#586376)" stroke-width="1.25" stroke-linecap="round"/>
+<text x="176.4" y="253" font-size="13" font-weight="400" text-anchor="middle" fill="var(--soft,#586376)">1×</text>
+<line x1="224.60" x2="224.60" y1="86.00" y2="234.00" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="224.6" y="253" font-size="13" font-weight="400" text-anchor="middle" fill="var(--soft,#586376)">1.5×</text>
+<line x1="272.80" x2="272.80" y1="86.00" y2="234.00" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="272.8" y="253" font-size="13" font-weight="400" text-anchor="middle" fill="var(--soft,#586376)">2×</text>
+<line x1="321.00" x2="321.00" y1="86.00" y2="234.00" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="321" y="253" font-size="13" font-weight="400" text-anchor="middle" fill="var(--soft,#586376)">2.5×</text>
+<text x="7" y="102" font-size="13.5" font-weight="400" text-anchor="start" fill="var(--ink,#29364b)">Blood</text>
+<line x1="80.00" x2="217.31" y1="98.00" y2="98.00" stroke="var(--coral,#b31132)" stroke-width="6" stroke-linecap="round"/>
+<text x="393" y="102" font-size="13.5" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">1.42×</text>
+<text x="7" y="127" font-size="13.5" font-weight="400" text-anchor="start" fill="var(--ink,#29364b)">Rattle</text>
+<line x1="80.00" x2="223.18" y1="123.00" y2="123.00" stroke="var(--coral,#b31132)" stroke-width="6" stroke-linecap="round"/>
+<text x="393" y="127" font-size="13.5" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">1.49×</text>
+<text x="7" y="152" font-size="13.5" font-weight="400" text-anchor="start" fill="var(--ink,#29364b)">Rust</text>
+<line x1="80.00" x2="231.03" y1="148.00" y2="148.00" stroke="var(--soft,#586376)" stroke-width="6" stroke-linecap="round"/>
+<text x="393" y="152" font-size="13.5" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">1.57×</text>
+<text x="7" y="177" font-size="13.5" font-weight="400" text-anchor="start" fill="var(--ink,#29364b)">C++</text>
+<line x1="80.00" x2="219.23" y1="173.00" y2="173.00" stroke="var(--soft,#586376)" stroke-width="6" stroke-linecap="round"/>
+<text x="393" y="177" font-size="13.5" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">1.44×</text>
+<text x="7" y="202" font-size="13.5" font-weight="400" text-anchor="start" fill="var(--ink,#29364b)">CPython</text>
+<line x1="80.00" x2="180.54" y1="198.00" y2="198.00" stroke="var(--soft,#586376)" stroke-width="6" stroke-linecap="round"/>
+<text x="393" y="202" font-size="13.5" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">1.04×</text>
+<text x="7" y="227" font-size="13.5" font-weight="400" text-anchor="start" fill="var(--ink,#29364b)">Node.js</text>
+<line x1="80.00" x2="277.40" y1="223.00" y2="223.00" stroke="var(--soft,#586376)" stroke-width="6" stroke-linecap="round"/>
+<text x="393" y="227" font-size="13.5" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">2.05×</text>
+<text x="7" y="278" font-size="14" font-weight="650" text-anchor="start" fill="var(--ink,#29364b)">95th percentile wait</text>
+<text x="393" y="278" font-size="13.5" font-weight="650" text-anchor="end" fill="var(--coral,#b31132)">↓ Lower is better</text>
+<line x1="80.00" x2="80.00" y1="293.00" y2="441.00" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<line x1="88.03" x2="88.03" y1="293.00" y2="441.00" stroke="var(--soft,#586376)" stroke-width="1.25" stroke-linecap="round"/>
+<text x="88.0333" y="460" font-size="13" font-weight="400" text-anchor="middle" fill="var(--soft,#586376)">1×</text>
+<line x1="160.33" x2="160.33" y1="293.00" y2="441.00" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="160.333" y="460" font-size="13" font-weight="400" text-anchor="middle" fill="var(--soft,#586376)">10×</text>
+<line x1="240.67" x2="240.67" y1="293.00" y2="441.00" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="240.667" y="460" font-size="13" font-weight="400" text-anchor="middle" fill="var(--soft,#586376)">20×</text>
+<line x1="321.00" x2="321.00" y1="293.00" y2="441.00" stroke="var(--line,#d6d2cf)" stroke-width="1" stroke-linecap="round"/>
+<text x="321" y="460" font-size="13" font-weight="400" text-anchor="middle" fill="var(--soft,#586376)">30×</text>
+<text x="7" y="309" font-size="13.5" font-weight="400" text-anchor="start" fill="var(--ink,#29364b)">Blood</text>
+<line x1="80.00" x2="239.62" y1="305.00" y2="305.00" stroke="var(--coral,#b31132)" stroke-width="6" stroke-linecap="round"/>
+<text x="393" y="309" font-size="13.5" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">19.87×</text>
+<text x="7" y="334" font-size="13.5" font-weight="400" text-anchor="start" fill="var(--ink,#29364b)">Rattle</text>
+<line x1="80.00" x2="234.32" y1="330.00" y2="330.00" stroke="var(--coral,#b31132)" stroke-width="6" stroke-linecap="round"/>
+<text x="393" y="334" font-size="13.5" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">19.21×</text>
+<text x="7" y="359" font-size="13.5" font-weight="400" text-anchor="start" fill="var(--ink,#29364b)">Rust</text>
+<line x1="80.00" x2="237.49" y1="355.00" y2="355.00" stroke="var(--soft,#586376)" stroke-width="6" stroke-linecap="round"/>
+<text x="393" y="359" font-size="13.5" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">19.60×</text>
+<text x="7" y="384" font-size="13.5" font-weight="400" text-anchor="start" fill="var(--ink,#29364b)">C++</text>
+<line x1="80.00" x2="240.26" y1="380.00" y2="380.00" stroke="var(--soft,#586376)" stroke-width="6" stroke-linecap="round"/>
+<text x="393" y="384" font-size="13.5" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">19.95×</text>
+<text x="7" y="409" font-size="13.5" font-weight="400" text-anchor="start" fill="var(--ink,#29364b)">CPython</text>
+<line x1="80.00" x2="266.47" y1="405.00" y2="405.00" stroke="var(--soft,#586376)" stroke-width="6" stroke-linecap="round"/>
+<text x="393" y="409" font-size="13.5" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">23.21×</text>
+<text x="7" y="434" font-size="13.5" font-weight="400" text-anchor="start" fill="var(--ink,#29364b)">Node.js</text>
+<line x1="80.00" x2="299.62" y1="430.00" y2="430.00" stroke="var(--soft,#586376)" stroke-width="6" stroke-linecap="round"/>
+<text x="393" y="434" font-size="13.5" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">27.34×</text>
+</svg>
