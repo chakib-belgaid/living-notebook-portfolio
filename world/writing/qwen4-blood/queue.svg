@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 430" style="min-width:0;max-width:600px" role="img" aria-label="With 32 outstanding jobs instead of one, higher is better for jobs per second and lower is better for 95th percentile latency. The median ratios for throughput and latency were Blood 1.40 and 17.16, Rust 1.36 and 19.13, C++ 1.42 and 16.22, Python 1.02 and 20.53, JavaScript 1.57 and 15.57." font-family="inherit">
+<text x="4" y="19" fill="var(--ink)" font-size="15" font-weight="650">More jobs per second also meant a longer wait.</text>
+<text x="4" y="39" fill="var(--soft)" font-size="13.5">Ratio at 32 outstanding jobs to one. 1× is unchanged.</text>
+<text x="4" y="70" fill="var(--ink)" font-size="14.5" font-weight="650">Jobs per second</text>
+<text x="395" y="70" text-anchor="end" font-size="13.5" font-weight="650" fill="var(--coral,#b31132)">↑ Higher is better</text>
+<line x1="91" y1="84" x2="91" y2="210" stroke="var(--soft)" stroke-width="1.15"/>
+<text x="91" y="228" fill="var(--soft)" font-size="13" text-anchor="middle">1×</text>
+<line x1="168.67" y1="84" x2="168.67" y2="210" stroke="var(--line)" stroke-width="1"/>
+<text x="168.67" y="228" fill="var(--soft)" font-size="13" text-anchor="middle">1.2×</text>
+<line x1="246.33" y1="84" x2="246.33" y2="210" stroke="var(--line)" stroke-width="1"/>
+<text x="246.33" y="228" fill="var(--soft)" font-size="13" text-anchor="middle">1.4×</text>
+<line x1="324" y1="84" x2="324" y2="210" stroke="var(--line)" stroke-width="1"/>
+<text x="324" y="228" fill="var(--soft)" font-size="13" text-anchor="middle">1.6×</text>
+<text x="4" y="102.5" fill="var(--coral)" font-size="13.5" font-weight="650">Blood</text>
+<line x1="91" y1="98" x2="245.8" y2="98" stroke="var(--coral)" stroke-width="3"/>
+<circle cx="245.8" cy="98" r="4.6" fill="var(--coral)"/>
+<text x="395" y="102.5" fill="var(--coral)" font-size="14" font-weight="650" text-anchor="end">1.40×</text>
+<text x="4" y="127.5" fill="var(--ink)" font-size="13.5" font-weight="450">Rust</text>
+<line x1="91" y1="123" x2="231.4" y2="123" stroke="var(--c0)" stroke-width="3"/>
+<circle cx="231.4" cy="123" r="4.6" fill="var(--c0)"/>
+<text x="395" y="127.5" fill="var(--ink)" font-size="14" font-weight="500" text-anchor="end">1.36×</text>
+<text x="4" y="152.5" fill="var(--ink)" font-size="13.5" font-weight="450">C++</text>
+<line x1="91" y1="148" x2="254.99" y2="148" stroke="var(--c0)" stroke-width="3"/>
+<circle cx="254.99" cy="148" r="4.6" fill="var(--c0)"/>
+<text x="395" y="152.5" fill="var(--ink)" font-size="14" font-weight="500" text-anchor="end">1.42×</text>
+<text x="4" y="177.5" fill="var(--ink)" font-size="13.5" font-weight="450">Python</text>
+<line x1="91" y1="173" x2="98.79" y2="173" stroke="var(--c0)" stroke-width="3"/>
+<circle cx="98.79" cy="173" r="4.6" fill="var(--c0)"/>
+<text x="395" y="177.5" fill="var(--ink)" font-size="14" font-weight="500" text-anchor="end">1.02×</text>
+<text x="4" y="202.5" fill="var(--ink)" font-size="13.5" font-weight="450">JavaScript</text>
+<line x1="91" y1="198" x2="312.62" y2="198" stroke="var(--c0)" stroke-width="3"/>
+<circle cx="312.62" cy="198" r="4.6" fill="var(--c0)"/>
+<text x="395" y="202.5" fill="var(--ink)" font-size="14" font-weight="500" text-anchor="end">1.57×</text>
+<text x="4" y="261" fill="var(--ink)" font-size="14.5" font-weight="650">95th percentile latency</text>
+<text x="395" y="261" text-anchor="end" font-size="13.5" font-weight="650" fill="var(--coral,#b31132)">↓ Lower is better</text>
+<line x1="91" y1="275" x2="91" y2="401" stroke="var(--soft)" stroke-width="1.15"/>
+<text x="91" y="419" fill="var(--soft)" font-size="13" text-anchor="middle">1×</text>
+<line x1="149.25" y1="275" x2="149.25" y2="401" stroke="var(--line)" stroke-width="1"/>
+<text x="149.25" y="419" fill="var(--soft)" font-size="13" text-anchor="middle">6×</text>
+<line x1="207.5" y1="275" x2="207.5" y2="401" stroke="var(--line)" stroke-width="1"/>
+<text x="207.5" y="419" fill="var(--soft)" font-size="13" text-anchor="middle">11×</text>
+<line x1="265.75" y1="275" x2="265.75" y2="401" stroke="var(--line)" stroke-width="1"/>
+<text x="265.75" y="419" fill="var(--soft)" font-size="13" text-anchor="middle">16×</text>
+<line x1="324" y1="275" x2="324" y2="401" stroke="var(--line)" stroke-width="1"/>
+<text x="324" y="419" fill="var(--soft)" font-size="13" text-anchor="middle">21×</text>
+<text x="4" y="293.5" fill="var(--coral)" font-size="13.5" font-weight="650">Blood</text>
+<line x1="91" y1="289" x2="279.22" y2="289" stroke="var(--coral)" stroke-width="3"/>
+<circle cx="279.22" cy="289" r="4.6" fill="var(--coral)"/>
+<text x="395" y="293.5" fill="var(--coral)" font-size="14" font-weight="650" text-anchor="end">17.16×</text>
+<text x="4" y="318.5" fill="var(--ink)" font-size="13.5" font-weight="450">Rust</text>
+<line x1="91" y1="314" x2="302.24" y2="314" stroke="var(--c0)" stroke-width="3"/>
+<circle cx="302.24" cy="314" r="4.6" fill="var(--c0)"/>
+<text x="395" y="318.5" fill="var(--ink)" font-size="14" font-weight="500" text-anchor="end">19.13×</text>
+<text x="4" y="343.5" fill="var(--ink)" font-size="13.5" font-weight="450">C++</text>
+<line x1="91" y1="339" x2="268.28" y2="339" stroke="var(--c0)" stroke-width="3"/>
+<circle cx="268.28" cy="339" r="4.6" fill="var(--c0)"/>
+<text x="395" y="343.5" fill="var(--ink)" font-size="14" font-weight="500" text-anchor="end">16.22×</text>
+<text x="4" y="368.5" fill="var(--ink)" font-size="13.5" font-weight="450">Python</text>
+<line x1="91" y1="364" x2="318.51" y2="364" stroke="var(--c0)" stroke-width="3"/>
+<circle cx="318.51" cy="364" r="4.6" fill="var(--c0)"/>
+<text x="395" y="368.5" fill="var(--ink)" font-size="14" font-weight="500" text-anchor="end">20.53×</text>
+<text x="4" y="393.5" fill="var(--ink)" font-size="13.5" font-weight="450">JavaScript</text>
+<line x1="91" y1="389" x2="260.71" y2="389" stroke="var(--c0)" stroke-width="3"/>
+<circle cx="260.71" cy="389" r="4.6" fill="var(--c0)"/>
+<text x="395" y="393.5" fill="var(--ink)" font-size="14" font-weight="500" text-anchor="end">15.57×</text>
+</svg>

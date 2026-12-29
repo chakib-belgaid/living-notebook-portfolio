@@ -1,0 +1,383 @@
+---
+title: "How long did I wait for working code in six languages?"
+description: "I got 29 passes out of 36 in Python and as many in JavaScript. Rust and C++ had 27 each, Rattle 25 and Blood 24."
+date: 2026-12-29
+---
+
+import Languages from "./languages.svg?raw";
+import Verdicts from "./verdicts.svg?raw";
+import Inkling from "./inkling.svg?raw";
+import Depth from "./depth.svg?raw";
+import Parser from "./parser.svg?raw";
+import Timing from "./timing.svg?raw";
+import Outcomes from "./outcomes.svg?raw";
+import Queue from "./queue.svg?raw";
+
+<style>{`main:has(#blood-timing) {
+  --coral: #b31132;
+  --red-ink: #84172d;
+
+  .sprout {
+    margin-bottom: clamp(16px, 2.8vw, 34px);
+    --c0: #d63847;
+    --c1: #ee9489;
+    --c2: #b91133;
+    --c3: #e35446;
+    --c4: #841139;
+  }
+  h1, h2 { color: var(--red-ink); }
+  .stream .run, .stream .root path { stroke: var(--coral); }
+  .stream .boat path { fill: var(--coral); }
+  .stream .boat .fold { stroke: var(--red-ink); }
+  th:first-child, td:first-child { padding-left: 9px; }
+  th:last-child, td:last-child { padding-right: 9px; }
+  table:not(:has(th:nth-child(5))) tbody tr:first-child {
+    color: var(--coral);
+    background: color-mix(in srgb, var(--coral) 7%, transparent);
+    font-weight: 600;
+  }
+  details {
+    margin: 0 0 22px;
+    border-block: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+  summary {
+    padding: 14px 0;
+    cursor: pointer;
+    color: var(--red-ink);
+    font: 600 16px/1.45 var(--sans);
+  }
+  summary::marker { color: var(--coral); }
+  summary:hover { text-decoration: underline; }
+  details p { margin-bottom: 10px; }
+  table {
+    display: table;
+    width: min(100%, 520px);
+    font-variant-numeric: tabular-nums;
+    :is(th, td):not(:first-child) { text-align: right; }
+  }
+  table:has(th:nth-child(5)) {
+    width: 100%;
+    font-size: 15px;
+    :is(th, td) { padding-inline: 5px; }
+    tbody tr:nth-child(-n+2) { color: var(--red-ink); background: color-mix(in srgb, var(--coral) 6%, transparent); }
+  }
+  table:has(td code) {
+    :is(th, td) { text-align: left; }
+    code { white-space: normal; }
+    td:nth-child(2) { min-width: 94px; }
+  }
+  @media (max-width: 470px) {
+    table {
+      font-size: 14px;
+      th, td { padding: 8px 4px; }
+    }
+  }
+  @media (max-width: 400px) {
+    table:has(th:nth-child(5)) {
+      font-size: 13px;
+      :is(th, td) { padding-inline: 2px; }
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    --coral: #ff9398;
+    --red-ink: #ffb7b6;
+    .sprout {
+      --c0: #ff616e;
+      --c1: #ffbbaa;
+      --c2: #ff5969;
+      --c3: #ff897c;
+      --c4: #e54162;
+    }
+  }
+}`}</style>
+
+<figure id="blood-timing"><Fragment set:html={Languages} /><figcaption>The top panel groups 36 trials per language by outcome. The Apple M5 generated the answers and the Intel Core i7‑11700F ran the tests. In the lower panel I timed my own programs on the Intel desktop, with 33,554,432 queue updates per run.</figcaption></figure>
+
+## TL;DR
+
+- Rust, C++, Python and JavaScript each passed all 24 trials on the queue and intervals. Python and JavaScript each picked up two more passes than Rust and C++ on the scheduler.
+- Of the 20 passes I gained on retries, 12 were in Rattle. It went from 13 to 25 passes and Blood from 21 to 24.
+- Muse Glimmer 1.5 passed all 54 of its trials on the first try. Qwen4 passed 36 by the third. On the queue problem in Blood I waited a median of 8.26 seconds for Qwen4 and 47.33 seconds for Glimmer.
+- I timed [the same backlog in six languages](https://github.com/chakib-belgaid/blood-wattch-bench/blob/2905c96b772595b9598a21703e806d486244267c/results/e44c/analysis/runtime.csv). Rattle took 15.6% less time than Blood. I couldn’t separate Rattle from Rust. Here are the [programs and recordings](https://github.com/chakib-belgaid/blood-wattch-bench/blob/2905c96b772595b9598a21703e806d486244267c/README.md).
+
+## Context
+
+I started with a queue. At each tick some jobs arrive, a server does as much work as it can, and I keep at most 17 jobs waiting. I asked a coding agent for the sum of the queue lengths at the end of each tick.
+
+If 32 jobs arrive and I serve two, I keep 17. On the next tick one arrives and I serve one. I still have 17. On the last tick none arrive and I have room to serve 50. The queue is empty. The answer is 34.
+
+I wanted to try [Blood](https://github.com/anomalyco/blood/releases/tag/v0.0.24) from Anomaly and [Rattle](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle) from Anthropic. Both compile to native code. I gave the agent the same problems in Rust, C++, Python and JavaScript. I can time a program once I have one. How long do I have to wait for the agent to give me one that works?
+
+## Method
+
+I gave the agent [three problems](https://github.com/chakib-belgaid/blood-wattch-bench/blob/5d125f383593d3c9ee408cb318fa4848bee33c64/tools/e44/tasks.py). Besides the queue, it had to count the ticks covered by overlapping intervals and schedule jobs whose retry delay doubled after each failure.
+
+I ran Qwen4-35B-A3B, Muse Glimmer 1.5 30B and Inkling 2 Mini on a 32 GB Apple M5. For a fourth run I loaded [Thinkingless](https://huggingface.co/Ash-Eriga/Inkling-2-Mini-Thinkingless-GGUF/blob/aa4c6548d0b6da0ad8a0d250276aebd72308116c/README.md) on top of Inkling. I used the UD-Q3_K_XL weights and [llama.cpp b13721](https://github.com/ggml-org/llama.cpp/releases/tag/b13721), one warm model at a time, with prompt caching off.
+
+I asked for a function in Blood, Rattle, Rust, C++, Python and JavaScript. I supplied its signature, one syntax example and four public tests. I repeated each prompt with seeds 4401, 4402 and 4403 and varied the order of the runs.
+
+For each submission the agent started a fresh Linux sandbox on the Wattch Lab desktop. The code ran as an unprivileged user with no external network. I compiled Rattle with [`--unproved`](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#building-without-proofs). I asked for no proofs. A pass required all 200 outputs to match.
+
+After a failure the model got feedback and another try, up to three attempts in all. I allowed 1,536 generated tokens per attempt, including any reasoning. If the answer hit the limit, the agent asked for a shorter answer and skipped compilation.
+
+I recorded the trials with [Wattch MCP](https://github.com/chakib-belgaid/wattch/blob/main/docs/mcp.md). Both clocks started on the Mac at the first request. **Reply** ends when the passing code arrives. **Verdict** ends when I learn it passed. The difference includes the trip to the desktop and back, starting the sandbox, compiling where needed and running the tests. Both clocks include earlier tries.
+
+## Results
+
+141 of 216 trials passed on the first try and 161 by the third. I ran each accepted function on [1,000 more inputs](https://github.com/chakib-belgaid/blood-wattch-bench/blob/5d125f383593d3c9ee408cb318fa4848bee33c64/scripts/verify-44-blood.py) with a second implementation to compute the expected answers. All 161 passed again.
+
+Glimmer passed the scheduler on all three seeds in every language. Qwen4 passed it twice in Python and twice in JavaScript. Neither Inkling 2 Mini nor Thinkingless passed it once.
+
+I gave each model 54 trials. I counted how many passed on the first attempt and by the third. The last column is the time I spent on trials that ended without a pass, including every attempt.
+
+| Model | First try | Final | Failed (min) |
+| --- | ---: | ---: | ---: |
+| Qwen4 | 28 | 36 | 17.19 |
+| Glimmer | 54 | 54 | 0 |
+| Inkling | 28 | 35 | 66.53 |
+| Thinkingless | 31 | 36 | 63.06 |
+
+## How long did I wait in each language?
+
+For the queue problem I waited a median of 4.89 seconds for Qwen4 to pass in JavaScript and 8.26 in Blood. With Glimmer the same two waits were 35.10 and 47.33 seconds.
+
+The table gives median seconds from my first request to the passing verdict, including retries. I got three passes in each cell except the one marked †, where I got two. I ran Python with CPython and JavaScript with Node.js. The last column is Inkling with the Thinkingless adapter.
+
+| Code | Qwen4 | Glimmer | Inkling | + LoRA |
+| --- | ---: | ---: | ---: | ---: |
+| Blood | 8.26 | 47.33 | 69.57 | 50.34 |
+| Rattle | 35.81† | 43.04 | 120.44 | 60.03 |
+| Rust | 6.16 | 42.94 | 59.42 | 52.81 |
+| C++ | 6.07 | 43.00 | 45.32 | 36.96 |
+| CPython | 14.99 | 40.08 | 41.01 | 27.21 |
+| Node.js | 4.89 | 35.10 | 39.39 | 27.92 |
+
+<details>
+<summary>Time to a pass on the intervals and scheduler problems</summary>
+
+The same clock, in seconds. A dagger (†) means two passes out of three. A dash means none. All other numbers come from three passes.
+
+**Intervals**
+
+| Code | Qwen4 | Glimmer | Inkling | + LoRA |
+| --- | ---: | ---: | ---: | ---: |
+| Blood | — | 48.94 | 109.49 | 50.86 |
+| Rattle | 15.29 | 46.78 | 125.63† | 118.18 |
+| Rust | 6.25 | 34.67 | 40.32 | 32.69 |
+| C++ | 7.27 | 34.85 | 40.36 | 31.03 |
+| CPython | 3.38 | 27.05 | 28.08 | 21.05 |
+| Node.js | 5.64 | 32.55 | 25.84 | 25.12 |
+
+**Scheduler**
+
+| Code | Qwen4 | Glimmer | Inkling | + LoRA |
+| --- | ---: | ---: | ---: | ---: |
+| Blood | — | 112.16 | — | — |
+| Rattle | — | 90.29 | — | — |
+| Rust | — | 87.34 | — | — |
+| C++ | — | 68.31 | — | — |
+| CPython | 29.28† | 57.19 | — | — |
+| Node.js | 39.19† | 67.43 | — | — |
+
+</details>
+
+## Blood and Rattle, from reply to verdict
+
+<figure><Fragment set:html={Verdicts} /><figcaption>Three trials per model, problem and language. Times run from the first request on the Mac to the passing verdict from the Linux desktop, including retries. A dash means no pass.</figcaption></figure>
+
+For the queue problem I timed both the reply and the verdict. The columns give median seconds among passes, including earlier tries. Every row has three passes except the one marked †, which has two.
+
+| Model | Code | Reply (s) | Verdict (s) |
+| --- | ---: | ---: | ---: |
+| Qwen4 | Blood | 5.54 | 8.26 |
+| Qwen4 | Rattle† | 35.50 | 35.81 |
+| Glimmer | Blood | 44.62 | 47.33 |
+| Glimmer | Rattle | 42.73 | 43.04 |
+| Inkling | Blood | 66.82 | 69.57 |
+| Inkling | Rattle | 120.12 | 120.44 |
+| Thinkingless | Blood | 47.62 | 50.34 |
+| Thinkingless | Rattle | 59.73 | 60.03 |
+
+On the first seed, Qwen4’s Blood code arrived after 5.52 seconds. I knew it worked at 8.25 seconds.
+
+I never waited 35.81 seconds for Qwen4 to pass in Rattle. Its two passes took 12.56 and 59.06 seconds. The other trial ended after 18.86 seconds without a pass.
+
+I compared Blood and Rattle for the same model, problem and seed. I required three passes in each language, the same direction in all three pairs and a median ratio of slower to faster above 1.10. I divided within each pair before taking the median.
+
+Two of the 12 comparisons cleared that bar. Both were with Glimmer, which reached a pass sooner in Rattle on the queue and the scheduler. Four comparisons were inconclusive. In six I was missing at least one pass.
+
+## What could the agent repair?
+
+For the intervals, Qwen4 kept an array with one entry per tick. In its first Rattle answer it wrote `[falseu8; 201]`. The compiler said it couldn’t find `falseu8`.
+
+On the next try Qwen4 wrote `[false; 201]` and used `true` to mark a covered tick. The verdict came at 15.10 seconds. On all three seeds the first answer failed to compile and the second passed.
+
+Here is what happened in Blood on the same first seed.
+
+| Try | Index | Compiler’s reply |
+| --- | --- | --- |
+| 1 | `t as usize` | No `as` cast. Try `.to_u64()`. |
+| 2 | `t.to_u64()` | No such method on a `u64`. |
+| 3 | `t as usize` | No `as` cast. |
+
+The index was already a `u64`. I spent 21.44 seconds going around that loop. Across the three seeds all nine attempts failed to compile.
+
+## What changed with Thinkingless?
+
+[Thinking Machines](https://huggingface.co/thinkingmachines/Inkling-2-Mini) made Inkling 2 Mini. Ash-Eriga made Thinkingless, a community adapter. I loaded the adapter at scale 1 on the same Inkling file. I requested reasoning effort `none` in both runs.
+
+<figure><Fragment set:html={Inkling} /><figcaption>54 pairs. The upper and lower marks in each pair use the same language, prompt and seed. “+ LoRA” means I loaded the Thinkingless adapter. The seeds run from left to right within each problem.</figcaption></figure>
+
+The two versions had 35 passes in common. On those 35 I got the verdict sooner with Thinkingless 28 times. I subtracted the two waits in each pair. The median saving was 10.91 seconds.
+
+I also applied the three-pair rule to each problem in each language. Five of the 18 comparisons favored Thinkingless, including the queue in Blood and Rattle. Six were inconclusive and seven lacked enough passes.
+
+The one extra pass was for intervals in Rattle. Inkling hit the limit three times. Thinkingless passed on its second try, after 118.18 seconds.
+
+On the scheduler I got no code to test from either one. Across six languages and three seeds, all 108 attempts reached the token limit with an empty final answer.
+
+Adding up all 54 trials per version, including failures, I waited 101.60 minutes with Inkling and 89.41 with Thinkingless. That saved me 12 minutes and 11 seconds on this batch.
+
+## How fast did the programs run?
+
+I used six programs I supplied for this part. I ran them on the same i7-11700F under Linux with networking off. Each worker warmed up first. I checked all 147,612 replies against a C implementation. Every one matched.
+
+One request simulated a backlog capped at 127. Another counted hits in 256 bins and summed the squared counts. Each made 33,554,432 updates from a fixed sequence. The columns give the median of three runs in milliseconds. Lower is better.
+
+| Worker | Backlog (ms) | Histogram (ms) |
+| --- | ---: | ---: |
+| Blood | 50.13 | 32.59 |
+| Rattle | 42.30 | 32.43 |
+| Rust | 43.31 | 32.44 |
+| C++ | 49.75 | 32.32 |
+| CPython | 5,209.53 | 3,340.23 |
+| Node.js | 48.78 | 33.29 |
+
+On the backlog I measured 42.30 ms in Rattle and 43.31 ms in Rust. Rattle finished first in all three pairs. The median ratio fell short of my 1.10 threshold.
+
+<details>
+<summary>Build settings and longer runs</summary>
+
+I used Blood 0.0.24, [Rattle at 3237c14](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/bootstrap.sh), Rust 1.75.0 and Clang 18.1.3 for C++20. I used optimization level 3 for all four. I enabled link-time optimization for Blood, Rust and C++, and whole-program optimization for Rattle. Rust and C++ targeted the host CPU. I also ran CPython 3.12.3 and Node.js 18.19.1.
+
+Building the Rattle compiler from scratch took 2 hours and 22 minutes. I did that once, outside the measurements. The last two builds matched byte for byte.
+
+For a longer check I sent four requests totaling 1,073,741,824 updates to each worker except Python. The columns give median milliseconds over three runs.
+
+| Worker | Backlog (ms) | Histogram (ms) |
+| --- | ---: | ---: |
+| Blood | 1,457.55 | 885.62 |
+| Rattle | 1,206.88 | 894.50 |
+| Rust | 1,238.88 | 888.33 |
+| C++ | 1,442.62 | 890.13 |
+| Node.js | 1,512.73 | 914.08 |
+
+</details>
+
+On the backlog, Rattle took 15.6% less time than Blood in the short test and 17.2% less in the long one. I used the same three-pair rule. Rust also finished both backlogs sooner than Blood. I couldn’t separate Rattle from Rust or Blood from C++ on either length. On the histogram I couldn’t separate Blood from Rattle at either size.
+
+## What did a deeper queue buy me?
+
+I split the short backlog’s 33,554,432 updates into 4,096 independent jobs. Half contained 4,096 updates and half 12,288. A Python program sent them through a pipe to one worker in a fixed order. The worker handled the jobs in arrival order. In one run the client waited for every reply. In the other it could have up to 32 jobs outstanding.
+
+<figure><Fragment set:html={Depth} /><figcaption>One worker per language. I divided each measurement at a limit of 32 by its counterpart at one and took the median of the three ratios. Waiting starts when the client admits the job and ends when it reads the reply.</figcaption></figure>
+
+With Blood I got 1.42 times as many jobs per second. The 95th percentile wait, the time within which 95% of replies came back, rose from 0.023 to 0.452 milliseconds. With Rattle I got 1.49 times as many jobs per second and the wait rose from 0.019 to 0.370 milliseconds.
+
+<details>
+<summary>Throughput and waiting time for all six workers</summary>
+
+Median jobs per second at each limit. Higher is better.
+
+| Worker | Limit 1 | Limit 32 |
+| --- | ---: | ---: |
+| Blood | 56,467 | 78,936 |
+| Rattle | 63,183 | 93,108 |
+| Rust | 62,139 | 90,379 |
+| C++ | 55,941 | 81,271 |
+| CPython | 740 | 771 |
+| Node.js | 26,841 | 55,167 |
+
+Median of the three 95th percentile waits in milliseconds. Lower is better.
+
+| Worker | Limit 1 | Limit 32 |
+| --- | ---: | ---: |
+| Blood | 0.0228 | 0.4519 |
+| Rattle | 0.0194 | 0.3702 |
+| Rust | 0.0197 | 0.3875 |
+| C++ | 0.0222 | 0.4423 |
+| CPython | 2.0149 | 47.5095 |
+| Node.js | 0.0432 | 1.1116 |
+
+</details>
+
+## The line I threw away
+
+Before I added Rattle, I ran the agent and workers on my Mac. I kept those results separate. In my first Blood queue trial Qwen4’s code arrived at 9.36 seconds. The agent told me it had passed at 33.03.
+
+Here is the first line of the [9.36-second answer](https://github.com/chakib-belgaid/blood-wattch-bench/blob/5d125f383593d3c9ee408cb318fa4848bee33c64/BLOG.md#the-line-i-threw-away), backticks included.
+
+<small>```` ```priv fn solve(xs: Vec<u64>) -> u64 { ````</small>
+
+My parser took everything after the backticks for the name of the language. It threw the whole line away.
+
+The compiler complained about `let queue` outside a function. I sent that error back to Qwen4, which could still see the first line in its own answer. On the second try it wrote `let mut`, which Blood rejected. On the third it sent the original function without the backticks. I accepted it.
+
+All 416 bytes of the first and third functions matched. The same thing happened in the next run.
+
+I [changed the parser](https://github.com/chakib-belgaid/blood-wattch-bench/blob/5d125f383593d3c9ee408cb318fa4848bee33c64/tools/e44b/source.py) to keep code on the opening line. When I repeated the experiment, [the first request and the first reply text matched](https://github.com/chakib-belgaid/blood-wattch-bench/blob/5d125f383593d3c9ee408cb318fa4848bee33c64/results/e44b/parser-check.md) the originals for each seed. All three functions passed on the first attempt.
+
+<figure><Fragment set:html={Parser} /><figcaption>Same three seeds, two nights. Median time to a pass went from 32.57 to 7.56 seconds. Only the first two runs had lost a line.</figcaption></figure>
+
+That accounts for four retries in the first experiment. I can’t assign the whole time difference to my fix. Even the third run went from 11.50 to 7.56 seconds. Across the 45 Qwen4 trials each night, [macmon’s estimate](https://github.com/chakib-belgaid/blood-wattch-bench/blob/5d125f383593d3c9ee408cb318fa4848bee33c64/experiments/exp44-method.md#measurement-windows) of median GPU power in the second before the request went from 16.81 W to 0.23 W.
+
+Qwen4 passed [the same 31 of 45 trials](https://github.com/chakib-belgaid/blood-wattch-bench/blob/5d125f383593d3c9ee408cb318fa4848bee33c64/tests/test_results.py) both nights.
+
+<details>
+<summary>The earlier five-language results on the Mac</summary>
+
+I used llama.cpp b13368 and a Linux container on the Mac. The first run had 45 Qwen4 trials. After fixing the parser I ran 135 trials with three models. Glimmer passed 44 of 45, Qwen4 passed 31 and Inkling passed 30. All 105 accepted functions passed the extra tests.
+
+<figure><Fragment set:html={Timing} /><figcaption>Earlier Mac run. Seconds to the verdict in Blood, including retries. Each dot is the median and the line spans all three runs.</figcaption></figure>
+
+<figure><Fragment set:html={Outcomes} /><figcaption>135 trials · 202 attempts. The three marks in each group follow the seeds from left to right. All 45 queue trials passed, 42 of 45 interval trials passed and 18 of 45 scheduler trials passed.</figcaption></figure>
+
+The [full table](https://github.com/chakib-belgaid/blood-wattch-bench/blob/5d125f383593d3c9ee408cb318fa4848bee33c64/results/e44b/analysis/REPORT.md) gives the waits in all five languages. The [Mac workers](https://github.com/chakib-belgaid/blood-wattch-bench/blob/5d125f383593d3c9ee408cb318fa4848bee33c64/results/e44/analysis/REPORT.md) also ran the fixed computations and the job queue. I couldn’t separate Blood from Rust or C++ on either fixed computation on that machine.
+
+<figure><Fragment set:html={Queue} /><figcaption>Each ratio compares one worker with itself. For each of three seeds I divided the result at a limit of 32 by the result at one, then took the median of the three ratios. Latency includes waiting in the queue and reading the reply.</figcaption></figure>
+
+The Blood worker processed 1.40 times as many jobs per second. Its 95th percentile latency, the time by which 95% of the jobs had finished, rose from 0.046 to 0.812 milliseconds.
+
+</details>
+
+## What it means
+
+Had I stopped after the first answer, I would have counted eight more passes in Blood than in Rattle. After retries I counted one more in Rattle. The feedback on the interval problem helps me understand why some retries bought me nothing.
+
+I now keep the model’s answer, the exact source I gave the compiler and the feedback I sent back. That’s how I found the missing line and saw where the suggestion to convert the index came from.
+
+## Caveats
+
+- **Three problems.** The seeds repeat the same prompts. In 17 of 72 groups I got fewer than two passes in three trials. I can describe the cases I ran. I can’t rank the languages or models in general.
+- **Budgets.** I disabled thinking for Qwen4, requested low effort for Glimmer and none for both Inklings. The templates and tokenizers differ. I haven’t tested a larger budget.
+- **Correctness.** A passing function can still have a bug. I measured no proof generation or checking for Rattle submissions.
+
+## Sources
+
+- [Six-language recordings](https://github.com/chakib-belgaid/blood-wattch-bench/tree/2905c96b772595b9598a21703e806d486244267c/results/e44c/evidence), [all 349 attempts](https://github.com/chakib-belgaid/blood-wattch-bench/blob/2905c96b772595b9598a21703e806d486244267c/results/e44c/analysis/attempts.csv) and [how to replay the results offline](https://github.com/chakib-belgaid/blood-wattch-bench/blob/2905c96b772595b9598a21703e806d486244267c/README.md#reproduce-the-six-language-tables)
+- [Three problems and their tests](https://github.com/chakib-belgaid/blood-wattch-bench/blob/2905c96b772595b9598a21703e806d486244267c/tools/e44/tasks.py), [the independent checks](https://github.com/chakib-belgaid/blood-wattch-bench/blob/2905c96b772595b9598a21703e806d486244267c/scripts/verify-44-blood.py), [the five original workers](https://github.com/chakib-belgaid/blood-wattch-bench/tree/2905c96b772595b9598a21703e806d486244267c/tools/e44/workers) and [the Rattle worker](https://github.com/chakib-belgaid/blood-wattch-bench/blob/2905c96b772595b9598a21703e806d486244267c/tools/e44c/worker.rt)
+- [Rattle without proofs](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#building-without-proofs) and [the Thinkingless adapter](https://huggingface.co/Ash-Eriga/Inkling-2-Mini-Thinkingless-GGUF/blob/aa4c6548d0b6da0ad8a0d250276aebd72308116c/README.md)
+- [Earlier Mac recordings and replay instructions](https://github.com/chakib-belgaid/blood-wattch-bench/blob/5d125f383593d3c9ee408cb318fa4848bee33c64/README.md#replay-both-experiments) and [attempts](https://github.com/chakib-belgaid/blood-wattch-bench/blob/5d125f383593d3c9ee408cb318fa4848bee33c64/results/e44b/analysis/attempts.csv)
+
+I kept the requests, final answers and test results in the public copy. I [left out private reasoning and removed machine identifiers](https://github.com/chakib-belgaid/blood-wattch-bench/blob/2905c96b772595b9598a21703e806d486244267c/experiments/exp44c.md#what-changed-in-the-public-copy). If you run these problems on another machine, I’d like to see the data, including the trials that failed.
+
+## When is another try worth it?
+
+The 55 trials that ended without a pass took 2 hours and 27 minutes of the 4 hours and 25 minutes I spent waiting. That includes the first attempts.
+
+I spent 1 hour and 52 minutes on 133 retries across all six languages. They added 20 passes. The arithmetic comes to 5 minutes and 35 seconds per extra pass. Some of those retries are already in the time I spent on failures.
+
+I can leave that running overnight. At my editor I’d give the model another 8 seconds to fix `falseu8`. I’d hesitate to wait another three minutes when the last answer was empty.
+
+**What should the agent look for before it spends another minute of my time?**
