@@ -22,7 +22,7 @@ en:
 fr:
   ask: Est-ce le langage, ou les vecteurs ?
   text: |
-    Une goutte de liquide rouge flotte devant une lampe. On la tourne jusqu'à ce que son ombre devienne une image. Jusqu'à 100 000 grains bougent à chaque image, et on peut passer de Blood à Rust ou à JavaScript pendant que ça tourne.
+    Une goutte de liquide rouge flotte devant une lampe. On la tourne jusqu'à ce que son ombre devienne un dessin. Jusqu'à 100 000 grains bougent à chaque image, et on peut passer de Blood à Rust ou à JavaScript pendant que ça tourne.
 
     Je voulais savoir ce que Blood, un jeune langage qui tourne dans le navigateur en WebAssembly, apporte face à JavaScript. Le même calcul a donc été écrit dans chaque langage, puis chronométré.
   figure: le temps mis par JavaScript pour une image, par rapport à Blood dans le même navigateur. Plus de la moitié de cet écart vient des instructions vectorielles, pas du langage.
