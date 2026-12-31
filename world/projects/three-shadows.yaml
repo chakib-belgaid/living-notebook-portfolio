@@ -1,0 +1,30 @@
+name: Town of three shadows
+town: valley
+order: 3
+stands: houses
+figure: { en: "1,008", fr: "1 008" }
+links:
+  - { to: "https://chakibbelgaid.com/town-of-three-shadows/", label: { en: "Play it", fr: "Y jouer" } }
+  - { to: "https://github.com/chakib-belgaid/town-of-three-shadows", label: { en: "Source", fr: "Code source" } }
+
+en:
+  ask: Can a town decide its own skyline?
+  text: |
+    You draw a wall, and a small neural network grows the houses. Every cell runs the same network and sees only its eight neighbors, so nobody designs the skyline. Three more networks grow the gardens of the shadow worlds.
+
+    Then you step inside. In the town, walls stop you. In a shadow, what is dark is floor. So the shadows of the houses become paths, and you follow them to bring lost animals home.
+  figure: weights in each of the four networks. They run live in the page, in plain JavaScript.
+  honest: "**Where it comes from:** drawing a wall and watching a town grow is the idea of City, by Piers Cowburn. The code and the art were made from scratch, together with Claude."
+  diagram: [You draw a wall, Cells grow houses, Shadows become paths]
+  caption: Each cell only knows its neighbors. The town is what they settle on.
+
+fr:
+  ask: Une ville peut-elle décider de sa silhouette ?
+  text: |
+    Vous tracez un mur, et un petit réseau de neurones fait pousser les maisons. Chaque cellule exécute le même réseau et ne voit que ses huit voisines : personne ne dessine la silhouette de la ville. Trois autres réseaux font pousser les jardins des mondes d'ombre.
+
+    Puis vous entrez. Dans la ville, les murs vous arrêtent. Dans une ombre, ce qui est sombre est un sol. Les ombres des maisons deviennent donc des chemins, que l'on suit pour ramener des animaux perdus.
+  figure: poids dans chacun des quatre réseaux. Ils tournent en direct dans la page, en simple JavaScript.
+  honest: "**D'où ça vient :** tracer un mur et regarder pousser une ville, c'est l'idée de City, de Piers Cowburn. Le code et les dessins ont été faits de zéro, avec Claude."
+  diagram: [Vous tracez un mur, Des maisons poussent, Les ombres sont des chemins]
+  caption: Chaque cellule ne connaît que ses voisines. La ville est ce sur quoi elles s'accordent.

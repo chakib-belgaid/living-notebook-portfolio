@@ -42,6 +42,11 @@ The portfolio does not make general cross-device battery, thermal, or TTS voice-
 - [pyJoules](https://github.com/powerapi-ng/pyJoules): Python energy measurement extended to GPU and other sources.
 - [Wattch Core source](https://github.com/chakib-belgaid/wattch-core): Linux energy measurement tooling and source build documentation.
 - [Wattch VS Code setup](https://github.com/chakib-belgaid/wattch-core/tree/main/editors/vscode-energy-tests#development): Local extension development instructions.
+- [Areobot model weights](https://huggingface.co/chakibmed/areobot): Terraforming Mars bots trained by self-play. The Hard model finished 6.5 percentage points above seat parity against Medium over 1,536 games (95% CI 4.5 to 8.5). Bot-against-bot only; strength against people is unmeasured. Unofficial fan project.
+- [Innovation Ultimate, playable online](https://innovation-web-amplify.amplify.app/): browser table for two to four players, friends or bots, with the base game and five expansions. Unofficial hobby project, not affiliated with Asmadi Games.
+- [One Drop source and benchmark](https://github.com/chakib-belgaid/one-drop): one liquid simulation in Blood, Rust, Rattle and JavaScript, with every measured round. Code written and benchmark run by Claude.
+- [Town of three shadows source](https://github.com/chakib-belgaid/town-of-three-shadows): a browser game whose houses and gardens are grown by four neural cellular automata of 1,008 weights each. Made together with Claude, after an idea from Piers Cowburn's City.
+- Merged open-source contributions: [a macOS port of the Nightjar game-streaming client](https://github.com/RamazanKara/nightjar/pull/89), [extra model arguments in Hugging Face smolagents](https://github.com/huggingface/smolagents/pull/29), and two fixes in the open-source Terraforming Mars ([short decks in drafts](https://github.com/terraforming-mars/terraforming-mars/pull/8796), [Project Inspection](https://github.com/terraforming-mars/terraforming-mars/pull/8795)).
 - [Portfolio source](https://github.com/chakib-belgaid/living-notebook-portfolio): Website implementation and content.
 - [Hugging Face profile](https://huggingface.co/chakibmed): Published fine-tuned models and datasets (Whisperbook Ettin 150M speaker ranker and PDNC scenes dataset, Whispbook Qwen3-4B LoRA, BP Log 7-segment OCR dataset).
 

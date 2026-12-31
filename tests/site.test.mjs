@@ -34,7 +34,7 @@ test('every internal link and file resolves, with its section', async () => {
     if (/^(mailto|data):/.test(raw)) continue;
     const to = new URL(plain(raw), site + page);
     // Other projects live on the same domain, from their own repositories.
-    if (to.origin !== site || /^\/(wattch|borrowed-wings|borrowed-shapes-game|fractal-brushes|one-drop)\//.test(to.pathname)) continue;
+    if (to.origin !== site || /^\/(wattch|borrowed-wings|borrowed-shapes-game|fractal-brushes|one-drop|town-of-three-shadows|a-flame-has-no-shadow)\//.test(to.pathname)) continue;
     const there = await stat(join(dist, decodeURIComponent(to.pathname), to.pathname.endsWith('/') ? 'index.html' : '')).catch(() => null);
     if (!there?.isFile()) broken.push(`${page} -> ${raw}`);
     else if (to.hash && html.has(to.pathname) && !html.get(to.pathname).includes(`id="${decodeURIComponent(to.hash.slice(1))}"`)) broken.push(`${page} -> ${raw} (no such section)`);

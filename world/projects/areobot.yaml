@@ -1,6 +1,7 @@
 name: Areobot
 town: quarter
 order: 1
+figure: { en: "+6.5", fr: "+6,5" }
 links:
   - { to: "https://areobot.onrender.com/", label: { en: "Play against it", fr: "Jouer contre lui" } }
   - { to: "https://huggingface.co/chakibmed/areobot", label: { en: "Model weights", fr: "Poids du modèle" } }
@@ -10,6 +11,8 @@ en:
   short: "A trained Terraforming Mars opponent."
   text: |
     A Terraforming Mars opponent trained over 11,200 games. It runs inside the game’s own server, with no GPU and no outside API.
+  figure: points above an even win rate, for the Hard bot against Medium, over 1,536 games.
+  honest: "**Keep in mind:** these were bots playing bots. Its strength against people has not been measured."
   caption: The opponent sits where the game already runs.
 
 fr:
@@ -17,4 +20,6 @@ fr:
   short: "Un adversaire entraîné pour Terraforming Mars."
   text: |
     Un adversaire pour Terraforming Mars, entraîné sur 11 200 parties. Il tourne dans le serveur même du jeu, sans GPU ni API externe.
+  figure: points au-dessus d'un taux de victoire égal, pour le bot Difficile contre le Moyen, sur 1 536 parties.
+  honest: "**À garder en tête :** ce sont des bots contre des bots. Sa force face à des humains n'a pas été mesurée."
   caption: L’adversaire s’installe là où le jeu tourne déjà.

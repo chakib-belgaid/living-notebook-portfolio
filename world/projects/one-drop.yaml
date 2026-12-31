@@ -1,0 +1,31 @@
+name: One Drop
+town: observatory
+order: 3
+stands: drop
+figure: { en: "2.34×", fr: "2,34×" }
+links:
+  - { to: "https://chakibbelgaid.com/one-drop/", label: { en: "Play it", fr: "Y jouer" } }
+  - { to: "https://chakibbelgaid.com/writing/liquid-in-four-languages/", label: { en: "What I measured", fr: "Ce que j'ai mesuré (en anglais)" } }
+  - { to: "https://github.com/chakib-belgaid/one-drop", label: { en: "Source", fr: "Code source" } }
+
+en:
+  ask: Is it the language, or the vectors?
+  text: |
+    A drop of red liquid floats in front of a lamp. You turn it until its shadow becomes a picture. Up to 100,000 grains move in every frame, and you can switch between Blood, Rust and JavaScript while it runs.
+
+    I wanted to know what Blood, a young language that runs in the browser as WebAssembly, offers next to JavaScript. So the same frame was written in each language and timed.
+  figure: the time JavaScript took for a frame, against Blood in the same browser. More than half of that gap is vector instructions, not the language.
+  honest: "**Keep in mind:** it ran on one shared cloud machine, and Blood and Rust were too close to call. Claude wrote the code and ran the benchmark."
+  diagram: ["The same liquid", "Blood, Rust or JavaScript", The same frame]
+  caption: The language in the middle can change while the liquid moves.
+
+fr:
+  ask: Est-ce le langage, ou les vecteurs ?
+  text: |
+    Une goutte de liquide rouge flotte devant une lampe. On la tourne jusqu'à ce que son ombre devienne un dessin. Jusqu'à 100 000 grains bougent à chaque image, et on peut passer de Blood à Rust ou à JavaScript pendant que ça tourne.
+
+    Je voulais savoir ce que Blood, un jeune langage qui tourne dans le navigateur en WebAssembly, apporte face à JavaScript. Le même calcul a donc été écrit dans chaque langage, puis chronométré.
+  figure: le temps mis par JavaScript pour une image, par rapport à Blood dans le même navigateur. Plus de la moitié de cet écart vient des instructions vectorielles, pas du langage.
+  honest: "**À garder en tête :** la mesure vient d'une seule machine partagée dans le cloud, et Blood et Rust étaient trop proches pour être départagés. Claude a écrit le code et lancé les mesures."
+  diagram: ["Le même liquide", "Blood, Rust ou JavaScript", La même image]
+  caption: Le langage du milieu peut changer pendant que le liquide bouge.

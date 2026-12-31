@@ -303,11 +303,38 @@ const maze: Make = (g) => {
   const [x, y, z] = bulb; w.rod([x, y, z], [x, y + 0.26, z], 0.13, 0.3, glass, 9).rod([x, y + 0.26, z], [x, y + 0.5, z], 0.3, 0.2, glass, 9).rod([x, y + 0.5, z], [x, y + 0.6, z], 0.2, 0.02, glass, 9);
   s.mesh(g); w.mesh(g, lit);
 };
+/** A red drop in front of a lamp. Turned the right way, its shadow on the screen is a heart. */
+const drop: Make = (g) => {
+  const s = new Sheet(), w = new Sheet(), n = 28;
+  s.box(0, 0, 0, 2.1, 0.16, 1.7, c.wood).box(0, 0.16, -0.62, 1.9, 1.95, 0.1, c.lime);
+  for (const x of [-1, 1]) s.box(x, 0.16, -0.62, 0.1, 2.05, 0.16, c.wood); s.box(0, 2.11, -0.62, 2.1, 0.1, 0.16, c.wood);
+  const edge = (i: number): Point => { const a = (i / n) * TAU; return [Math.sin(a) ** 3 * 0.66, 1.2 + ((13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16) * 0.64, -0.555]; };
+  for (let i = 0; i < n; i++) s.tri([0, 1.2, -0.555], edge(i + 1), edge(i), 0x6f6470);
+  // The drop on its wire, and the lamp low in front, off to one side.
+  s.rod([0.5, 0.16, 0.2], [0.5, 0.56, 0.2], 0.025, 0.025, c.iron, 5);
+  const wide = [0.02, 0.2, 0.29, 0.3, 0.24, 0.14, 0.05, 0]; wide.slice(1).forEach((r, i) => s.rod([0.5, 0.52 + i * 0.115, 0.2], [0.5, 0.52 + (i + 1) * 0.115, 0.2], wide[i], r, 0xc9402f, 10));
+  s.rod([-0.62, 0.16, 0.55], [-0.62, 0.52, 0.55], 0.15, 0.05, c.iron, 8).rod([-0.62, 0.62, 0.72], [-0.5, 0.68, 0.42], 0.1, 0.2, c.deep, 9); w.rod([-0.5, 0.68, 0.42], [-0.49, 0.685, 0.4], 0.18, 0.1, glass, 9);
+  s.mesh(g); w.mesh(g, lit);
+};
+/** Three houses under one lamp, and the blue, pink and yellow shadows they throw. */
+const houses: Make = (g) => {
+  const s = new Sheet(), w = new Sheet();
+  s.box(0, 0, 0, 2.5, 0.16, 2, c.chalk);
+  for (const [x, z, h, roof, shade] of [[-0.75, -0.45, 0.75, c.deep, 0x86a9d6], [0.05, -0.6, 1.15, c.coral, 0xe7a3b6], [0.8, -0.4, 0.6, c.straw, 0xecc968]]) {
+    s.box(x, 0.16, z, 0.5, h, 0.5, c.lime).rod([x, 0.16 + h, z], [x, 0.56 + h, z], 0.42, 0.02, roof, 4);
+    w.quad([x - 0.08, 0.16 + h * 0.5, z + 0.256], [x + 0.08, 0.16 + h * 0.5, z + 0.256], [x + 0.08, 0.36 + h * 0.5, z + 0.256], [x - 0.08, 0.36 + h * 0.5, z + 0.256], glass);
+    const far = Math.min(0.96, z + 0.28 + h * 1.15), lean = x * 0.28;
+    s.quad([x - 0.25, 0.175, z + 0.26], [x + 0.25, 0.175, z + 0.26], [x + 0.25 + lean, 0.175, far - 0.16], [x - 0.25 + lean, 0.175, far - 0.16], shade).tri([x - 0.25 + lean, 0.175, far - 0.16], [x + 0.25 + lean, 0.175, far - 0.16], [x + lean * 1.2, 0.175, far], shade);
+  }
+  s.rod([1.1, 0.16, -0.85], [1.1, 2.3, -0.85], 0.04, 0.03, c.iron, 5).rod([1.1, 2.3, -0.85], [0.05, 2.5, -0.75], 0.03, 0.025, c.iron, 5).rod([0.05, 2.5, -0.75], [0.05, 2.3, -0.75], 0.04, 0.2, c.iron, 8); w.rod([0.05, 2.3, -0.75], [0.05, 2.2, -0.75], 0.16, 0.08, glass, 8);
+  s.mesh(g); w.mesh(g, lit);
+};
+
 /** What a new project can put up: how tall it is, the room it needs and what the red sheet folds into there. */
 const objects: Record<Shelf, { make: Make; pin: number; room: number; fold: Fold; size?: number }> = {
   books: { make: books(21, 7), pin: 2.3, room: 0.9, fold: "book", size: 1.1 }, camera: { make: camera, pin: 2.2, room: 0.8, fold: "flat", size: 1.1 }, cards: { make: table, pin: 3.2, room: 1.3, fold: "fan", size: 1.1 },
   chart: { make: (g) => { meterTower(g); const h = new T.Group(); h.position.set(0, 3.29, 0.51); h.rotation.z = -0.5; needle(h); g.add(h); }, pin: 4.6, room: 0.9, fold: "trace" },
-  dome: { make: dome(1.2), pin: 2.1, room: 1.2, fold: "globe" }, game: { make: game, pin: 3, room: 0.95, fold: "fan" }, gate: { make: wall(1.1, 2.1, c.plum, 0.31), pin: 3.3, room: 1.4, fold: "stairs" }, horn: { make: horn, pin: 2.7, room: 0.9, fold: "fan", size: 1.2 }, lighthouse: { make: lighthouse, pin: 4.6, room: 1, fold: "flat", size: 1.05 },
+  dome: { make: dome(1.2), pin: 2.1, room: 1.2, fold: "globe" }, drop: { make: drop, pin: 2.9, room: 1.15, fold: "flat", size: 1.1 }, game: { make: game, pin: 3, room: 0.95, fold: "fan" }, gate: { make: wall(1.1, 2.1, c.plum, 0.31), pin: 3.3, room: 1.4, fold: "stairs" }, horn: { make: horn, pin: 2.7, room: 0.9, fold: "fan", size: 1.2 }, houses: { make: houses, pin: 3.1, room: 1.35, fold: "flat" }, lighthouse: { make: lighthouse, pin: 4.6, room: 1, fold: "flat", size: 1.05 },
   maze: { make: maze, pin: 2.7, room: 1.15, fold: "trace" }, monitor: { make: monitor, pin: 2.7, room: 1.4, fold: "heart" }, phone: { make: phone, pin: 2.5, room: 0.8, fold: "fan" }, rocket: { make: rocket, pin: 3.6, room: 0.8, fold: "plane", size: 1.2 }, tower: { make: tower, pin: 4.2, room: 1.2, fold: "stairs" }, workbench: { make: workbench, pin: 2.4, room: 1.2, fold: "plane" },
 };
 
