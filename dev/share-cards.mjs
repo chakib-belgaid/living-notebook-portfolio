@@ -23,7 +23,7 @@ async function valley() {
   await page.evaluate(() => { window.requestAnimationFrame = () => 0; });
   await page.addStyleTag({ content: "header, footer, #cost, #trail, #hello, #pins, #place, #show, #pages, #finish { display: none !important } #scene { opacity: 1 !important; transition: none !important }" });
   await page.evaluate(() => {
-    document.querySelector('.chip[value="clear"]').click(); world.setSeason("summer"); world.setHour(10, false);
+    document.querySelector('.chip[value="clear"]').click(); document.querySelector('.chip[value="summer"]').click(); world.setHour(10, false);
     scrollTo({ top: (1 / 7) * (document.body.scrollHeight - innerHeight), behavior: "instant" }); dispatchEvent(new Event("scroll"));
     world.advance(12); world.rinse(); world.advance(0.05);
   });

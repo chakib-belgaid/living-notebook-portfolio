@@ -16,7 +16,7 @@ async function draw(name, viewport, deviceScaleFactor) {
   for (const [when, hour, paper] of [["", 11, "#f7f5ef"], ["-night", 22.5, "#3a4a6d"]]) {
     await page.evaluate(([hour, paper]) => {
       document.documentElement.style.setProperty("--page", paper);
-      document.querySelector('.chip[value="cloudy"]').click(); world.setSeason("summer"); world.setHour(hour, false);
+      document.querySelector('.chip[value="cloudy"]').click(); document.querySelector('.chip[value="summer"]').click(); world.setHour(hour, false);
       world.advance(6); world.rinse(); world.advance(0.05);
     }, [hour, paper]);
     const clip = { x: EDGE, y: EDGE, width: viewport.width - 2 * EDGE, height: viewport.height - 2 * EDGE };

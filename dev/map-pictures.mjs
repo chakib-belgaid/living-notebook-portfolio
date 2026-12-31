@@ -21,7 +21,7 @@ async function draw(name, viewport, deviceScaleFactor, view) {
   for (const [when, hour, paper] of [["", 9.5, "#f7f5ef"], ["-night", 21.5, "#2c3a5a"]]) {
     const spots = await page.evaluate(([view, hour, paper]) => {
       document.documentElement.style.setProperty("--page", paper);
-      document.querySelector('.chip[value="clear"]').click(); world.setSeason("summer"); world.setHour(hour, false);
+      document.querySelector('.chip[value="clear"]').click(); document.querySelector('.chip[value="summer"]').click(); world.setHour(hour, false);
       const spots = world.chart(view); world.advance(28); return spots;
     }, [view, hour, paper]);
     const png = (await page.screenshot({ type: "png" })).toString("base64");
