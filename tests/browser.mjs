@@ -18,6 +18,8 @@ export async function visit(browser, path, options, use) {
     await own.route(/open-meteo\.com/, r => weather ? r.fulfill({ json: r.request().url().includes('geocoding') ? { results: [{ name: 'Paris', latitude: 48.85, longitude: 2.35 }] } : { current: weather } }) : r.abort());
     page = await own.newPage(); page.on('pageerror', e => errors.push(e.message));
     page.on('request', r => pending.add(r)); for (const done of ['requestfinished', 'requestfailed']) page.on(done, r => pending.delete(r));
+    // The world draws a sixteenth of the pixels: no test looks at the painting, and CI would spend nearly all its time on it.
+    await page.addInitScript(() => Object.defineProperty(window, 'devicePixelRatio', { value: 0.25, configurable: true }));
     if (init) await page.addInitScript(init);
     await page.goto(base + path);
     await use(page);
