@@ -1,0 +1,123 @@
+---
+title: "Was it the language or the vectors? One liquid in four languages, measured"
+description: "In a browser, Blood moved 100,000 grains of liquid in 18.2 ms a frame and JavaScript needed 42.0 ms. Rust without vector instructions needed 31.1 ms, so more than half of the gap is the vectors, not the language."
+date: 2026-12-31
+---
+
+import Frame from "./frame.svg";
+import Grains from "./grains.svg";
+import still from "./one-drop.webp";
+
+<figure><Frame /><figcaption>100,000 grains, one thread of a shared 2.1 GHz Xeon. Two runs of 12 rounds each, in Chromium 159 and as Linux programs.</figcaption></figure>
+
+## TL;DR
+
+- **In the browser,** JavaScript took 2.34 times as long as Blood for the same frame. I couldn't separate Blood from Rust.
+- **More than half of the gap is vector instructions.** Rust compiled without them took 1.82 times as long as Rust with them. JavaScript took 1.40 times as long as that slower Rust.
+- **On Linux, Blood, Rust and Rattle are too close to call,** and they produce exactly the same bytes. JavaScript took 3.47 times as long as Blood.
+- You can [play it and switch languages while it runs](https://chakibbelgaid.com/one-drop/). The [code and every round](https://github.com/chakib-belgaid/one-drop) are public.
+
+## Context
+
+I wanted to explore the limits of what [Blood](https://github.com/anomalyco/blood) can offer compared to JavaScript. Blood is a young language from Anomaly that compiles to native code and to WebAssembly, the format browsers run next to JavaScript. In my [previous post](/writing/qwen4-blood/) I measured how long I wait for a model to write it. This time I asked Claude for a game in it.
+
+The first game was the wrong test. Its Blood code did so little work per frame that JavaScript could have run it, and I had seen people make much more refined visuals.
+
+[One Drop](https://chakibbelgaid.com/one-drop/) is the second try. A drop of red liquid floats in front of a lamp, and you turn it until its shadow becomes a picture. The drop is tens of thousands of grains, and all of them move in every frame.
+
+<figure><a href="https://chakibbelgaid.com/one-drop/"><img src={still.src} width={still.width} height={still.height} loading="lazy" alt="A drop of glossy red liquid in front of a lamp. Its shadow on the wall is a heart." /></a><figcaption>The first drop, turned the right way. The graphics card draws the light and the glass, and that part is the same for every language.</figcaption></figure>
+
+Then I asked for Rust and [Rattle](https://github.com/anthropics/rattle), Anthropic's Rust-like language with proofs. A fast frame in one language says little about the language alone. So, if Blood beats JavaScript here, **is it the language?**
+
+## Method
+
+One frame is one step of the liquid and its new surface. The liquid is simulated with a method called MLS-MPM: the grains carry it, and a grid of 64³ cells passes the forces between them. The surface is a second grid of 128³, about two million boxes.
+
+- **Versions:** Blood 0.0.28, Rust 1.100.1, Rattle at commit [`3237c14`](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56), Chromium 159 and Node.js 22.
+- **Same work:** all four use the same memory layout. Rust and Rattle compile [the same file](https://github.com/chakib-belgaid/one-drop/blob/main/rust/src/frame.rs), and only the file with the vector instructions differs. Rattle also checks every integer sum for overflow, which Rust's release build and Blood's inner loops here do not. The [JavaScript](https://github.com/chakib-belgaid/one-drop/blob/main/twin.js) uses typed arrays, has its inner loops unrolled by hand and allocates nothing while it runs.
+- **Vectors:** Blood, Rust and Rattle work on four or eight numbers at a time. JavaScript has no way to ask for that. So I also compiled Rust to WebAssembly without them.
+- **Rounds:** each round runs every version from the same grains, in an order that turns. A time is the median of 24 frames in the browser and 60 on Linux, after a warm-up. I divide within a round, then take the median of the ratios.
+- **Rule:** a difference counts only if the 95% interval of that ratio leaves out 1 in both runs. Otherwise I call it inconclusive. The rule was fixed before these runs.
+- **Machine:** a shared cloud machine with four cores of a 2.1 GHz Intel Xeon.
+
+Claude wrote the code in all four languages and the benchmark, and ran it. I asked the questions. Claude comes from Anthropic, and so does Rattle.
+
+## Results
+
+In the browser, JavaScript and the Rust without vectors are clearly slower than Blood. The last two columns are time relative to Blood, so higher means slower.
+
+| In the browser | Frame | Ratio | 95% interval, run 1 and run 2 |
+| --- | --- | --- | --- |
+| Blood | 18.15 ms | 1 | |
+| Rust | 16.55 ms | 0.914 | [0.842, 1.020] [0.846, 0.964] |
+| Rust, no vectors | 31.11 ms | 1.681 | [1.600, 1.794] [1.653, 1.761] |
+| JavaScript | 41.95 ms | 2.340 | [2.085, 2.575] [2.266, 2.452] |
+
+Rust measured 9% less time than Blood, and the second run alone would call it. The first run doesn't, so it is inconclusive under my rule.
+
+| On Linux | Frame | Ratio | 95% interval, run 1 and run 2 |
+| --- | --- | --- | --- |
+| Blood | 13.78 ms | 1 | |
+| Rust | 13.60 ms | 0.987 | [0.899, 0.953] [1.001, 1.062] |
+| Rattle | 14.21 ms | 1.013 | [0.927, 1.033] [0.977, 1.106] |
+| JavaScript | 49.13 ms | 3.473 | [3.318, 3.512] [3.334, 3.849] |
+
+The first run put Rust ahead of Blood. The second put Blood ahead of Rust. Either one alone would have given me a winner.
+
+I also compared what each version hands to the graphics card. Blood, Rust and Rattle agree on all 2,363,392 bytes. JavaScript differs in 3,401 of them after 120 frames, each by 1 out of 255. JavaScript calculates in 64-bit numbers and rounds when it stores them, which is probably the reason. I didn't test that.
+
+## The language or the vectors
+
+From JavaScript to Rust without vectors, a frame gets 10.8 ms shorter. With vectors it gets another 14.6 ms shorter. So the vectors are 57% of the distance between JavaScript and Rust, and the change of language is the rest.
+
+They help the surface most. Without vectors it takes 12.8 ms instead of 6.0, because smoothing two million boxes is the same small sum over and over. The step of the liquid goes from 10.5 to 18.0 ms.
+
+## Why I don't quote frames per second
+
+The page has a button that looks for the most grains each language can move at 60 frames a second. It is a tempting number.
+
+<figure><Grains /><figcaption>Chromium 159, same machine, median of 4 rounds per point. The dashed line is 16.7 ms, the time a frame has at 60 frames a second.</figcaption></figure>
+
+JavaScript needs 17.0 ms for 10,000 grains, which is already over the 16.7 ms that a frame may take. Blood crosses that line near 87,000, read off between two points. Counted in grains, Blood does more than eight times as much. Counted in time for 100,000 grains, it is 2.34 times as fast.
+
+The surface costs almost the same however few grains there are. At 10,000 grains it takes 12.6 of JavaScript's 17.0 ms, so there is hardly any frame left for the liquid. Both numbers are correct, but the first one mostly describes the size of my grid.
+
+## What went wrong on the way
+
+- **My first table had a loser.** Three batches put Rattle 4 to 5% behind Rust, and overflow checks seemed to slow Rust by about 5%. That made a neat story, because Rattle's Rust dialect always checks for overflow. When every version took its turn within a round, neither difference held up.
+- **The page contradicted itself.** One test said that Rust was 13% faster, and then that Blood could hold more grains, 101,000 against 91,000. Each limit came from its own single search. Now the languages take turns there too, and the page names a winner only if it wins all six rounds.
+- **The byte check caught the benchmark.** Rust suddenly differed from Blood in 80 bytes. The benchmark gave Blood a fresh tank every turn and let the others keep the light of the turn before.
+- **One check per grain.** Blood checks that a read stays inside its slice. The first version checked read by read, where the Rust version cut out each grain once. With the same cut in Blood, and a few number conversions changed, the old version measured 1.12 times the time of the new one. One of the two intervals starts at 0.999, so this too is inconclusive.
+- **Rattle needs patience.** Its README asks for [four to six hours and 32 GB of memory](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md) to build the compiler, and this machine has 15 GB. So a [community build](https://github.com/Abreto/rattle-prebuilt/releases/tag/build-3237c1496) had to do, with the same SHA-256 as [several independent builds](https://github.com/anthropics/rattle/issues/13), in a sandbox without network. After that it compiled the Rust file unchanged. It only makes programs for x86-64 Linux, so Rattle isn't live in the page.
+
+## What it means
+
+WebAssembly gave this page vector instructions, and those were worth more than leaving JavaScript. Which compiled language I used made no difference that I could measure twice.
+
+That is a good result for Blood. It calls itself early pre-alpha, and its frame stayed within 10% of Rust's in the browser and within 2% on Linux.
+
+## Caveats
+
+- **Time, not energy.** I measured no joules. A shorter frame doesn't have to be a cheaper one, since vectors can draw more power.
+- **One shared machine.** On Linux, Blood's frame went from 11.5 to 15.1 ms between rounds. Differences of a few percent are out of reach here.
+- **Vectors measured in Rust only.** I didn't compile Blood without them.
+- **One JavaScript version.** Someone who knows the engine better may write a faster one.
+- **Rattle without its proofs.** I built it with `--unproved`, so none of its guarantees apply. In its own dialect, proofs replace the checks at run time, and I didn't measure that.
+- **No real graphics card and no phone.** Every test ran with software drawing or none.
+- **WebGPU untested.** It could move the liquid itself to the graphics card, and may well beat all four.
+
+## Sources
+
+- [chakib-belgaid/one-drop](https://github.com/chakib-belgaid/one-drop): the game, the frame in all four languages, the benchmark and [every round](https://github.com/chakib-belgaid/one-drop/tree/main/results). `python3 bench/table.py` recomputes the tables from them.
+- [anomalyco/blood](https://github.com/anomalyco/blood) and its [notes on performance](https://github.com/anomalyco/blood/blob/1383dc3235785ed02dd037e3357bf733cb519823/docs/guide/perf.md)
+- [anthropics/rattle](https://github.com/anthropics/rattle) and its [guide](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md), which describes the Rust dialect
+
+If you press "Find the limit" on your own machine, I'd like to see what it says, above all on a phone.
+
+## When is a second language worth it?
+
+With 60,000 grains, Blood took 12.2 ms a frame and JavaScript 31.8 ms. At 30 frames a second both keep up, and you wouldn't see the difference. Over an hour of that, the arithmetic comes to 35 minutes of processor time saved.
+
+A liquid that fills the whole frame clearly earns a second language. My first game didn't, because its code had almost nothing to do.
+
+**How much work does a page have to do before it is worth leaving JavaScript?**
