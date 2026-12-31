@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" style="min-width:0;max-width:600px" role="img" aria-label="More than half of the gap is vector instructions. In the browser, Blood: 18.2 ms. In the browser, Rust: 16.5 ms. In the browser, Rust, no vectors: 31.1 ms. In the browser, JavaScript: 42.0 ms. On Linux, Blood: 13.8 ms. On Linux, Rust: 13.6 ms. On Linux, Rattle: 14.2 ms. On Linux, JavaScript: 49.1 ms.">
+<text x="0" y="16" font-size="15" font-weight="650" text-anchor="start" fill="var(--ink)">More than half of the gap is vector instructions.</text>
+<text x="0" y="36" font-size="13" font-weight="400" text-anchor="start" fill="var(--soft)">Time for one frame (ms), median and range · lower is better</text>
+<text x="0" y="66" font-size="14" font-weight="650" text-anchor="start" fill="var(--ink)">In the browser</text>
+<text x="0" y="92" font-size="13" font-weight="650" text-anchor="start" fill="var(--ink)">Blood</text>
+<rect x="112" y="80" width="81.7" height="16" rx="3" fill="var(--coral)"/>
+<line x1="173.7" y1="88.0" x2="197.8" y2="88.0" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="173.7" y1="84.0" x2="173.7" y2="92.0" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="197.8" y1="84.0" x2="197.8" y2="92.0" stroke="var(--ink)" stroke-width="1.5"/>
+<text x="400" y="92" font-size="13" font-weight="650" text-anchor="end" fill="var(--ink)">18.2</text>
+<text x="0" y="119" font-size="13" font-weight="400" text-anchor="start" fill="var(--ink)">Rust</text>
+<rect x="112" y="107" width="74.5" height="16" rx="3" fill="var(--c0)"/>
+<line x1="172.7" y1="115.0" x2="199.6" y2="115.0" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="172.7" y1="111.0" x2="172.7" y2="119.0" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="199.6" y1="111.0" x2="199.6" y2="119.0" stroke="var(--ink)" stroke-width="1.5"/>
+<text x="400" y="119" font-size="13" font-weight="650" text-anchor="end" fill="var(--ink)">16.5</text>
+<text x="0" y="146" font-size="13" font-weight="400" text-anchor="start" fill="var(--ink)">Rust, no vectors</text>
+<rect x="112" y="134" width="140.0" height="16" rx="3" fill="var(--c1)"/>
+<line x1="228.5" y1="142.0" x2="254.4" y2="142.0" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="228.5" y1="138.0" x2="228.5" y2="146.0" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="254.4" y1="138.0" x2="254.4" y2="146.0" stroke="var(--ink)" stroke-width="1.5"/>
+<text x="400" y="146" font-size="13" font-weight="650" text-anchor="end" fill="var(--ink)">31.1</text>
+<text x="0" y="173" font-size="13" font-weight="400" text-anchor="start" fill="var(--ink)">JavaScript</text>
+<rect x="112" y="161" width="188.8" height="16" rx="3" fill="var(--c3)"/>
+<line x1="270.7" y1="169.0" x2="319.9" y2="169.0" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="270.7" y1="165.0" x2="270.7" y2="173.0" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="319.9" y1="165.0" x2="319.9" y2="173.0" stroke="var(--ink)" stroke-width="1.5"/>
+<text x="400" y="173" font-size="13" font-weight="650" text-anchor="end" fill="var(--ink)">42.0</text>
+<text x="0" y="210" font-size="14" font-weight="650" text-anchor="start" fill="var(--ink)">On Linux</text>
+<text x="0" y="236" font-size="13" font-weight="650" text-anchor="start" fill="var(--ink)">Blood</text>
+<rect x="112" y="224" width="62.0" height="16" rx="3" fill="var(--coral)"/>
+<line x1="163.9" y1="232.0" x2="179.7" y2="232.0" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="163.9" y1="228.0" x2="163.9" y2="236.0" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="179.7" y1="228.0" x2="179.7" y2="236.0" stroke="var(--ink)" stroke-width="1.5"/>
+<text x="400" y="236" font-size="13" font-weight="650" text-anchor="end" fill="var(--ink)">13.8</text>
+<text x="0" y="263" font-size="13" font-weight="400" text-anchor="start" fill="var(--ink)">Rust</text>
+<rect x="112" y="251" width="61.2" height="16" rx="3" fill="var(--c0)"/>
+<line x1="165.6" y1="259.0" x2="176.3" y2="259.0" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="165.6" y1="255.0" x2="165.6" y2="263.0" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="176.3" y1="255.0" x2="176.3" y2="263.0" stroke="var(--ink)" stroke-width="1.5"/>
+<text x="400" y="263" font-size="13" font-weight="650" text-anchor="end" fill="var(--ink)">13.6</text>
+<text x="0" y="290" font-size="13" font-weight="400" text-anchor="start" fill="var(--ink)">Rattle</text>
+<rect x="112" y="278" width="63.9" height="16" rx="3" fill="var(--c4)"/>
+<line x1="165.2" y1="286.0" x2="180.5" y2="286.0" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="165.2" y1="282.0" x2="165.2" y2="290.0" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="180.5" y1="282.0" x2="180.5" y2="290.0" stroke="var(--ink)" stroke-width="1.5"/>
+<text x="400" y="290" font-size="13" font-weight="650" text-anchor="end" fill="var(--ink)">14.2</text>
+<text x="0" y="317" font-size="13" font-weight="400" text-anchor="start" fill="var(--ink)">JavaScript</text>
+<rect x="112" y="305" width="221.1" height="16" rx="3" fill="var(--c3)"/>
+<line x1="307.2" y1="313.0" x2="342.3" y2="313.0" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="307.2" y1="309.0" x2="307.2" y2="317.0" stroke="var(--ink)" stroke-width="1.5"/>
+<line x1="342.3" y1="309.0" x2="342.3" y2="317.0" stroke="var(--ink)" stroke-width="1.5"/>
+<text x="400" y="317" font-size="13" font-weight="650" text-anchor="end" fill="var(--ink)">49.1</text>
+</svg>
