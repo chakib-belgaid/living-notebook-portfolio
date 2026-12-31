@@ -24,7 +24,14 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    # Node deals the test files out in alphabetical order, one to each part in
+    # turn, so a new file is picked up by itself. The slowest three, phone, river
+    # and valley, land in different parts.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     env:
       TEST_URL: http://127.0.0.1:5199
       QA_OUTPUT: ${{ github.workspace }}/.qa
@@ -61,5 +68,5 @@ jobs:
           cat preview.log
           exit 1
 
-      - name: Run functional tests (one browser file at a time)
-        run: npm test
+      - name: Run functional tests, part ${{ matrix.part }} of 3
+        run: node --test --test-shard=${{ matrix.part }}/3 --test-concurrency=2 tests/*.test.mjs

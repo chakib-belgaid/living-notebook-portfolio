@@ -43,3 +43,7 @@ export const valley = (browser, path, options, use) => visit(browser, path, opti
     until: async (test, what) => { for (let i = 0; i < 40; i++) { if (test(await page.evaluate(() => { world.advance(0.5); return world.state(); }))) return; await page.waitForTimeout(100); } assert.fail(`never: ${what} ${JSON.stringify(await page.evaluate(() => world.state()))}`); },
   });
 });
+/** Eleven in the morning, whatever the clock says. */
+export const day = page => page.evaluate(() => { const h = document.querySelector('#hour'); h.value = '11'; h.oninput(); });
+/** Waits until the panel of a town or a project shows. */
+export const opened = page => page.waitForFunction(() => document.querySelector('#pages').getBoundingClientRect().width > 0 && getComputedStyle(document.querySelector('#pages')).visibility === 'visible' && getComputedStyle(document.querySelector('#pages')).opacity > 0.5, null, { timeout: 15000 });

@@ -111,7 +111,7 @@ Checking on a slow machine: `world.advance(seconds)` in the console steps time w
 
 ## Publishing
 
-A pull request that only touches `world/writing/` and its share cards runs [Articles](.github/workflows/articles.yml): the build, the links and the phone. Anything else runs the full [Tests](.github/workflows/test.yml).
+A pull request that only touches `world/writing/` and its share cards runs [Articles](.github/workflows/articles.yml): the build, the links and the phone. Anything else runs the full [Tests](.github/workflows/test.yml), in three parts at the same time.
 
 Every push to `main` runs [Deploy personal website](.github/workflows/deploy.yml). It builds and copies `dist/` over the [GitHub Pages repository](https://github.com/chakib-belgaid/chakib-belgaid.github.io), removing what is no longer there, then waits until the live site serves that commit. A build that fails stops before anything is published. The `PAGES_DEPLOY_KEY` secret holds the deploy key for that repository.
 
