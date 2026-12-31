@@ -78,6 +78,10 @@ const words: Record<string, string> = {
   /* the greenhouse */
   "What I write down, and smaller things that grew here.": "Ce que je note, et de plus petites choses qui ont poussé ici.",
   "Per-server filters for mcpfs": "Des filtres par serveur pour mcpfs", ", a proposal to OpenAI’s tool": ", une proposition pour l’outil d’OpenAI", ", a different sound for each kind of app": ", un son différent pour chaque type d’application", ", backgrounds from symmetry": ", des fonds nés de la symétrie",
+  "Nightjar on macOS": "Nightjar sur macOS", ", my port of an open-source game-streaming app, merged": ", mon portage d’une application open source de streaming de jeux, intégré",
+  "More model options in smolagents": "Plus d’options de modèle dans smolagents", ", a small change merged by Hugging Face": ", une petite modification intégrée par Hugging Face",
+  "Fair drafts when the deck runs short": "Un draft équitable quand la pioche s’épuise", and: "et", "a card that counted itself": "une carte qui se comptait elle-même", ", two fixes merged into the open-source Terraforming Mars": ", deux corrections intégrées au Terraforming Mars open source",
+  ", a paper shadow theater you play": ", un théâtre d’ombres en papier auquel on joue",
   "All the writing": "Tous les écrits (en anglais)",
   "Have a strange constraint? Send it over.": "Une contrainte étrange ? Envoyez-la-moi.", "Also here: loose pages": "Ici aussi : feuilles volantes", "I like problems where the obvious answer is too big, too costly or not allowed.": "J’aime les problèmes où la réponse évidente est trop grosse, trop chère ou interdite.",
 
@@ -108,7 +112,7 @@ const words: Record<string, string> = {
   "Before, five steps run one after the other. After, three of them run side by side, one of those comes from a cache, and the whole ends sooner.": "Avant, cinq étapes s’enchaînent une par une. Après, trois d’entre elles tournent côte à côte, l’une vient d’un cache, et l’ensemble finit plus tôt.", Before: "Avant", After: "Après", cache: "cache", "done sooner": "fini plus tôt",
 };
 /** Names and words that are the same in both languages. */
-const same = new Set(["Chakib Belgaid", "Wattch", "Whisperbook", "BP Log", "Leastward", "Areobot", "Borrowed Wings", "Borrowed Shapes", "Earcons", "Fractal Brushes", "pyRAPL", "pyJoules", "LinkedIn", "GitHub", "Hugging Face", "Documentation", "Contact", "CV", "chakib.belgaid@gmail.com"]);
+const same = new Set(["Chakib Belgaid", "Wattch", "Whisperbook", "BP Log", "Leastward", "Areobot", "Borrowed Wings", "Borrowed Shapes", "Earcons", "Fractal Brushes", "A Flame Has No Shadow", "pyRAPL", "pyJoules", "LinkedIn", "GitHub", "Hugging Face", "Documentation", "Contact", "CV", "chakib.belgaid@gmail.com"]);
 
 /** Spaces that must not break a line: before ? ! : ; % and inside « ». */
 const tight = (s: string) => s.replace(/ (?=[?!:;%»])/g, "\u00a0").replace(/« /g, "«\u00a0").replace(/(\d) (?=\d{3})/g, "$1\u202f");
