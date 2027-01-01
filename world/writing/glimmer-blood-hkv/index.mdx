@@ -1,0 +1,182 @@
+---
+title: "Skip the LoRA: six local models on Blood v0.0.29 from persistent KV caches"
+description: "Muse Glimmer 1.5 with HorizonKV and Inkling-2-Mini with Thinkingless both reached 16/16 on 16 compiler-graded Blood tasks on a 32 GB Apple M5, with a 9.2× gap in corpus refresh time."
+date: 2027-01-01
+---
+
+import PassRates from "./pass-rates.svg?raw";
+import SystemsTradeoff from "./systems-tradeoff.svg?raw";
+import GqaAblation from "./gqa-ablation.svg?raw";
+import ThinkinglessTokens from "./thinkingless-tokens.svg?raw";
+
+<style>{`main:has(#glimmer-blood-hkv) {
+  --coral: #b31132;
+  --red-ink: #84172d;
+  --muted-bar: #b9b4ae;
+  --track: #ece8e1;
+
+  h1, h2 { color: var(--red-ink); }
+  th:first-child, td:first-child { padding-left: 8px; }
+  th:last-child, td:last-child { padding-right: 8px; }
+  .table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  details {
+    margin: 0 0 22px;
+    border-block: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+  summary {
+    padding: 12px 0;
+    cursor: pointer;
+    color: var(--red-ink);
+    font: 600 15px/1.45 var(--sans);
+  }
+  table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    :is(th, td):not(:first-child) { text-align: right; }
+  }
+  @media (max-width: 470px) {
+    table {
+      font-size: 12.5px;
+      th, td { padding: 7px 4px; }
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    --coral: #ff9398;
+    --red-ink: #ffb7b6;
+    --muted-bar: #5b6474;
+    --track: #252c38;
+  }
+}`}</style>
+
+<figure id="glimmer-blood-hkv"><Fragment set:html={PassRates} /><figcaption>Single-attempt pass@1 on 16 Blood v0.0.29 tasks (`blood check` + `blood test`, greedy decoding, no compiler retries) on a 32 GB Apple M5.</figcaption></figure>
+
+## TL;DR
+
+- **Zero-shot, every model missed most tasks:** `Qwen2.5-7B` (`0/16`), `Qwen3-Coder-30B-A3B` (`0/16`), `Devstral-Small-2-24B` (`1/16`), `Qwen3.5-27B` (`3/16`), `Muse-Glimmer-1.5-30B` (`3/16`), `Inkling-2-Mini + Thinkingless` (`5/16`), and base `Inkling-2-Mini` (`6/16`).
+- **Two models reached 16/16 (`100.0%`) from persistent KV context without training a new adapter:** Meta's `Muse-Glimmer-1.5-30B-MLX-4bit` (stock KV and patched [HorizonKV](https://github.com/ashhart/HKV)) and Thinking Machines' `Inkling-2-Mini-IQ4_NL + thinkingless_lora.gguf` (`llama.cpp` `q8_0` slot KV).
+- **The 106 KiB `thinkingless_lora.gguf` adapter paid for itself directly:** base `Inkling-2-Mini` hit `15/16` (`471.4` mean tokens/task, truncating on `06_point_eq_format` at `1,024` tokens); adding `thinkingless_lora.gguf` cut output tokens on **all 16/16 tasks** (`−25.5%` mean to `351.1` tokens) and lifted pass@1 to **16/16**.
+- **Between the two `16/16` configurations, Muse Glimmer 1.5 + HorizonKV led on these four measured systems metrics:** **9.2× faster** corpus refresh (`200.7 s` vs `1,837.5 s`), **8.9× smaller** active GPU KV (`115.0` vs `1,018.5 MiB`), **1.8× faster** cold resume (`129.3` vs `229.4 ms`), and **1.6× faster** decode (`4.9` vs `3.1 tok/s`).
+- **HorizonKV fixed two separate bottlenecks on a 32 GB M5:** on `Qwen3-Coder-30B-A3B` (48 full-attention layers), layerwise NVMe prefill ran **20.0× faster** than stock (`78.7 s` vs `1,575.2 s`) at **44.1× smaller** GPU KV (`70.8` vs `3,120.0 MiB`); on `Muse-Glimmer-1.5-30B`, diagnosing a **16:1 GQA head-starvation bug** (`10/16 → 16/16`) led to [ashhart/HKV#65](https://github.com/ashhart/HKV/pull/65).
+
+## Context
+
+I started by wanting to fine-tune a LoRA on **Muse Glimmer 1.5 30B** so it would write cleaner [Blood](https://github.com/anomalyco/blood).
+
+Three facts pushed me away from LoRA before I touched a training script:
+
+1. **Blood moves faster than static weights.** Blood is early pre-alpha (`v0.0.29`, commit `2f4b1d676b25`). Its `v0.0.28 → v0.0.29` upgrade sheet lists **365 migration rules** (103 renames, 262 notes), including syntax errors for `pub impl` and `pub`/`priv` on `impl` and `layer` methods. Static adapter weights rot on every tag.
+2. **A 30B QLoRA doesn't fit my desk.** Full BF16 takes over 56 GB VRAM, and 4-bit Unsloth QLoRA with embedding offload needs ~21 GB VRAM—too large for a 12 GB RTX 4070 and tight on a 32 GB MacBook Pro.
+3. **Blood's reference docs already fit in context.** Packing `SKILL.md`, `references/language.md`, `references/traps.md`, two idioms files, and the core/`std` sections of `UPGRADE.md` totals **110,794 chars** (~32.5K–40K tokens depending on tokenizer).
+
+If you prefill that corpus once, persist the KV state to NVMe, and cold-resume it per task in ~100–230 ms, updating for the next Blood release takes one prefill pass instead of curating a dataset and renting a GPU. I tested **six local 4-bit models (7B–30B)** across four labs to see which ones actually use that context well, and what NVMe KV caching costs on a 32 GB Apple M5.
+
+## Method
+
+I built `blood-hkv-bench` with **16 single-file Blood tasks** graded directly by `blood check` and `blood test` (`blood 0.0.29`, `#c8e66b85`) on an **Apple M5 (32 GiB unified memory, macOS 27.3.1)**.
+
+The 16 tasks target the exact places where Rust and Python habits fail in Blood:
+
+- **Core syntax:** `let` with no `let mut`, no trailing semicolons, `loop (...) { ... continue(...) }`, and `"(${p.x}, ${p.y})"` interpolation instead of `format!`.
+- **Errors and closures:** `xs.get(0) ?? fallback`, enum `fail .DivByZero` + `catch`, and Blood closures `{ a, b => ... }` instead of `|a, b|`.
+- **Typed effects and test layers:** `needs { std.sys.Fs | Env | Clock }` under `provide { std.sys.MemFs }`, `std.sys.Env.Test`, `std.sys.Clock.Test`, and `provide { std.mem.Arena }`.
+- **Stdlib and v0.0.29 visibility:** `@derive(std.Json, Eq)`, `std.bytes.Bytes`, `Map.new<str, u64>()`, and a bare `impl std.Show for Tag` with named receiver `fn show(x: Tag, mut s: str)` (Blood rejects `self` and `pub impl`).
+
+All 16 reference solutions pass `blood check` and `blood test` in `pytest` (27/27 tests green). Every model ran greedily (`temp=0.0`), single-attempt pass@1, with **no compiler retry loop**. Generation limits differed: 320 tokens for Qwen2.5-7B, 512 for Qwen3-Coder, Qwen3.5 and Devstral, and 1,024 for Glimmer and Inkling. The table excludes stale v0.0.28 cache arms and the intermediate Glimmer tuning run.
+
+Two inference stacks were used and are labeled explicitly:
+
+- **`mlx-lm 0.32.2` + `horizonkv 0.9.1`** (`mlx 0.33.0`, `cold_quant=int8`, `value_residual=True`, `l4_frac=1.0`, pure-Python fallback without Zig): `Qwen2.5-7B-Instruct-1M-4bit`, `Qwen3-Coder-30B-A3B-Instruct-4bit`, `Qwen3.5-27B-4bit` (`enable_thinking=False`), `Devstral-Small-2-24B-Instruct-2512-4bit`, and `Muse-Glimmer-1.5-30B-MLX-4bit` (`reasoning_effort=low`).
+- **`llama-server` (`llama.cpp` b13368, `-fa on -ctk q8_0 -ctv q8_0 --slot-save-path`)**: Thinking Machines `Inkling-2-Mini-IQ4_NL.gguf` (base and with `--lora adapters/thinkingless_lora.gguf`, `reasoning_effort=low`), because `inkling2_loop` is not in `mlx-lm 0.32.2` or `horizonkv`.
+
+## Results across six models
+
+Best persistent-KV arm per model (greedy `temp=0.0`, single attempt, no retries):
+
+| Model (best KV arm) | Zero-shot | Best KV | Prefill | GPU KV | Decode |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **Muse Glimmer 1.5** (HKV PR #65) | 3/16 | **16/16** | **201 s** | **115 MiB** | 4.9 t/s |
+| **Inkling-2-Mini + Thinkingless** | 5/16 | **16/16** | 1,838 s | 1,018 MiB | 3.1 t/s |
+| **Inkling-2-Mini** (base) | 6/16 | 15/16 | 1,858 s | 1,018 MiB | 3.2 t/s |
+| **Devstral-Small-2 24B** (stock) | 1/16 | 12/16 | —* | 5,400 MiB | 5.6 t/s |
+| **Qwen3.5-27B** (`think=False`, stock) | 3/16 | 10/16 | 1,263 s | 2,128 MiB | 5.6 t/s |
+| **Qwen3-Coder-30B-A3B** (HKV) | 0/16 | 7/16 | **79 s** | **71 MiB** | 12.0 t/s |
+| **Qwen2.5-7B-1M** (stock) | 0/16 | 5/16 | 68 s | 1,820 MiB | 17.3 t/s |
+
+<details>
+<summary>19 current-corpus arms (stock KV vs. HorizonKV, resume latency, and mean tokens)</summary>
+
+<div class="table-wrap">
+
+| Model & arm | Engine | Prefix tok | Prefill (s) | Resume (ms) | GPU KV (MiB) | Decode (tok/s) | Gen tok | `test` pass@1 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Muse Glimmer 1.5** · `zero_shot` | MLX | 0 | — | — | 0.0 | 6.1 | 403.3 | 3/16 |
+| **Muse Glimmer 1.5** · `stock_kv` | MLX | 32,463 | 246.0 | 54.3 | 518.1 | 6.1 | 350.1 | **16/16** |
+| **Muse Glimmer 1.5** · `hkv_nvme` (default) | MLX+HKV | 32,463 | 176.6 | 73.4 | 115.0 | 6.1 | 363.2 | 10/16 |
+| **Muse Glimmer 1.5** · `hkv_nvme` (PR #65) | MLX+HKV | 32,463 | **200.7** | **129.3** | **115.0** | **4.9** | **307.8** | **16/16** |
+| **Inkling-2-Mini + Thinkingless** · `zero_shot` | llama.cpp | 0 | — | — | 0.0 | 15.8 | 742.2 | 5/16 |
+| **Inkling-2-Mini + Thinkingless** · `slot_kv` | llama.cpp | 39,948 | 1,837.5 | 229.4 | 1,018.5 | 3.1 | 351.1 | **16/16** |
+| **Inkling-2-Mini** (base) · `zero_shot` | llama.cpp | 0 | — | — | 0.0 | 14.8 | 886.3 | 6/16 |
+| **Inkling-2-Mini** (base) · `slot_kv` | llama.cpp | 39,948 | 1,857.7 | 221.0 | 1,018.5 | 3.2 | 471.4 | 15/16 |
+| **Devstral-Small-2 24B** · `zero_shot` | MLX | 0 | — | — | 0.0 | 8.3 | 83.6 | 1/16 |
+| **Devstral-Small-2 24B** · `stock_kv` | MLX | 34,494 | —* | 873.7 | 5,400.0 | 5.6 | 79.4 | 12/16 |
+| **Qwen3.5-27B** (`think=False`) · `zero_shot` | MLX | 0 | — | — | 0.0 | 7.9 | 90.4 | 3/16 |
+| **Qwen3.5-27B** (`think=False`) · `stock_kv` | MLX | 33,889 | 1,262.7 | 105.0 | 2,128.0 | 5.6 | 88.0 | 10/16 |
+| **Qwen3.5-27B** (`think=False`) · `hkv_nvme` | MLX+HKV | 33,889 | **180.9** | 108.0 | **193.5** | **6.3** | 85.5 | 9/16 |
+| **Qwen3-Coder-30B-A3B** · `zero_shot` | MLX | 0 | — | — | 0.0 | 51.7 | 86.0 | 0/16 |
+| **Qwen3-Coder-30B-A3B** · `stock_kv` | MLX | 33,260 | 1,575.2 | 834.4 | 3,120.0 | 21.5 | 78.1 | 6/16 |
+| **Qwen3-Coder-30B-A3B** · `hkv_nvme` | MLX+HKV | 33,260 | **78.7** | **271.0** | **70.8** | 12.0 | 80.5 | 7/16 |
+| **Qwen2.5-7B-1M** · `zero_shot` | MLX | 0 | — | — | 0.0 | 25.9 | 89.1 | 0/16 |
+| **Qwen2.5-7B-1M** · `stock_kv` | MLX | 33,260 | 67.8 | 81.6 | 1,820.0 | 17.3 | 78.2 | 5/16 |
+| **Qwen2.5-7B-1M** · `hkv_nvme` | MLX+HKV | 33,260 | 68.1 | 90.3 | **41.3** | 13.0 | 77.2 | 3/16 |
+
+</div>
+
+</details>
+
+*\*Devstral's `stock_kv` arm reused the `5,400.0 MiB` `.safetensors` cache saved on the initial run after `horizonkv 0.9.1` threw a `TypeError` on `ministral3`'s 5-argument `self_attn(x, attn_scale, mask, cache)` decode call, so its initial prefill wall time was not recorded in `report.json`.*
+
+## Prefill cliffs and GPU KV on 32 GB unified memory
+
+<figure><Fragment set:html={SystemsTradeoff} /><figcaption>Corpus prefill time (top) and active GPU KV memory (bottom) at 32K–40K tokens on the same 32 GB Apple M5.</figcaption></figure>
+
+The memory and latency split across architectures is stark:
+
+- **Full-attention models hit a prefill wall on 32 GB without NVMe paging.** `Qwen3-Coder-30B-A3B` has 48 full-attention layers (`3,120.0 MiB` stock KV, `21.00 GiB` peak GPU), collapsing stock prefill to `21 tok/s` (`1,575.2 s`, 26 minutes). HorizonKV's layerwise Flash L4 prefill kept active GPU KV at `70.8 MiB` (**44.1× smaller**), dropped peak GPU to `19.35 GiB`, prefilled **20.0× faster** (`78.7 s`, `422 tok/s`), cold-resumed **3.1× faster** (`271.0` vs `834.4 ms`), and scored `7/16` vs stock's `6/16`. On `Qwen3.5-27B`, HorizonKV cut GPU KV **11.0×** (`2,128.0 → 193.5 MiB`), sped up prefill **7.0×** (`1,262.7 → 180.9 s`), and ran faster decode (`6.3` vs `5.6 tok/s`) within one task of stock (`9/16` vs `10/16`).
+- **Glimmer + HorizonKV refreshed the corpus 9.2× faster than Inkling + Thinkingless on these two stacks.** Only 13 of Muse Glimmer's 52 text layers use global attention (39 use sliding windows), so even stock KV is just `518.1 MiB` (`10.4×` smaller than Devstral's `5,400 MiB`). Inkling-2-Mini is a 4-pass looped transformer, so every prefill token runs through the loop core 4× (`22 tok/s`, `1,837.5 s` = 30.6 minutes for 39,948 tokens) and `slot_kv` decode drops to `3.1 tok/s`.
+
+## Fixing 16:1 GQA head starvation in HorizonKV
+
+<figure><Fragment set:html={GqaAblation} /><figcaption>Zero-prefill ablation against the exact same saved `int8` NVMe archive for `Muse-Glimmer-1.5-30B-MLX-4bit`.</figcaption></figure>
+
+On the first HorizonKV run with `Muse-Glimmer-1.5-30B`, active GPU KV dropped 4.5× (`518.1 → 115.0 MiB`) and prefill ran 28% faster (`176.6` vs `246.0 s`), **but pass@1 fell from 16/16 to 10/16**. The six failures looked like syntax amnesia: writing `var total`, `std.str.trim`, `+` on `str`, missing `move` in `Map.insert`, and unhandled `std.json.Bad`.
+
+Re-evaluating those six tasks against the **exact same saved `int8` NVMe archive** with zero re-prefill isolated the bug:
+
+- Exact full-archive scan (`box_top_blocks=0, refresh_interval=1`) recovered **6/6** failed tasks at `94.6 MiB` GPU KV (`2.6 tok/s`), showing that these six failures were recoverable from the quantized archive without rebuilding it. This does not establish bitwise fidelity or rule out quantization loss on other tasks.
+- The bottleneck was **16:1 GQA starvation**: Muse Glimmer shares every KV head across `N_REP = 16` query heads, so HorizonKV's default `top_tokens=256` left only `k_pq = 2` cold tokens per query head per refresh.
+- Scaling L4 retrieval for high-GQA layers (`top_tokens=1536`, `box_top_blocks=128`, `refresh_interval=4`) and proposing native `muse_glimmer` support in [ashhart/HKV#65](https://github.com/ashhart/HKV/pull/65) restored **16/16 (`100.0%`)** at `115.0 MiB` GPU KV, `200.7 s` prefill, `129.3 ms` resume, and `4.9 tok/s` decode.
+
+## What the 106 KiB Thinkingless adapter changed
+
+<figure><Fragment set:html={ThinkinglessTokens} /><figcaption>Generated tokens per task on `Inkling-2-Mini-IQ4_NL` (`slot_kv`, `reasoning_effort=low`, `max_tokens=1024`) with and without `thinkingless_lora.gguf`.</figcaption></figure>
+
+Base `Inkling-2-Mini-IQ4_NL` already reached `15/16` from `slot_kv`, failing only `06_point_eq_format` because it hit the `1,024`-token cap mid-thought.
+
+Attaching `Ash-Eriga/Inkling-2-Mini-Thinkingless-GGUF`'s `106 KiB` rank-1 F32 LoRA (`--lora adapters/thinkingless_lora.gguf`) reduced output tokens on **all 16 tasks without exception**—cutting mean generation length by **25.5%** (`471.4 → 351.1` tokens/task, max `1,024 → 729`), solving `06_point_eq_format` in `339` tokens, and lifting pass@1 to **16/16**.
+
+## Limits and caveats
+
+- **Reasoning confound:** Both `16/16` models used `reasoning_effort=low` (~308–351 output tokens/task). `Qwen3.5-27B` ran with `enable_thinking=False` (~86–88 tokens/task), and `Devstral-Small-2` / `Qwen3-Coder` are non-thinking instruct models. Whether thinking would narrow the gap to Glimmer is unmeasured here.
+- **Cross-engine timing:** `Inkling-2-Mini` ran on `llama.cpp` (`q8_0` KV) rather than `mlx-lm` + `horizonkv`. The corpus token counts, cache formats, model architectures and backends differ; these timings compare the configurations, not an isolated architecture or cache effect.
+- **Small single-file suite:** 16 tasks check Blood's syntax, effects, closures, stdlib, and v0.0.29 visibility rules, not multi-file systems engineering.
+- **Pure-Python HKV fallback:** Zig 0.17+ was not installed on this Mac, so HorizonKV ran its NumPy box-scoring fallback; whether the native Zig core narrows Glimmer's `6.1 → 4.9 tok/s` decode delta is unmeasured here.
+- **No compiler retry loop:** `blood check` takes ~80 ms and emits explicit fix hints. A single compiler-feedback turn is a next comparison, not a measured improvement here.

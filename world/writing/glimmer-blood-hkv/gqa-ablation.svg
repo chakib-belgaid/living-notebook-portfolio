@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 290" style="min-width:0;max-width:640px;width:100%;height:auto;font-family:var(--sans,system-ui,-apple-system,sans-serif)" role="img" aria-label="Muse Glimmer 1.5 HorizonKV 16:1 GQA ablation showing 10/16 default vs 16/16 with PR #65">
+<desc>Stock full KV scores 16/16 at 6.1 tok/s and 518.1 MiB. Default HKV (k_pq=2) drops to 10/16 at 6.1 tok/s. High-GQA PR #65 restores 16/16 at 4.9 tok/s and 115 MiB. Exact archive scan recovered all six failed tasks at 2.6 tok/s; the other ten were not rerun in that ablation.</desc>
+<rect width="600" height="290" rx="7" fill="var(--page,#faf8f3)"/>
+<text x="14" y="26" font-size="15" font-weight="650" fill="var(--ink,#29364b)">Fixing 16:1 GQA head starvation restores 16/16 on Glimmer</text>
+<text x="14" y="46" font-size="12.5" fill="var(--soft,#586376)">Same int8 NVMe archive: exact scan recovers 6/6 failed tasks</text>
+<line x1="14" x2="586" y1="62" y2="62" stroke="var(--line,#d6d2cf)" stroke-width="1"/>
+<text x="232" y="76" font-size="11" font-weight="600" fill="var(--soft,#586376)">Pass@1 (out of 16)</text>
+<text x="586" y="76" font-size="11" font-weight="600" text-anchor="end" fill="var(--soft,#586376)">Decode</text>
+<text x="14" y="99" font-size="12.5" font-weight="500" fill="var(--ink,#29364b)">Stock full KV</text>
+<text x="14" y="114" font-size="10.5" fill="var(--soft,#586376)">518.1 MiB KV</text>
+<rect x="232" y="92" width="236" height="16" rx="3" fill="var(--track,#ece8e1)"/>
+<rect x="232" y="92" width="236.0" height="16" rx="3" fill="var(--ink,#29364b)"/>
+<text x="476" y="104" font-size="12" font-weight="650" fill="var(--ink,#29364b)">16/16</text>
+<text x="586" y="104" font-size="12" font-weight="600" text-anchor="end" fill="var(--ink,#29364b)">6.1 tok/s</text>
+<text x="14" y="143" font-size="12.5" font-weight="500" fill="var(--ink,#29364b)">HKV default (k_pq=2)</text>
+<text x="14" y="158" font-size="10.5" fill="var(--soft,#586376)">115.0 MiB KV · top_tokens=256</text>
+<rect x="232" y="136" width="236" height="16" rx="3" fill="var(--track,#ece8e1)"/>
+<rect x="232" y="136" width="147.5" height="16" rx="3" fill="var(--soft,#586376)"/>
+<text x="476" y="148" font-size="12" font-weight="650" fill="var(--soft,#586376)">10/16</text>
+<text x="586" y="148" font-size="12" font-weight="600" text-anchor="end" fill="var(--ink,#29364b)">6.1 tok/s</text>
+<text x="14" y="187" font-size="12.5" font-weight="650" fill="var(--coral,#b31132)">HKV high-GQA (PR #65)</text>
+<text x="14" y="202" font-size="10.5" fill="var(--soft,#586376)">115.0 MiB KV · top_tokens=1536, ri=4</text>
+<rect x="232" y="180" width="236" height="16" rx="3" fill="var(--track,#ece8e1)"/>
+<rect x="232" y="180" width="236.0" height="16" rx="3" fill="var(--coral,#b31132)"/>
+<text x="476" y="192" font-size="12" font-weight="650" fill="var(--coral,#b31132)">16/16</text>
+<text x="586" y="192" font-size="12" font-weight="600" text-anchor="end" fill="var(--ink,#29364b)">4.9 tok/s</text>
+<text x="14" y="231" font-size="12.5" font-weight="500" fill="var(--ink,#29364b)">HKV exact scan (rechecks)</text>
+<text x="14" y="246" font-size="10.5" fill="var(--soft,#586376)">94.6 MiB KV · box_top_blocks=0, ri=1</text>
+<rect x="232" y="224" width="236" height="16" rx="3" fill="var(--track,#ece8e1)"/>
+<rect x="232" y="224" width="88.5" height="16" rx="3" fill="var(--ink,#29364b)"/>
+<text x="476" y="236" font-size="12" font-weight="650" fill="var(--ink,#29364b)">6/6*</text>
+<text x="586" y="236" font-size="12" font-weight="600" text-anchor="end" fill="var(--ink,#29364b)">2.6 tok/s</text>
+<text x="14" y="273" font-size="11" fill="var(--soft,#586376)">* Only the six failed tasks were rerun; not a full-suite measurement.</text>
+</svg>
