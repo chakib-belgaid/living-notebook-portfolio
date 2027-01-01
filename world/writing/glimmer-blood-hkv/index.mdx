@@ -35,8 +35,10 @@ import ThinkinglessTokens from "./thinkingless-tokens.svg?raw";
     font: 600 15px/1.45 var(--sans);
   }
   table {
-    display: table;
+    display: block;
     width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
     font-size: 14px;
     font-variant-numeric: tabular-nums;
     :is(th, td):not(:first-child) { text-align: right; }
