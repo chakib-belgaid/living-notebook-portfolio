@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 508" style="min-width:0;max-width:640px;width:100%;height:auto;font-family:var(--sans,system-ui,-apple-system,sans-serif)" role="img" aria-label="Corpus refresh prefill time and active GPU KV memory across models">
+<desc>HorizonKV cuts Qwen3-Coder prefill 20x from 1575s to 79s and GPU KV 44.1x from 3120 to 70.8 MiB; Qwen3.5-27B prefill 7x from 1263s to 181s; Muse Glimmer 1.5 refreshes in 201s at 115 MiB GPU KV vs Inkling-2-Mini 1838s at 1018.5 MiB.</desc>
+<rect width="600" height="508" rx="7" fill="var(--page,#faf8f3)"/>
+<text x="14" y="26" font-size="15" font-weight="650" fill="var(--ink,#29364b)">HorizonKV cuts prefill cliffs and GPU KV on a 32 GB M5</text>
+<text x="14" y="45" font-size="12.5" fill="var(--soft,#586376)">Same ~32K–40K Blood corpus; lower is better on both panels</text>
+<text x="586" y="45" font-size="12.5" font-weight="650" text-anchor="end" fill="var(--coral,#b31132)">↓ Lower is better</text>
+<rect x="14" y="59" width="12" height="9" rx="2" fill="var(--muted-bar,#c7c2be)"/>
+<text x="31" y="68" font-size="11.5" fill="var(--ink,#29364b)">Stock KV / llama.cpp slot</text>
+<rect x="184" y="59" width="12" height="9" rx="2" fill="var(--coral,#b31132)"/>
+<text x="201" y="68" font-size="11.5" fill="var(--ink,#29364b)">HorizonKV (NVMe L4)</text>
+<line x1="14" x2="586" y1="79" y2="79" stroke="var(--line,#d6d2cf)" stroke-width="1"/>
+<text x="14" y="98" font-size="13" font-weight="650" fill="var(--ink,#29364b)">A. Corpus refresh / prefill time (seconds)</text>
+<text x="14" y="125" font-size="12" font-weight="500" fill="var(--ink,#29364b)">Qwen3-Coder-30B-A3B</text>
+<rect x="200" y="113" width="237.1" height="10" rx="2" fill="var(--muted-bar,#c7c2be)"/>
+<rect x="200" y="125" width="11.9" height="10" rx="2" fill="var(--coral,#b31132)"/>
+<text x="586" y="123" font-size="12" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">79 s</text>
+<text x="586" y="135" font-size="10" text-anchor="end" fill="var(--soft,#586376)">20.0× faster</text>
+<text x="14" y="159" font-size="12" font-weight="500" fill="var(--ink,#29364b)">Qwen3.5-27B</text>
+<rect x="200" y="147" width="190.1" height="10" rx="2" fill="var(--muted-bar,#c7c2be)"/>
+<rect x="200" y="159" width="27.2" height="10" rx="2" fill="var(--coral,#b31132)"/>
+<text x="586" y="157" font-size="12" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">181 s</text>
+<text x="586" y="169" font-size="10" text-anchor="end" fill="var(--soft,#586376)">7.0× faster</text>
+<text x="14" y="193" font-size="12" font-weight="650" fill="var(--coral,#b31132)">Muse Glimmer 1.5 30B</text>
+<rect x="200" y="181" width="37.0" height="10" rx="2" fill="var(--muted-bar,#c7c2be)"/>
+<rect x="200" y="193" width="30.2" height="10" rx="2" fill="var(--coral,#b31132)"/>
+<text x="586" y="191" font-size="12" font-weight="650" text-anchor="end" fill="var(--coral,#b31132)">201 s</text>
+<text x="586" y="203" font-size="10" text-anchor="end" fill="var(--soft,#586376)">16/16 · 1.2×</text>
+<text x="14" y="227" font-size="12" font-weight="500" fill="var(--ink,#29364b)">Inkling-2-Mini + Thinkingless</text>
+<rect x="200" y="215" width="276.6" height="10" rx="2" fill="var(--muted-bar,#c7c2be)"/>
+<text x="586" y="225" font-size="12" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">1,838 s</text>
+<text x="586" y="237" font-size="10" text-anchor="end" fill="var(--soft,#586376)">16/16 · llama.cpp</text>
+<line x1="14" x2="586" y1="256" y2="256" stroke="var(--line,#d6d2cf)" stroke-width="1"/>
+<text x="14" y="278" font-size="13" font-weight="650" fill="var(--ink,#29364b)">B. Active GPU KV memory at 32K–40K tokens (MiB)</text>
+<text x="14" y="305" font-size="12" font-weight="500" fill="var(--ink,#29364b)">Devstral-Small-2 24B</text>
+<rect x="200" y="293" width="280.8" height="10" rx="2" fill="var(--muted-bar,#c7c2be)"/>
+<text x="586" y="303" font-size="12" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">5,400 MiB</text>
+<text x="586" y="315" font-size="10" text-anchor="end" fill="var(--soft,#586376)">stock only</text>
+<text x="14" y="339" font-size="12" font-weight="500" fill="var(--ink,#29364b)">Qwen3-Coder-30B-A3B</text>
+<rect x="200" y="327" width="162.2" height="10" rx="2" fill="var(--muted-bar,#c7c2be)"/>
+<rect x="200" y="339" width="4.0" height="10" rx="2" fill="var(--coral,#b31132)"/>
+<text x="586" y="337" font-size="12" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">70.8 MiB</text>
+<text x="586" y="349" font-size="10" text-anchor="end" fill="var(--soft,#586376)">44.1× smaller</text>
+<text x="14" y="373" font-size="12" font-weight="500" fill="var(--ink,#29364b)">Qwen3.5-27B</text>
+<rect x="200" y="361" width="110.7" height="10" rx="2" fill="var(--muted-bar,#c7c2be)"/>
+<rect x="200" y="373" width="10.1" height="10" rx="2" fill="var(--coral,#b31132)"/>
+<text x="586" y="371" font-size="12" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">193.5 MiB</text>
+<text x="586" y="383" font-size="10" text-anchor="end" fill="var(--soft,#586376)">11.0× smaller</text>
+<text x="14" y="407" font-size="12" font-weight="500" fill="var(--ink,#29364b)">Qwen2.5-7B-1M</text>
+<rect x="200" y="395" width="94.6" height="10" rx="2" fill="var(--muted-bar,#c7c2be)"/>
+<rect x="200" y="407" width="4.0" height="10" rx="2" fill="var(--coral,#b31132)"/>
+<text x="586" y="405" font-size="12" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">41.3 MiB</text>
+<text x="586" y="417" font-size="10" text-anchor="end" fill="var(--soft,#586376)">44.1× smaller</text>
+<text x="14" y="441" font-size="12" font-weight="500" fill="var(--ink,#29364b)">Inkling-2-Mini + Thinkingless</text>
+<rect x="200" y="429" width="53.0" height="10" rx="2" fill="var(--muted-bar,#c7c2be)"/>
+<text x="586" y="439" font-size="12" font-weight="650" text-anchor="end" fill="var(--ink,#29364b)">1,018 MiB</text>
+<text x="586" y="451" font-size="10" text-anchor="end" fill="var(--soft,#586376)">q8_0 slot KV</text>
+<text x="14" y="475" font-size="12" font-weight="650" fill="var(--coral,#b31132)">Muse Glimmer 1.5 30B</text>
+<rect x="200" y="463" width="26.9" height="10" rx="2" fill="var(--muted-bar,#c7c2be)"/>
+<rect x="200" y="475" width="6.0" height="10" rx="2" fill="var(--coral,#b31132)"/>
+<text x="586" y="473" font-size="12" font-weight="650" text-anchor="end" fill="var(--coral,#b31132)">115.0 MiB</text>
+<text x="586" y="485" font-size="10" text-anchor="end" fill="var(--soft,#586376)">16/16 · 4.5×</text>
+</svg>
